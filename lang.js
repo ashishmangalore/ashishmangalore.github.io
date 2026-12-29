@@ -53,7 +53,7 @@ const GERMAN = {
   'BE Electrical and Electronics Engineering': 'BE Elektrotechnik und Elektronik',
   'Where it’s going': 'Wohin es geht',
   'is Sanskrit for a house of machines: a workshop where anyone can take a machine from a drawing to simulation, training and a working build. Parts can be designed and prototyped there too, from motors to circuits and chips. Specialized fabs would make the rest.': 'ist Sanskrit für ein Haus der Maschinen: eine Werkstatt, in der jeder Mensch eine Maschine von der Zeichnung über Simulation und Training bis zum fertigen Bau bringen kann. Auch Teile lassen sich dort entwerfen und als Prototyp bauen, von Motoren über Schaltungen bis zu Chips. Den Rest würden spezialisierte Fabriken fertigen.',
-  'I want to build it with curious people from every field, and have fun doing it.': 'Ich möchte sie mit neugierigen Menschen aus allen Fachrichtungen aufbauen und Spaß dabei haben.',
+  'I picture one long table: someone soldering, someone debugging, someone sketching the next idea, and the whole room looking up when the machine takes its first step.': 'Ich stelle mir einen langen Tisch vor: Jemand lötet, jemand sucht einen Fehler, jemand zeichnet die nächste Idee, und alle schauen auf, wenn die Maschine ihren ersten Schritt macht.',
   'Build with me': 'Mitbauen',
   'Hi Ashish, I’d like to build with you. I’m curious about ': 'Hallo Ashish, ich möchte mitbauen. Mich interessiert ',
   'Separate website to follow.': 'Eine eigene Website folgt.',

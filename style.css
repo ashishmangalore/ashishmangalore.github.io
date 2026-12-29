@@ -111,7 +111,7 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 .more img{width:100%;filter:grayscale(1) contrast(1.05)}
 .vyoma figure{max-width:40em;margin-block:22px 26px}.vyoma .more{max-width:none}#circuit{width:100%;height:190px}.vyoma .circuit figcaption,.vyoma .lamps figcaption,.vyoma .under{display:block;min-height:0;max-width:none;margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--dim)}
 .testbed{display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);margin-top:26px;color:var(--dim)}.testbed p{max-width:38em;font-size:16px}#die{flex:none;width:170px;height:104px}
-.build{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;margin-top:6px;border-radius:99px;background:#ff9d2e;color:#17163a;font-size:17px;font-weight:500;text-decoration:none;transition:background .2s}.build:hover{background:#fbf3e6}.dream p a.build{border:0}
+.build{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;margin-top:6px;border-radius:99px;background:#ff9d2e;color:var(--ink);font-size:17px;font-weight:500;text-decoration:none;transition:background .2s}.build:hover{background:#fbf3e6}.dream p a.build{border:0}
 .lamps{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.lamps img{width:118px;height:auto;border-radius:3px}.vyoma .lamps figcaption{width:100%}#vibe{width:100%;height:170px}
 
 /* record */
@@ -132,14 +132,14 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 .list b{font-weight:600;color:var(--ink)}
 
 /* Yantraalaya, in its own colours */
-.dream{background:#17163a;color:#fbf3e4;padding-block:clamp(40px,4.5vw,68px)}
+.dream{background:var(--ink);color:var(--pale);padding-block:clamp(40px,4.5vw,68px)}
 .dream .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:5vw;align-items:center}
 .dream svg{width:100%;max-width:250px;justify-self:center;overflow:visible}
-.dream g path{fill:none;stroke:#fbf3e4;stroke-width:56;stroke-linecap:round}
-.dream circle{fill:#17163a}.dream .hub{fill:#fbf3e4}
+.dream g path{fill:none;stroke:var(--pale);stroke-width:56;stroke-linecap:round}
+.dream circle{fill:var(--ink)}.dream .hub{fill:var(--pale)}
 .dream p{font-size:clamp(19px,1.75vw,24px);line-height:1.42;letter-spacing:-.01em;max-width:33em;margin-top:16px}
 .dream b{font-weight:500;color:#ff9d2e}
-.dream .soon{font-size:16px;letter-spacing:0;color:#b9b3c6}
+.dream .soon{font-size:16px;letter-spacing:0;color:#b3afac}
 .j1,.j2{transform-origin:256px 332px}
 @media(prefers-reduced-motion:no-preference){.j1{animation:j 5s ease-in-out infinite alternate}.j2{animation:j 3.7s ease-in-out infinite alternate-reverse}}
 @keyframes j{0%,20%{transform:rotate(-9deg)}80%,100%{transform:rotate(9deg)}}
