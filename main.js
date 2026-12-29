@@ -99,7 +99,8 @@ const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
     w = cv.width = Math.round(cv.clientWidth * r); h = cv.height = Math.round(cv.clientHeight * r);
     if (w) { out = g.createImageData(w, h); px = new Uint32Array(out.data.buffer); draw(); }
   }).observe(cv);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) run(); }).observe(cv);
+  /* several changes can arrive at once after a quick scroll: only the last one is true now */
+  new IntersectionObserver(all => { const e = all.at(-1); seen = e.isIntersecting; if (seen) run(); }).observe(cv);
   cv.addEventListener('pointerdown', e => { drag = e.clientX; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (drag !== null) { turn((e.clientX - drag) * .008); drag = e.clientX; } });
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { drag = null; run(); });
@@ -152,7 +153,7 @@ for (const a of document.querySelectorAll('a[href="#vyoma"],a[href="#mind"]')) a
     ready = true; go();
   };
   new ResizeObserver(() => { fit(); if (ready && w) { if (calm.matches) still(); else if (!raf && x !== null) paint(performance.now()); } }).observe(cv);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { if (!im.src) im.src = 'assets/plane-points.webp'; go(); } }, { rootMargin: '100px' }).observe(cv);
+  new IntersectionObserver(all => { const e = all.at(-1); seen = e.isIntersecting; if (seen) { if (!im.src) im.src = 'assets/plane-points.webp'; go(); } }, { rootMargin: '100px' }).observe(cv);
   box.addEventListener('toggle', go); calm.addEventListener('change', go);
 }
 
@@ -217,7 +218,7 @@ const drawHead = (g, cx, cy, r, now, gap, cool, warm) => {
   const START = 9.2, tick = now => { paint(START + now / 1000); raf = seen && !calm.matches ? requestAnimationFrame(tick) : 0; };
   const go = () => { if (!cv.clientWidth) return; if (calm.matches) paint(START + 7.1); else if (!raf && seen) raf = requestAnimationFrame(tick); };
   new ResizeObserver(() => { fit(); if (w) paint(calm.matches ? START + 7.1 : START + performance.now() / 1000); }).observe(cv);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
+  new IntersectionObserver(all => { const e = all.at(-1); seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
   calm.addEventListener('change', go);
 }
 
@@ -291,7 +292,7 @@ const drawHead = (g, cx, cy, r, now, gap, cool, warm) => {
   };
   const go = () => { if (w && seen && !raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   new ResizeObserver(() => { fit(); go(); }).observe(cv);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
+  new IntersectionObserver(all => { const e = all.at(-1); seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
   calm.addEventListener('change', go); document.addEventListener('language', () => { if (w) paint(); });
 }
 
@@ -321,7 +322,7 @@ const drawHead = (g, cx, cy, r, now, gap, cool, warm) => {
   const go = () => { if (w && seen && !raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   for (let i = 0; i < 9; i++) { heat.forEach((e, k) => { heat[k] = e * .82; }); beat(); }
   new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; if (!w) return; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); paint(calm.matches ? 0 : performance.now() / 1000); go(); }).observe(cv);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
+  new IntersectionObserver(all => { const e = all.at(-1); seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
   calm.addEventListener('change', go);
 }
 
@@ -360,6 +361,6 @@ document.querySelector('.build').addEventListener('click', () => { const f = doc
   const still = () => paint(calm.matches ? PHASE * 3 - .4 : performance.now() / 1000 + 9);
   const go = () => { if (w && seen && !raf && !calm.matches) raf = requestAnimationFrame(tick); };
   new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; if (!w) return; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); still(); go(); }).observe(cv);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
+  new IntersectionObserver(all => { const e = all.at(-1); seen = e.isIntersecting; go(); }, { rootMargin: '100px' }).observe(cv);
   calm.addEventListener('change', go); document.addEventListener('language', () => { if (w) still(); });
 }

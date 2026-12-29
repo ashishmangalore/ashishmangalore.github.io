@@ -38,6 +38,8 @@ class Files(unittest.TestCase):
         used += [part.split()[0] for a in self.page.all('img') for part in a.get('srcset', '').split(',') if part.strip()]
         used += re.findall(r'url\(["\']?([^"\')]+)', read('style.css'))
         used += [u for f in ('main.js', 'chip.js', 'robots.js') for u in re.findall(r"'(assets/[^']+)'", read(f))]
+        home = next(a['href'] for a in self.page.all('link') if a.get('rel') == 'canonical')
+        used.remove(home)
         for url in used:
             if url.startswith('data:'):
                 continue
@@ -81,6 +83,23 @@ class Files(unittest.TestCase):
     def test_search_engine_data_is_valid(self):
         data = json.loads(re.search(r'ld\+json">(.*?)</script>', self.html, re.S).group(1))
         self.assertEqual(data['@type'], 'Person')
+
+    def test_scroll_watchers_use_the_latest_report(self):
+        for f in ('main.js', 'chip.js', 'robots.js'):
+            self.assertNotRegex(read(f), r'IntersectionObserver\(\(\[', 'the first report can be outdated, which leaves a drawing asleep on screen')
+
+    def test_link_preview(self):
+        page = self.html
+        tag = lambda name: re.search(r'<meta (?:property|name)="%s" content="([^"]+)"' % name, page).group(1)
+        image, home = tag('og:image'), tag('og:url')
+        self.assertTrue(image.startswith(home) and home.startswith('https://'), 'previews need full addresses')
+        path = os.path.join(ROOT, image[len(home):])
+        self.assertLess(os.path.getsize(path), 300_000, 'some apps skip larger pictures')
+        with open(path, 'rb') as f:
+            data = f.read()
+        size = re.search(rb'\xff[\xc0\xc2]..\x08(..)(..)', data, re.S)
+        self.assertEqual([int.from_bytes(size.group(n), 'big') for n in (2, 1)], [int(tag('og:image:width')), int(tag('og:image:height'))])
+        self.assertEqual(tag('twitter:card'), 'summary_large_image')
 
     def test_version_tags_match(self):
         """A mix of versions could pair new code with an old copy from a visitor's cache."""

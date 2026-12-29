@@ -178,6 +178,31 @@ class Site(unittest.TestCase):
             w, h = self.chrome.js("(() => { const c = document.getElementById('circuit'); return [c.clientWidth, c.clientHeight]; })()")
             self.assertGreaterEqual(h, 190 if w >= 560 else 320, f'at {width}')
 
+    def test_phone_shows_every_tab_and_centres_the_end(self):
+        for query in ('', '?lang=de', '?simple=1', '?lang=de&simple=1'):
+            for width in (360, 390):
+                self.chrome.open(self.url + query, width, 800, calm=True)
+                hidden = self.chrome.js("[...document.querySelectorAll('[role=tab]')].filter(t => { const r = t.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 44; }).map(t => t.textContent)")
+                self.assertEqual(hidden, [], f'{query} at {width}')
+                off = self.chrome.js('''['.dream svg', '.dream h2', '.build', '.foot h2', '#kit', '#beat', '.pads', '#form [type=submit]'].filter(q => {
+                    const r = document.querySelector(q).getBoundingClientRect(); return Math.abs(r.left + r.right - document.documentElement.clientWidth) > 4; })''')
+                self.assertEqual(off, [], f'not centred: {query} at {width}')
+
+    def test_control_drawing_is_square_on_a_phone(self):
+        shape = "(() => { const c = document.getElementById('problem'); return +(c.clientWidth / c.clientHeight).toFixed(1); })()"
+        self.chrome.open(self.url, 390, 800, calm=True)
+        self.assertEqual(self.chrome.js(shape), 1)
+        self.click('#t-comp')
+        self.assertEqual(self.chrome.js(shape), 1.6)
+        self.chrome.open(self.url, 1280, 800, calm=True)
+        self.assertEqual(self.chrome.js(shape), 1.6)
+
+    def test_sound_asks_to_play_on_a_silent_phone(self):
+        self.chrome.open(self.url)
+        self.chrome.js("Object.defineProperty(navigator, 'audioSession', {value: {type: 'auto'}, configurable: true})")
+        self.click('#beat')
+        self.assertEqual(self.chrome.js('navigator.audioSession.type'), 'playback')
+
     # ---- finding your way
 
     def test_tabs_work_with_the_keyboard(self):

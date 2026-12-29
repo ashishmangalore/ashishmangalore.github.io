@@ -198,3 +198,18 @@ form button:hover{background:var(--ink);color:#fff}
 @media(max-width:1000px){.vyoma .under{margin:0 0 20px}}
 /* its two halves stack when the column is narrow, and need the height */
 .vyoma .circuit{container-type:inline-size}@container(max-width:559px){#circuit{height:330px}}
+/* phones: every tab in view, logos on a grid, and the last two sections centred */
+@media(max-width:760px){
+  .tabs{flex-wrap:wrap;gap:8px;overflow:visible;border:0;margin-top:22px}
+  .tabs button,.record .tabs button{min-height:44px;margin:0;padding:0 16px;border:1px solid #4b474b;border-radius:99px;font-size:16px;letter-spacing:0}
+  .tabs [aria-selected=true]{background:var(--pale);border-color:var(--pale);color:var(--ink)}
+  .record .tabs{margin-bottom:10px}.record .tabs button{border-color:#8f8a86;color:var(--ink)}
+  .record .tabs [aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .lab{margin-top:14px}.lab canvas.control{aspect-ratio:1}
+  .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;justify-items:center;margin-block:4px 34px}
+  .logos li{display:grid;place-items:center;min-height:50px;width:100%}.logos img{max-width:100%;object-fit:contain}
+  .dream .wrap{justify-items:center;text-align:center}.dream svg{justify-self:center;width:150px}.dream p{margin-inline:auto;text-wrap:pretty}
+  .foot,.place{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
+  .off p{margin-inline:auto}.rhythm{justify-items:center}.rhythm .pads{margin-left:0}#kit{justify-self:center}
+  form label{text-align:left}form button{justify-self:center;margin-top:8px}.privacy{margin-inline:auto}
+}

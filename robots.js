@@ -51,7 +51,7 @@ const robots = (() => {
   const pad = document.createElement('canvas'), pg = pad.getContext('2d'); pad.width = pad.height = 1;
   const cache = {}; let near = new Float32Array(0), tone = new Uint8Array(0);
   const draw = (g, w, h, s, name, o) => {
-    const r = cache[name] ||= load(name), fly = name === 'quadrotor', still = name === 'arm', c = (name === 'arm' ? 2.3 : 2.5) * s, cols = Math.ceil(w / c), rows = Math.ceil(h / c);
+    const r = cache[name] ||= load(name), fly = name === 'quadrotor', still = name === 'arm', c = (name === 'arm' ? 2.3 : 2.5) * (o.fine || 1) * s, cols = Math.ceil(w / c), rows = Math.ceil(h / c);
     if (near.length < cols * rows) { near = new Float32Array(cols * rows); tone = new Uint8Array(cols * rows); }
     if (still) {   // the platform and the bench never move, so they are placed once and copied
       if (o.scene.key !== `${cols},${rows}`) { near.fill(-1e9, 0, cols * rows); tone.fill(0, 0, cols * rows); for (const [x, y, z, q] of o.scene.points) { const X = VIEW[0][0] * x + VIEW[0][1] * y, Y = VIEW[1][0] * x + VIEW[1][1] * y + VIEW[1][2] * z, Z = VIEW[2][0] * x + VIEW[2][1] * y + VIEW[2][2] * z, u = Math.floor((o.x + X * o.m) / c), v = Math.floor((o.y - Y * o.m) / c); if (u >= 0 && v >= 0 && u < cols && v < rows && Z > near[v * cols + u]) { near[v * cols + u] = Z; tone[v * cols + u] = q; } } Object.assign(o.scene, { key: `${cols},${rows}`, near: near.slice(0, cols * rows), tone: tone.slice(0, cols * rows) }); }

@@ -124,7 +124,7 @@ const SIMS = {
     return {
       step() { for (const o of [dog, man, bee]) o.iterate(); if (++n % 7 === 0) for (const o of [dog, man, bee]) o.advance(); },
       draw(g, w, h, s) {
-        const f = (n % 7) / 7 * dt, V = robots.VIEW, m = h * robots.ZOOM, gone = (dog.t + f) * robots.PACE;
+        const f = (n % 7) / 7 * dt, V = robots.VIEW, tall = h > w * .8, m = h * robots.ZOOM, gone = (dog.t + f) * robots.PACE;
         const G = (O, x, y) => [O[0] + (x * V[0][0] + y * V[0][1]) * m, O[1] - (x * V[1][0] + y * V[1][1]) * m];
         const track = (o, name, P, fly) => {
           const now = o.t + f, at = o.p + o.v * f + o.zu[0] * f * f / 2, side = o.v + o.zu[0] * f, R = [];
@@ -134,19 +134,19 @@ const SIMS = {
           for (const q of [YM, -YM]) line([[now - 9, q], [now + 9, q]], '#4d4a4e', 1.2);
           line(R, '#77727a', 1.5, [2, 6]); line([...o.past, [o.t, o.p], [now, at]], PALE, 2.5); line(F, HOT, 2.5);
           for (const q of F.slice(1)) disc(g, ...P(q[0] - now, q[1]), 3.2 * s, SKY);
-          const [x, y] = P(0, at); robots.draw(g, w, h, s, name, { t: now, x, y, side, age: 1 });
+          const [x, y] = P(0, at); robots.draw(g, w, h, s, name, { t: now, x, y, side, age: 1, fine: tall ? .82 : 1 });
           return { F, R, now };
         };
         g.fillStyle = '#343137';
         const q = .16, O = [w * .5, h * .78];
         for (let a = Math.floor((gone - 4) / q); a * q < gone + 4; a++) for (let b = -9; b <= 13; b++) { const [x, y] = G(O, a * q - gone, b * q); if (x > 0 && x < w && y > 0 && y < h) g.fillRect(x - s, y - s, 2 * s, 2 * s); }
         const lane = A => (a, q) => G(A, a * robots.PACE, q * .36);
-        track(dog, 'quadruped', lane([w * .2, h * .69]));
-        track(man, 'humanoid', lane([w * .57, h * .88]));
+        track(dog, 'quadruped', lane(tall ? [w * .27, h * .62] : [w * .2, h * .69]));
+        track(man, 'humanoid', lane(tall ? [w * .7, h * .9] : [w * .57, h * .88]));
         const P = (a, q) => [w * .36 + a / (dt * 34) * w, h * .17 - q * h * .125], { F, R, now } = track(bee, 'quadrotor', P, true);
         g.font = `${13 * s}px "Host Grotesk",sans-serif`; g.fillStyle = '#a9a5a3';
         const end = R[R.length - 1], [x, y] = P(end[0] - now, end[1]), [a, b] = P(F[8][0] - now, F[8][1]);
-        g.fillText(T('target'), x + 8 * s, y + 4 * s); g.fillText(T('plan'), a + 2 * s, b + (b > h * .17 ? -12 : 22) * s); g.fillText(T('limit'), w - g.measureText(T('limit')).width - 4 * s, P(0, YM)[1] - 7 * s);
+        g.fillText(T('target'), x + 8 * s, y + 4 * s); g.fillText(T('plan'), a + 2 * s, b + (b > h * .17 ? -12 : 22) * s); g.fillText(T('limit'), 2 * s, P(0, YM)[1] - 7 * s);
       }
     };
   },
@@ -274,7 +274,7 @@ const loop = now => {
   draw(); raf = seen && !stopped ? requestAnimationFrame(loop) : 0;
 };
 const run = () => { if (!raf && seen && !stopped) { prev = performance.now(); raf = requestAnimationFrame(loop); } };
-const choose = k => { name = k; tint.fill(null); wall.fill(0); heat.fill(0); msgs = []; sim = SIMS[k](); for (let i = 0; i < (stopped ? { comp: 700, graph: 120 }[k] || 200 : 40); i++) advance(); draw(); };
+const choose = k => { name = k; cp.classList.toggle('control', k === 'control'); tint.fill(null); wall.fill(0); heat.fill(0); msgs = []; sim = SIMS[k](); for (let i = 0; i < (stopped ? { comp: 700, graph: 120 }[k] || 200 : 40); i++) advance(); draw(); };
 const label = () => { pause.textContent = T(stopped ? 'Play' : 'Pause'); };
 document.addEventListener('language', () => { label(); draw(); });
 pause.removeAttribute('aria-pressed'); label();
@@ -282,7 +282,7 @@ pause.onclick = () => { stopped = !stopped; label(); run(); };
 choose(name);
 const ro = new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1); for (const c of [cp, cc]) { c.dpr = d; c.width = Math.round(c.clientWidth * d); c.height = Math.round(c.clientHeight * d); } draw(); });
 ro.observe(cp); ro.observe(cc);
-const io = new IntersectionObserver(e => { seen = e.some(x => x.isIntersecting); run(); }); io.observe(document.querySelector('.lab'));
+const io = new IntersectionObserver(all => { seen = all.at(-1).isIntersecting; run(); }); io.observe(document.querySelector('.lab'));
 
 /* tabs */
 for (const list of document.querySelectorAll('[role=tablist]')) {
@@ -346,7 +346,9 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     for (const p in KIT) { const [a, b, s] = KIT[p].at, d = Math.hypot(x - a, y - b) / s; if (d < near) { near = d; best = p; } }
     if (best) { wake(); KIT[best].play(ac.currentTime + .01); light(best); }
   };
-  const wake = () => { if (!ac) { ac = new AudioContext(); out = ac.createGain(); out.connect(ac.destination); } ac.resume(); out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(1, ac.currentTime); };
+  /* an iPhone on silent mutes page sounds, unless the page says that this is music somebody asked for */
+  const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
+  const wake = () => { session('playback'); if (!ac) { ac = new AudioContext(); out = ac.createGain(); out.connect(ac.destination); } ac.resume(); out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(1, ac.currentTime); };
   const stop = () => { clearInterval(timer); timer = 0; dots.forEach(d => d.className = ''); name(); if (ac) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .015); } };
   b.onclick = () => {
     if (timer) return stop();
