@@ -355,29 +355,39 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   /* The game. While the milonga plays, every hit stays in a loop of four bars, 32 steps, and snaps to the nearest step.
      The hits of one round make a layer; the next hit after that starts another. Nothing has to be recorded or finished. */
   const LOOP = 32, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'], HEIGHT = { crash: 0, hat: 1, high: 2, mid: 3, snare: 4, floor: 5, kick: 6 }, OLD = -99;
-  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), tape = find('tape'), form = find('form');
-  let layers = [], base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = 'Tap any drum to start.';
+  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), tape = find('tape'), form = find('form');
+  let layers = [], past = [], base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = 'Tap any drum to start.';
+  const extra = (d, i) => !MILONGA.includes(i) && d.getAttribute('aria-pressed') === 'true';
+  /* before every change the whole beat is remembered, so that undo can take back anything, even starting over */
+  const save = () => { past.push({ dots: dots.map(d => d.getAttribute('aria-pressed')), layers: layers.map(l => ({ on: l.on, end: l.end, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
   const label = () => {
-    tip.textContent = T(hint); band.classList.toggle('jamming', !!timer); undo.disabled = !layers.length; more.disabled = layers.length >= FULL; post.disabled = !layers.some(l => l.on);
+    tip.textContent = T(hint); band.classList.toggle('jamming', !!timer); undo.disabled = !past.length; fresh.disabled = !layers.length && !dots.some((d, i) => extra(d, i)); more.disabled = layers.length >= FULL; post.disabled = !layers.some(l => l.on);
     layers.forEach((l, i) => { const [m, , x] = l.row.children; m.textContent = i + 1; m.setAttribute('aria-label', `${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); m.className = l.on ? 'on' : ''; l.row.className = l.end && timer ? 'live' : l.on ? '' : 'mute-on'; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`); });
   };
   const say = text => { hint = text; label(); };
-  const drop = l => { layers = layers.filter(o => o !== l); l.row.remove(); say(timer ? layers.length ? 'Your beat is looping. Add more on top, or change the sound.' : 'Tap the drums. Every hit repeats by itself.' : layers.length ? hint : 'Tap any drum to start.'); };
+  const drop = l => { layers = layers.filter(o => o !== l); l.row.remove(); say(timer ? layers.length ? 'Your beat is looping. Add more, or tap a dot in a layer to remove it.' : 'Tap the drums. Every hit repeats by itself.' : layers.length ? hint : 'Tap any drum to start.'); };
   /* a hit: its place in the loop, its drum, and the step at which it was played, so that it is not heard twice at once */
   const put = (l, at, p, born = OLD) => {
-    if (l.hits.some(h => h[0] === at && h[1] === p)) return;
     l.hits.push([at, p, born]); const i = document.createElement('i'); i.style.left = (at + .5) / LOOP * 100 + '%'; i.style.top = 12 + HEIGHT[p] * 12.7 + '%'; l.row.children[1].append(i);
   };
+  const wipe = () => { layers = []; list.replaceChildren(); };
   const layer = (end, hits = []) => {
     const l = { hits: [], on: true, end }, row = l.row = document.createElement('li'), m = document.createElement('button'), track = document.createElement('div'), x = document.createElement('button'); m.type = x.type = 'button'; track.className = 'track'; track.append(document.createElement('u')); x.className = 'drop'; x.textContent = '×';
-    m.onclick = () => { l.on = !l.on; label(); }; x.onclick = () => drop(l);
+    m.onclick = () => { save(); l.on = !l.on; label(); }; x.onclick = () => { save(); drop(l); };
+    /* a tap on a hit takes it out */
+    track.onclick = e => {
+      let best = -1, near = 20; l.hits.forEach((h, i) => { const r = track.children[i + 1].getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < near) { near = d; best = i; } });
+      if (best < 0) return; save(); l.hits.splice(best, 1); track.children[best + 1].remove(); if (l.hits.length) label(); else drop(l);
+    };
     row.append(m, track, x); list.append(row); layers.push(l); for (const [at, p] of hits) put(l, at, p); return l;
   };
   const strike = p => {
     wake(); const first = !timer; if (first) go(.04); KIT[p].play(first ? base : ac.currentTime + .005); light(p);
     /* what the player hears is a little behind the clock, so the hit belongs a little earlier */
-    const s = first ? 0 : Math.max(0, Math.round((ac.currentTime - (ac.outputLatency || ac.baseLatency || 0) - base) / STEP)); let l = layers.at(-1);
-    if (!l || s >= l.end) { if (layers.length >= FULL) return say('Six layers is the limit. Remove one to add more.'); l = layer(s + LOOP); }
+    const s = first ? 0 : Math.max(0, Math.round((ac.currentTime - (ac.outputLatency || ac.baseLatency || 0) - base) / STEP)); let l = layers.at(-1); const open = l && s < l.end;
+    if (!open && layers.length >= FULL) return say('Six layers is the limit. Remove one to add more.');
+    if (open && l.hits.some(h => h[0] === s % LOOP && h[1] === p)) return;
+    save(); if (!open) l = layer(s + LOOP);
     put(l, s % LOOP, p, s); say('Keep tapping. It all comes back in a moment.');
   };
   const struck = e => {
@@ -398,8 +408,12 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     [[0, 'crash'], ...every(16, [5, 'mid'], [7, 'high'], [13, 'mid'], [14, 'high'], [15, 'high'])], [[0, 'crash'], [24, 'high'], [25, 'high'], [26, 'mid'], [27, 'mid'], [28, 'floor'], [29, 'floor'], [30, 'kick'], [31, 'snare']], every(8, [1, 'mid'], [2, 'high'], [5, 'mid'], [7, 'floor'])
   ];
   let cards = [];
-  more.onclick = () => { if (!timer) { wake(); go(); } if (!cards.length) cards = [...PATTERNS].sort(() => Math.random() - .5); if (layers.length) layers.at(-1).end = 0; layer(0, cards.pop()); say(layers.length < FULL ? 'New pattern added. Play along.' : 'Six layers is the limit. Remove one to add more.'); };
-  undo.onclick = () => drop(layers.at(-1));
+  more.onclick = () => { if (!timer) { wake(); go(); } if (!cards.length) cards = [...PATTERNS].sort(() => Math.random() - .5); save(); if (layers.length) layers.at(-1).end = 0; layer(0, cards.pop()); say(layers.length < FULL ? 'New pattern added. Play along.' : 'Six layers is the limit. Remove one to add more.'); };
+  undo.onclick = () => {
+    const was = past.pop(); if (!was) return; wipe(); dots.forEach((d, i) => d.setAttribute('aria-pressed', was.dots[i]));
+    for (const o of was.layers) { const l = layer(timer && o.end <= n + LOOP ? o.end : 0); l.on = o.on; for (const [at, p, born] of o.hits) put(l, at, p, born > n ? OLD : born); } say('Undone.');
+  };
+  fresh.onclick = () => { save(); wipe(); dots.forEach((d, i) => d.setAttribute('aria-pressed', MILONGA.includes(i))); say('Cleared. Undo brings it back.'); };
   const choice = (id, set) => { const all = [...find(id).children], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
   const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   /* A beat as a short code in a link: sound, speed, the eight dots, then each layer as pairs of step and drum. */
@@ -421,7 +435,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   /* what is seen at a step, when that step is heard */
   const show = (s, struck) => {
     if (!timer) return; dots.forEach((d, j) => d.className = j === s % 8 ? 'on' : ''); light('hat', .6); struck.forEach(p => light(p));
-    const l = layers.at(-1); if (l?.end && s >= l.end) { l.end = 0; say('Your beat is looping. Add more on top, or change the sound.'); }
+    const l = layers.at(-1); if (l?.end && s >= l.end) { l.end = 0; say('Your beat is looping. Add more, or tap a dot in a layer to remove it.'); }
     for (const u of list.querySelectorAll('u')) u.style.left = s % LOOP / LOOP * 100 + '%';
   };
   const go = (lead = .06) => {
@@ -434,13 +448,13 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
         setTimeout(show, Math.max(0, (at - ac.currentTime) * 1000), s, struck);
       }
     }, 40);
-    hint = layers.length ? 'Your beat is looping. Add more on top, or change the sound.' : 'Tap the drums. Every hit repeats by itself.'; name();
+    hint = layers.length ? 'Your beat is looping. Add more, or tap a dot in a layer to remove it.' : 'Tap the drums. Every hit repeats by itself.'; name();
   };
   b.onclick = () => timer ? stop() : go();
   /* until somebody plays, the big drum glows now and then */
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { let near = false; new IntersectionObserver(all => { near = all.at(-1).isIntersecting; }).observe(kit); const wave = setInterval(() => { if (used) clearInterval(wave); else if (near && !document.hidden) light('kick', .6); }, 2400); }
   if (read(new URLSearchParams(location.search).get('beat') || '')) { hint = 'Somebody made this beat. Press play to hear it.'; document.fonts.ready.then(() => setTimeout(() => band.scrollIntoView({ block: 'center' }), 200)); }
-  dots.forEach((d, i) => { d.onclick = () => { const on = MILONGA.includes(i) || d.getAttribute('aria-pressed') !== 'true'; d.setAttribute('aria-pressed', on); if (on && !timer) { wake(); SOUNDS[0][STEPS[i]](ac.currentTime + .02); light(STEPS[i]); } }; });
+  dots.forEach((d, i) => { d.onclick = () => { const on = MILONGA.includes(i) || d.getAttribute('aria-pressed') !== 'true'; if (!MILONGA.includes(i)) save(); d.setAttribute('aria-pressed', on); label(); if (on && !timer) { wake(); SOUNDS[0][STEPS[i]](ac.currentTime + .02); light(STEPS[i]); } }; });
   /* never plays on in a tab nobody is looking at */
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer) stop(); });
   document.addEventListener('language', name); name();

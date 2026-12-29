@@ -160,6 +160,22 @@ class Site(unittest.TestCase):
         self.click('#beat')
         self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 6)
 
+    def test_every_change_to_a_beat_can_be_taken_back(self):
+        self.chrome.open(self.url + '?beat=00d9-00v3-85', 390, 900)
+        look = "[...document.querySelectorAll('#layers li')].map(l => [...l.querySelectorAll('i')].map(i => i.style.left + i.style.top).sort().join()).join('/') + [...document.querySelectorAll('.pads button, #layers li button:first-child')].map(b => b.getAttribute('aria-pressed')).join()"
+        seen = [self.chrome.js(look)]
+        steps = ["const i = document.querySelector('#layers i'), r = i.getBoundingClientRect(); i.parentElement.dispatchEvent(new MouseEvent('click', {clientX: r.x + 3, clientY: r.y + 3}))",
+                 "document.querySelector('#layers button').click()", "document.querySelector('.pads button:nth-child(2)').click()", "document.querySelector('#layers .drop').click()", "document.getElementById('more').click()", "document.getElementById('fresh').click()"]
+        for step in steps:
+            self.chrome.js('{%s}' % step)
+            seen.append(self.chrome.js(look))
+            self.assertNotEqual(*seen[-2:], step)
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.querySelectorAll('.pads [aria-pressed=true]').length, document.getElementById('fresh').disabled]"), [0, 4, True])
+        for was in reversed(seen[:-1]):
+            self.click('#undo')
+            self.assertEqual(self.chrome.js(look), was)
+        self.assertTrue(self.chrome.js("document.getElementById('undo').disabled"))
+
     def test_a_beat_travels_with_the_message_and_plays_from_its_link(self):
         self.chrome.open(self.url + '?beat=20d9-00v3-85#drums', 390, 900)
         look = "[...document.querySelectorAll('#layers i')].map(i => i.style.left + i.style.top).join() + [...document.querySelectorAll('.band [aria-pressed]')].map(b => +(b.getAttribute('aria-pressed') === 'true')).join('')"
