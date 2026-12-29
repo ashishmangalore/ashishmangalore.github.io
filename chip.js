@@ -354,10 +354,10 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); kw = kit.clientWidth; kh = kit.clientHeight; if (!kw) return; kit.width = kw * d; kit.height = kh * d; k.setTransform(d, 0, 0, d, 0, 0); drawKit(); }).observe(kit);
   /* The game: a beat written on squares, over the milonga. No timing is needed; play is only for listening.
      A loop is four bars of eight steps, the steps of the milonga, and each step has four ticks, so that notes can be 1/8 (a step), 1/16 or 1/32 (a tick).
-     The grid shows one bar, which stands for all four unless one is chosen under More options. */
+     The grid shows one bar, which stands for all four unless one is chosen in expert mode. */
   const LOOP = 32, BAR = 32, TICKS = 128, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'];
   const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES);
-  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel'), extra = find('extra');
+  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel');
   const START = 'Tap a square to add a drum.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
   let layers = [], sel = null, past = [], unit = 4, bar = -1, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START, names = [], heads = [], cells = [];
   const make = (tag, home, kind) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; if (kind) e.className = kind; home.append(e); return e; };
@@ -418,9 +418,8 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
   const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { unit = 4 >> i; build(); label(); }), setBar = choice('bars', i => { bar = i - 1; label(); });
-  /* closed, the grid goes back to the simple view of one bar for all */
-  const options = on => { panel.hidden = !on; extra.setAttribute('aria-expanded', on); if (!on) { setNotes(0); setBar(0); } };
-  extra.onclick = () => options(panel.hidden); build();
+  /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes, single bars and layers. The beat stays as it is. */
+  const setMode = choice('mode', i => { panel.hidden = !i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
   /* A beat as a short code in a link: sound, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
@@ -432,7 +431,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     for (const part of code.slice(5).split('-')) fit(layer(part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })));
     /* older links could add steps to the milonga itself */
     const added = STEPS.map((p, i) => [i, p]).filter(([i]) => parseInt(code.slice(2, 4), 16) & ~GROUND & 1 << i); for (const [t, p] of added) for (const b of [0, 1, 2, 3]) if (!has(layers[0], p, b * BAR + t * 4)) layers[0].hits.push([b * BAR + t * 4, p]);
-    sel = layers[0]; if (layers.length > 1 || unit < 4 || layers[0].hits.some(([t, p]) => [0, 1, 2, 3].some(b => !has(layers[0], p, b * BAR + t % BAR)))) options(true); return true;
+    sel = layers[0]; setMode(0); return true;
   };
   post.onclick = () => {
     form.dataset.beat = `${document.querySelector('link[rel=canonical]').href}?beat=${write()}#drums`; tape.hidden = false; if (!form.message.value.trim()) form.message.value = T('Here’s a beat for you.');

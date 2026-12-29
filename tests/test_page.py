@@ -143,7 +143,7 @@ class Site(unittest.TestCase):
         self.assertEqual(self.chrome.js(notes), [8, 40, 72, 104], 'one tap fills all four bars')
         cell(7, 3)
         self.assertEqual(self.chrome.js(notes), [], 'a second tap clears it')
-        self.click('#extra')
+        self.click('#mode :nth-child(2)')
         self.click('#bars button:nth-child(3)')
         cell(5, 1)
         self.click('#notes :nth-child(3)')
@@ -154,7 +154,7 @@ class Site(unittest.TestCase):
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)
-        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'More options', 'Undo', 'Start over', 'Send me your beat'])
+        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', 'Drums', 'Club', 'Kitchen', 'Slow', 'Medium', 'Fast', 'Send me your beat'])
         self.show('#kit')
         self.chrome.js("window.before = " + PICTURE % 'kit')
         self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
@@ -163,14 +163,17 @@ class Site(unittest.TestCase):
         self.click('#more')
         self.assertGreater(self.chrome.js("document.querySelectorAll('#grid [aria-pressed=true]').length"), 3, 'the surprise cannot be seen')
         self.assertTrue(self.moves('kit'))
-        self.click('#extra')
+        self.click('#mode :nth-child(2)')
         self.assertGreater(len(self.chrome.js(shown)), 18)
         self.click('#notes :nth-child(3)')
         self.assertEqual(self.chrome.js("document.querySelectorAll('#grid button').length"), 224)
-        self.click('#extra')
+        self.click('#mode :nth-child(1)')
         self.assertEqual(self.chrome.js("document.querySelectorAll('#grid button').length"), 56)
-        self.chrome.open(self.url + '?beat=2059-00v3-85', 390, 900)
-        self.assertFalse(self.chrome.js("document.getElementById('panel').hidden"), 'a beat with layers must show them')
+        self.chrome.open(self.url + '?beat=2059-00v3-857a', 390, 900)
+        look = "[document.getElementById('panel').hidden, document.querySelectorAll('#grid button').length]"
+        self.assertEqual(self.chrome.js(look), [True, 56], 'even a link to a finer beat opens for beginners')
+        self.click('#mode :nth-child(2)')
+        self.assertEqual(self.chrome.js(look), [False, 224], 'experts see every note of it')
 
     def test_german_lines_are_not_pulled_apart(self):
         self.chrome.open(self.url + '?lang=de', 1440, 950, calm=True)
