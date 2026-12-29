@@ -1,5 +1,6 @@
 """Checks on the running page, in a real browser."""
 import base64
+import random
 import io
 import struct
 import wave as wavelib
@@ -347,6 +348,24 @@ class Site(unittest.TestCase):
                         self.assertLessEqual(max(column) - min(column), 2)
                         self.assertGreaterEqual(min(column), 20)
                         self.assertLessEqual(max(column), 80)
+
+    def test_the_fullest_beat_still_fits_in_a_link(self):
+        """GitHub refuses addresses beyond about 8000 letters. Whatever is sent must open as exactly the same beat."""
+        letters = '0123456789abcdefghijklmnopqrstuv'
+        every = [a + b for a in letters for b in letters[:28]]
+        some = lambda seed, share: ''.join(random.Random(seed).sample(every, int(len(every) * share)))
+        look = "[...document.querySelectorAll('#layers .track')].map(t => [...t.querySelectorAll('i')].map(i => i.style.left + i.style.top).sort().join()).join('|')"
+        for name, code in (('full', '-'.join([''.join(every)] * 6)), ('mixed', '-'.join(some(i, s) for i, s in enumerate((.9, .5, .11, .1, .05, .01)))), ('first and last', '000r' + 'vr' + 'v0' + some(9, .3))):
+            with self.subTest(name):
+                pairs = [set(re.findall('..', part)) for part in code.split('-')]
+                self.chrome.open(self.url + '?beat=0159-' + '-'.join(''.join(sorted(p)) for p in pairs))
+                before = self.chrome.js(look)
+                self.assertEqual(self.chrome.js("document.querySelectorAll('#layers i').length"), sum(map(len, pairs)))
+                self.click('#post')
+                link = self.chrome.js("document.getElementById('form').dataset.beat")
+                self.assertLess(len(link), 1200)
+                self.chrome.open(self.url + '?' + link.split('?')[1])
+                self.assertEqual(self.chrome.js(look), before, 'the beat changed on the way')
 
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"

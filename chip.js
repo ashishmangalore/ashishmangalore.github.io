@@ -471,13 +471,17 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
-  /* A beat as a short code in a link: the two drum kits in one digit, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
+  /* A beat as a short code in a link: the two drum kits in one digit, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it.
+     A crowded layer is shorter as a map: a Z, then one bit for every drum at every tick, five bits to a letter. So no beat makes a link too long to open. */
   const GROUND = MILONGA.reduce((m, i) => m | 1 << i, 0);
-  const write = () => `${(style * 4 + sound).toString(16)}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + l.hits.map(([t, p]) => (t >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (t & 3)).toString(LOOP)).join('')).join('');
+  const SPOTS = TICKS * 7, MAP = Math.ceil(SPOTS / 5), pairs = hits => hits.map(([t, p]) => (t >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (t & 3)).toString(LOOP)).join('');
+  const pack = hits => { const five = Array(MAP).fill(0); for (const [t, p] of hits) { const i = t * 7 + ORDER.indexOf(p); five[i / 5 | 0] |= 1 << i % 5; } return 'Z' + five.map(v => v.toString(32)).join(''); };
+  const unpack = part => Array.from({ length: SPOTS }, (_, i) => i).filter(i => parseInt(part[1 + (i / 5 | 0)], 32) >> i % 5 & 1).map(i => [i / 7 | 0, ORDER[i % 7]]);
+  const write = () => `${(style * 4 + sound).toString(16)}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + (l.hits.length * 2 > MAP ? pack : pairs)(l.hits)).join('');
   const read = code => {
-    if (!/^[0-9a-f][0-2][0-9a-f]{2}(-([0-9a-v][0-9a-r]){1,896}){1,6}$/.test(code)) return false;
+    if (!/^[0-9a-f][0-2][0-9a-f]{2}(-(([0-9a-v][0-9a-r]){1,896}|Z[0-9a-v]{180})){1,6}$/.test(code)) return false;
     const first = parseInt(code[0], 16); setStyle(first >> 2); setSound(first & 3); setSpeed(+code[1]);
-    for (const part of code.slice(5).split('-')) fit(layer(part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })));
+    for (const part of code.slice(5).split('-')) fit(layer(part[0] === 'Z' ? unpack(part) : part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })));
     /* older links could add steps to the milonga itself */
     const added = STEPS.map((p, i) => [i, p]).filter(([i]) => parseInt(code.slice(2, 4), 16) & ~GROUND & 1 << i); for (const [t, p] of added) for (const b of [0, 1, 2, 3]) if (!has(layers[0], p, b * BAR + t * 4)) layers[0].hits.push([b * BAR + t * 4, p]);
     sel = layers[0]; setMode(0); return true;
