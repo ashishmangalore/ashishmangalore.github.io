@@ -184,7 +184,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     for (const [n, whole, key] of texts) n.data = T(key) !== key ? whole.match(/^\s*/)[0] + T(key) + whole.match(/\s*$/)[0] : whole;
     for (const [e, a, key] of labels) e.setAttribute(a, T(key));
     button.firstElementChild.textContent = de ? 'Sprache' : 'Language'; button.setAttribute('aria-label', de ? 'Sprache: Deutsch. Zu Englisch wechseln' : 'Language: English. Switch to German');
-    plain.textContent = easy ? de ? 'Fachversion' : 'Technical version' : de ? 'Einfach erklärt' : 'Explain it simply';
+    plain.lastElementChild.textContent = easy ? de ? 'Fachversion' : 'Technical version' : de ? 'Einfach erklären' : 'Explain it simply';
     document.dispatchEvent(new Event('language'));
   };
   const ask = new URLSearchParams(location.search), kept = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -193,11 +193,12 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     set(de, easy); try { localStorage.setItem('lang', root.lang); localStorage.setItem('simple', easy ? '1' : '0'); } catch {}
     const u = new URL(location); de ? u.searchParams.set('lang', 'de') : u.searchParams.delete('lang'); easy ? u.searchParams.set('simple', '1') : u.searchParams.delete('simple'); history.replaceState(null, '', u);
   };
+  if (kept('simple') === '1') plain.classList.add('known');   // it has been used before: no more beckoning
   button.onclick = () => change(!german, simple);
 
   /* The simple version arrives in a wave of squares, like cores waking up. The words change while everything is covered. */
   let busy = false;
-  plain.onclick = () => {
+  plain.onclick = () => { plain.classList.add('known');
     if (busy) return;
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return change(german, !simple);
     busy = true;

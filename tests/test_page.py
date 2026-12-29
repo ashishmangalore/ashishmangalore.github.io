@@ -243,6 +243,14 @@ class Site(unittest.TestCase):
             self.assertEqual(seen['Depth'][-1][0], 0, f'light still on the finished hand at {width}')
             self.assertEqual(seen['Events'][0][1], [['projector', True], ['event camera', True]])
 
+    def test_simple_button_looks_pressable_and_beckons_until_used(self):
+        moving = "document.getElementById('simple').getAnimations({subtree: true}).filter(a => a.animationName).length"
+        self.chrome.open(self.url, 390, 900)
+        self.assertEqual(self.chrome.js(moving), 2)
+        self.assertTrue(self.chrome.js("(() => { const b = document.getElementById('simple'), r = b.getBoundingClientRect(); return r.height >= 44 && getComputedStyle(b).boxShadow !== 'none' && !!b.querySelector('.finger') && b.scrollWidth <= Math.ceil(r.width); })()"))
+        self.click('#simple')
+        self.assertEqual(self.chrome.js(moving), 0)
+
     def test_language_button_shows_both_flags(self):
         for width in (1280, 390, 320):
             self.chrome.open(self.url, width, 900, calm=True)

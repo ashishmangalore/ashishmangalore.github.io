@@ -33,7 +33,14 @@ nav a:hover{text-decoration:underline}
 h1{font-size:clamp(40px,4.7vw,72px);line-height:1;letter-spacing:-.042em}
 .lede{font-size:clamp(19px,1.5vw,23px);line-height:1.4;letter-spacing:-.008em;margin:clamp(16px,1.8vw,26px) 0 12px;max-width:25em}
 #see{margin-top:clamp(20px,2.2vw,32px)}
-#simple{background:var(--ink);border-color:var(--ink);color:#fff}#simple:hover{background:var(--blue);border-color:var(--blue)}
+/* it should look like something to press: raised, sinking under the finger, with a hand that taps until it has been used */
+#simple{display:inline-flex;align-items:center;gap:8px;padding:0 20px 0 14px;background:#ff9d2e;border:0;color:#17163a;box-shadow:0 4px 0 #b8640b,0 8px 16px rgb(19 18 20/.22);transition:transform .1s,box-shadow .1s,background .2s}
+#simple:hover{background:#ffb056}#simple:active{transform:translateY(4px);box-shadow:0 0 0 #b8640b,0 2px 5px rgb(19 18 20/.25)}
+#simple svg{flex:none;width:26px;height:26px;overflow:visible;fill:#17163a}#simple .ring{fill:none;stroke:#17163a;stroke-width:1.8;stroke-linecap:round}
+#simple .finger,#simple .ring{transform-origin:9.5px 8px}
+@media(prefers-reduced-motion:no-preference){#simple:not(.known) .finger{animation:tap 4s 1.2s infinite}#simple:not(.known) .ring{animation:ring 4s 1.2s infinite}}
+@keyframes tap{0%,8%,18%,28%,100%{transform:none}4%,23%{transform:translateY(3px)}13%{transform:translateY(-1px)}}
+@keyframes ring{0%,3%,18%,22%,40%,100%{transform:none;opacity:1}12%,32%{transform:scale(1.5);opacity:0}13%,33%{transform:scale(.6);opacity:0}}
 .wave{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
 .plain{display:none}.easy .list .plain{display:block;color:var(--ink)}
 #see:hover,#see[aria-pressed=true]{background:var(--ink);color:var(--ground)}
@@ -179,8 +186,8 @@ form button:hover{background:var(--ink);color:#fff}
 @media print{.research,footer{background:none;color:#000}button,.stage,.lab,form,.portrait canvas{display:none}[role=tabpanel][hidden]{display:block!important}}
 /* no room beside the menu: the two switches get the row above it */
 @media(max-width:900px){.switches{order:-1;width:100%;justify-content:flex-end}}
-@media(max-width:480px){.switches{justify-content:space-between;gap:8px}#simple,#lang{font-size:14px}#simple{padding:0 14px}#lang{padding-left:14px;gap:8px}.slide b{width:54px;gap:5px;font-size:13px}.slide svg{width:16px;height:16px}}
-@media(max-width:389px){#lang>span:first-child{display:none}#lang{padding-left:5px}}
+@media(max-width:480px){.switches{justify-content:space-between;gap:8px}#simple,#lang{font-size:14px}#simple{padding:0 15px 0 10px;gap:6px;font-size:15px}#lang{padding-left:14px;gap:8px}.slide b{width:54px;gap:5px;font-size:13px}.slide svg{width:16px;height:16px}}
+@media(max-width:440px){#lang>span:first-child{display:none}#lang{padding-left:5px}}
 @media(min-width:1001px) and (max-width:1180px){#flight,#waves{height:92px}}
 /* the drawing goes above its title when they cannot share a row */
 @media(max-width:1000px){
