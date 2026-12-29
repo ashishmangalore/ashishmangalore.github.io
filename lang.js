@@ -117,6 +117,7 @@ const GERMAN = {
   'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', '+ Add track': '+ Spur hinzufügen', 'Notes': 'Noten', 'Start over': 'Neu beginnen', 'Undone.': 'Rückgängig gemacht.', 'Cleared. Undo brings it back.': 'Alles gelöscht. „Rückgängig“ holt es zurück.', 'Track': 'Spur', 'Remove track': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
   'Drums': 'Schlagzeug', 'Club': 'Club', 'Kitchen': 'Küche', 'Slow': 'Langsam', 'Medium': 'Mittel', 'Fast': 'Schnell',
   'Send me your beat': 'Beat an mich senden', 'Your beat is attached.': 'Ihr Beat ist angehängt.', 'Remove': 'Entfernen', 'Here’s a beat for you.': 'Hier ist ein Beat für Sie.',
+  'The beat here is a milonga, the faster cousin of the tango.': 'Der Rhythmus hier ist eine Milonga, die schnellere Verwandte des Tangos.',
   'The beat, step by step': 'Der Beat, Schritt für Schritt', 'Mode': 'Modus', 'Beginner': 'Anfänger', 'Expert': 'Profi', 'Bars': 'Takte', 'All': 'Alle', 'Tracks': 'Spuren', 'Turn on or off:': 'An oder aus:',
   'Milonga': 'Milonga', 'Crash': 'Crash', 'Hi-hat': 'Hi-Hat', 'High tom': 'Hohes Tom', 'Mid tom': 'Mittl. Tom', 'Snare': 'Snare', 'Floor tom': 'Stand-Tom', 'Kick': 'Bassdrum',
   'Tap a square to add a drum.': 'Tippen Sie auf ein Feld, um eine Trommel zu setzen.',

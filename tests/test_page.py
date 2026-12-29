@@ -189,6 +189,26 @@ class Site(unittest.TestCase):
                     self.assertEqual(steps, seen.setdefault('steps', steps))
                     self.assertTrue(self.chrome.js("document.documentElement.scrollWidth <= innerWidth"), 'the page scrolls sideways')
 
+    def test_switches_glide_to_the_chosen_button(self):
+        off = """[...document.querySelectorAll('.gliding')].filter(g => g.offsetWidth).map(g => { const a = g.querySelector('.mark').getBoundingClientRect(), b = g.querySelector('[aria-pressed=true],[aria-selected=true]').getBoundingClientRect();
+            return Math.max(...['x', 'y', 'width', 'height'].map(k => Math.abs(a[k] - b[k]))); }).filter(d => d > 1).length"""
+        for query in ('', '?lang=de'):
+            for width in (360, 390, 1280):
+                with self.subTest(version=query, width=width):
+                    self.chrome.open(self.url + query, width, 900)
+                    self.assertTrue(self.chrome.until(off + ' === 0', 2), 'a mark is not on its button at the start')
+                    self.assertEqual(self.chrome.js("[...document.querySelectorAll('.set [role=group]')].filter(g => g.scrollWidth > g.clientWidth).map(g => g.id)"), [], 'the buttons do not fit')
+                    self.assertEqual(self.chrome.js("document.querySelectorAll('.mark').length"), 7)
+                    self.chrome.js("""(() => { const m = document.querySelector('#speed .mark'); window.path = []; document.querySelector('#speed button').click();
+                        const look = () => { path.push(Math.round(m.getBoundingClientRect().x)); if (path.length < 200 && performance.now() - t < 600) requestAnimationFrame(look); }, t = performance.now(); look(); })()""")
+                    self.assertTrue(self.chrome.until("new Set(path).size > 3", 2), 'it jumps')
+                    for button in ('#sound :nth-child(3)', '#mode :nth-child(2)', '#bars :nth-child(4)', '#t-opt', '#r-speaking', '#lang'):
+                        self.click(button)
+                    self.assertTrue(self.chrome.until(off + ' === 0', 3), 'a mark did not arrive')
+        self.chrome.open(self.url, 390, 900, calm=True)
+        self.click('#mode :nth-child(2)')
+        self.assertTrue(self.chrome.until(off + ' === 0', .3), 'no gliding for people who asked for less motion')
+
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)

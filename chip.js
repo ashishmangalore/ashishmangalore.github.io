@@ -284,12 +284,25 @@ const ro = new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 
 ro.observe(cp); ro.observe(cc);
 const io = new IntersectionObserver(all => { seen = all.at(-1).isIntersecting; run(); }); io.observe(document.querySelector('.lab'));
 
+/* the mark of what is chosen glides from one button to the next; when only the layout changes, it is put in place at once */
+const smooth = matchMedia('(prefers-reduced-motion:no-preference)'), EASE = 'cubic-bezier(.3,.8,.3,1)';
+const glide = group => {
+  const mark = document.createElement('i'); mark.className = 'mark'; mark.setAttribute('aria-hidden', 'true'); const buttons = [...group.children]; group.classList.add('gliding'); group.append(mark);
+  const place = moving => {
+    const on = buttons.find(b => b.matches('[aria-pressed=true],[aria-selected=true]')); if (!on || !on.offsetWidth) return;
+    mark.style.transition = moving ? '' : 'none'; mark.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`; mark.style.width = on.offsetWidth + 'px'; mark.style.height = on.offsetHeight + 'px';
+  };
+  new MutationObserver(() => place(true)).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected'] });
+  const room = new ResizeObserver(() => place(false)); for (const e of [group, ...buttons]) room.observe(e);
+};
+document.querySelectorAll('.set [role=group]').forEach(glide);
+
 /* tabs */
 for (const list of document.querySelectorAll('[role=tablist]')) {
-  const tabs = [...list.children];
+  const tabs = [...list.children]; glide(list);
   const open = (t, focus) => {
-    for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }
-    if (focus) { t.focus(); } list.scrollTo({ left: t.offsetLeft - list.offsetLeft - 40 });
+    for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; const panel = document.getElementById(x.getAttribute('aria-controls')), fresh = on && panel.hidden; panel.hidden = !on; if (fresh && smooth.matches) panel.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-out' }); }
+    if (focus) { t.focus(); } list.scrollTo({ left: t.offsetLeft - 40, behavior: smooth.matches ? 'smooth' : 'auto' });
     if (list.id === 'problems') choose(t.id.slice(2));
   };
   tabs.forEach((t, i) => {
@@ -421,9 +434,13 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   fresh.onclick = () => { save(); wipe(); say('Cleared. Undo brings it back.'); };
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
   const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
-  const setNotes = choice('notes', i => { unit = 4 >> i; build(); label(); }), setBar = choice('bars', i => { bar = i - 1; label(); });
+  const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
-  const setMode = choice('mode', i => { panel.hidden = !i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); }); build();
+  const setMode = choice('mode', i => {
+    const was = panel.hidden, from = post.getBoundingClientRect().top; panel.hidden = !i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit);
+    if (was === panel.hidden || !smooth.matches) return; const how = { duration: 380, easing: EASE };   // what is below makes room, and the extra controls come in
+    post.animate({ transform: [`translateY(${from - post.getBoundingClientRect().top}px)`, 'none'] }, how); if (i) panel.animate({ opacity: [0, 1], transform: ['translateY(-14px)', 'none'] }, how);
+  }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
   /* A beat as a short code in a link: sound, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
