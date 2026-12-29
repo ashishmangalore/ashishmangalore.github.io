@@ -300,7 +300,7 @@ class Site(unittest.TestCase):
         self.chrome.call('Runtime.evaluate', expression="document.querySelector('#beat').click()", userGesture=True)
         self.assertTrue(self.chrome.until("!!document.querySelector('#grid .now')", 4), 'after saving it must still play')
 
-    def test_the_milonga_changes_its_player_not_its_beat(self):
+    def test_the_milonga_changes_its_drum_kit_not_its_beat(self):
         beats = "[...document.querySelectorAll('#grid .head')].map((d, i) => d.classList.contains('base') ? i + 1 : 0).filter(Boolean)"
         for style in range(4):
             with self.subTest(style=style):
@@ -312,7 +312,7 @@ class Site(unittest.TestCase):
                 self.chrome.js("window.files = []; HTMLAnchorElement.prototype.click = function () { fetch(this.href).then(r => r.arrayBuffer()).then(b => files.push([...new Uint8Array(b)])); }; document.querySelector('#midi').click()")
                 self.assertTrue(self.chrome.until('files.length', 5))
                 data = bytes(self.chrome.js('files[0]'))
-                self.assertEqual((struct.unpack('>H', data[10:12])[0], data.count(b'MTrk')), (4, 4) if style else (3, 3))
+                self.assertEqual((struct.unpack('>H', data[10:12])[0], data.count(b'MTrk')), (3, 3))
 
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
@@ -333,7 +333,7 @@ class Site(unittest.TestCase):
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)
-        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Drums', 'Guitar', 'Bass', 'Metal', 'Drums', 'Club', 'Kitchen', 'Metal', 'Slow', 'Medium', 'Fast', 'Send me your beat', 'Save as audio'])
+        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Studio', 'Club', 'Jazz', 'Metal', 'Studio', 'Club', 'Jazz', 'Metal', 'Slow', 'Medium', 'Fast', 'Send me your beat', 'Save as audio'])
         self.show('#kit')
         self.chrome.js("window.before = " + PICTURE % 'kit')
         self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)

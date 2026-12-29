@@ -348,37 +348,15 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     high: { play: tom(147), at: [81, 38, 16] }, mid: { play: tom(123), at: [121, 38, 17] }, floor: { play: tom(92), at: [156, 80, 19] },
     hat: { play: t => noise(t, 'highpass', 7000, .05, .09), at: [22, 48, 18] }, crash: { play: t => noise(t, 'highpass', 4200, .28, .2), at: [178, 26, 20] }
   };
-  /* three sets of sounds for the same drums: a kit, a club, a kitchen */
-  const ping = (t, f, d, v) => { for (const [r, w] of [[1, 1], [2.76, .45], [5.4, .2]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(v * w, t); g.gain.exponentialRampToValueAtTime(.001, t + d / Math.sqrt(r)); o.connect(g).connect(out); o.start(t); o.stop(t + d); } };
+  /* four drum kits: studio, club, jazz with brushes, and metal */
+  const deep = f => t => { hit(t, f, .3, .5); noise(t, 'bandpass', 3200, .025, .16); };
   const SOUNDS = [Object.fromEntries(Object.entries(KIT).map(([p, { play }]) => [p, play])), {
     kick: t => { hit(t, 44, .5, .8); noise(t, 'lowpass', 1200, .02, .2); }, snare: t => { for (const d of [0, .013, .027]) noise(t + d, 'bandpass', 1500, d ? .16 : .02, .4); }, high: t => hit(t, 330, .13, .3), mid: t => hit(t, 220, .16, .32), floor: t => hit(t, 66, .42, .55), hat: t => noise(t, 'highpass', 9000, .03, .09), crash: t => noise(t, 'bandpass', 6500, .3, .35)
   }, {
-    kick: t => { hit(t, 78, .14, .55); noise(t, 'lowpass', 420, .07, .5); }, snare: t => { ping(t, 870, .16, .16); noise(t, 'highpass', 3000, .05, .22); }, high: t => ping(t, 1390, .4, .15), mid: t => ping(t, 1040, .4, .17), floor: t => ping(t, 415, .45, .26), hat: t => noise(t, 'highpass', 8000, .025, .08), crash: t => { ping(t, 2310, .7, .09); ping(t, 3120, .6, .06); }
+    kick: t => { hit(t, 62, .24, .5); noise(t, 'lowpass', 500, .05, .25); }, snare: t => { noise(t, 'bandpass', 3400, .24, .34); noise(t + .03, 'highpass', 2500, .12, .08); }, high: t => hit(t, 208, .42, .32), mid: t => hit(t, 156, .46, .34), floor: t => hit(t, 104, .55, .4), hat: t => noise(t, 'highpass', 6500, .1, .07), crash: t => { noise(t, 'bandpass', 8200, .9, .3); noise(t, 'highpass', 9500, .05, .15); }
+  }, {
+    kick: t => { hit(t, 52, .16, .75); noise(t, 'highpass', 3500, .02, .2); }, snare: t => { hit(t, 210, .1, .3); noise(t, 'bandpass', 2400, .2, .42); noise(t, 'highpass', 5000, .12, .15); }, high: deep(130), mid: deep(98), floor: deep(69), hat: t => noise(t, 'highpass', 9000, .04, .12), crash: t => { noise(t, 'highpass', 4200, .9, .17); noise(t, 'bandpass', 6500, .5, .12); }
   }];
-  /* metal: a clicking bass drum with a muted low string, a hard snare, and the three toms carry power chords on a distorted guitar */
-  let bite; const riff = (t, f, d, v) => {
-    if (!bite) { bite = new Float32Array(1025); for (let i = 0; i < 1025; i++) bite[i] = Math.tanh((i / 512 - 1) * 9); }
-    const drive = ac.createGain(), amp = ac.createWaveShaper(), box = ac.createBiquadFilter(), low = ac.createBiquadFilter(), g = ac.createGain(); drive.gain.value = .5; amp.curve = bite; amp.oversample = '2x'; box.type = 'lowpass'; box.frequency.value = 2900; low.type = 'highpass'; low.frequency.value = 75;
-    g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d * .55); g.gain.exponentialRampToValueAtTime(.001, t + d);
-    for (const [m, c] of [[1, -4], [1.4983, 3], [2, 5]]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * m; o.detune.value = c; o.connect(drive); o.start(t); o.stop(t + d); }
-    drive.connect(amp).connect(box).connect(low).connect(g).connect(out);
-  };
-  const chord = f => t => { hit(t, f, .2, .2); riff(t, f, .42, .07); };
-  SOUNDS.push({
-    kick: t => { hit(t, 52, .16, .6); noise(t, 'highpass', 3500, .02, .16); riff(t, 82.41, .11, .055); }, snare: t => { hit(t, 210, .1, .3); noise(t, 'bandpass', 2400, .2, .42); noise(t, 'highpass', 5000, .12, .15); },
-    high: chord(123.47), mid: chord(98), floor: chord(82.41), hat: t => noise(t, 'highpass', 9000, .04, .15), crash: t => { noise(t, 'highpass', 4200, .9, .17); noise(t, 'bandpass', 6500, .5, .12); }
-  });
-  /* The milonga can be played by others too. Its four beats stay where they are; a string plays them as root, fifth, octave, fifth.
-     A plucked string is a burst of noise that goes round and round a short delay and loses its edge (Karplus and Strong). */
-  const strings = {}, pluck = (t, f, d, soft, v) => {
-    const key = f + '/' + soft; if (!strings[key]) {
-      const RATE = 44100, buffer = strings[key] = ac.createBuffer(1, Math.ceil(d * RATE), RATE), wave = buffer.getChannelData(0), period = Math.round(RATE / f); let last = 0, top = 0;
-      for (let i = 0; i < period; i++) wave[i] = last += (Math.random() * 2 - 1 - last) * soft; for (let i = period; i < wave.length; i++) wave[i] = .996 * (wave[i - period] + wave[Math.max(0, i - period - 1)]) / 2;
-      for (const x of wave) top = Math.max(top, Math.abs(x)); for (let i = 0; i < wave.length; i++) wave[i] *= Math.min(1, (wave.length - i) / 2000) / top;
-    }
-    const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = strings[key]; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t);   // short notes, so that the gaps between the beats are heard
-  };
-  const LINE = { 0: 1, 3: 1.4983, 4: 2, 6: 1.4983 }, PLAYERS = [(t, i) => SOUNDS[0][STEPS[i]](t), (t, i) => { pluck(t, 146.83 * LINE[i], .6, .75, .5); if (i === 4) for (const f of [349.23, 440]) pluck(t, f, .5, .75, .22); }, (t, i) => pluck(t, 73.42 * LINE[i], .42, .3, .75), (t, i) => { riff(t, 73.42 * LINE[i], .26, .085); hit(t, 55, .16, .3); }];
   let style = 0, sound = 0; for (const p in KIT) KIT[p].play = t => SOUNDS[sound][p](t);
   /* which drum each step strikes. The milonga is 3-1-2-2: steps 1, 4, 5 and 7. The hi-hat keeps time. */
   /* these four are the base of everything: they cannot be switched off, and keep the sound of the kit whatever is played on top */
@@ -493,7 +471,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
-  /* A beat as a short code in a link: who plays the milonga and the sound in one digit, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
+  /* A beat as a short code in a link: the two drum kits in one digit, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
   const GROUND = MILONGA.reduce((m, i) => m | 1 << i, 0);
   const write = () => `${(style * 4 + sound).toString(16)}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + l.hits.map(([t, p]) => (t >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (t & 3)).toString(LOOP)).join('')).join('');
   const read = code => {
@@ -519,9 +497,9 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     for (const u of list.querySelectorAll('u')) u.style.left = percent(t);
   };
   const perform = (s, time) => {
-    const notes = [new Set(), new Set(), new Set(), new Set()], ground = MILONGA.includes(s % 8) ? STEPS[s % 8] : null; SOUNDS[0].hat(time); if (ground) PLAYERS[style](time, s % 8);
+    const notes = [new Set(), new Set(), new Set(), new Set()], ground = MILONGA.includes(s % 8) ? STEPS[s % 8] : null; SOUNDS[style].hat(time); if (ground) SOUNDS[style][ground](time);
     for (const l of layers) if (l.on) for (const [t, p] of l.hits) if (t >> 2 === s % LOOP) notes[t & 3].add(p);
-    if (!sound && !style) notes[0].delete(ground); notes.forEach((all, q) => all.forEach(p => KIT[p].play(time + q * STEP / 4))); if (ground) notes[0].add(ground); return notes;
+    if (sound === style) notes[0].delete(ground); notes.forEach((all, q) => all.forEach(p => KIT[p].play(time + q * STEP / 4))); if (ground) notes[0].add(ground); return notes;
   };
   /* Files to take away, made here in the browser. Phones offer to share them, everything else downloads them. */
   const give = async (blob, name) => {
@@ -544,12 +522,12 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const score = () => {
     const KEYS = { kick: 36, snare: 38, high: 50, mid: 47, floor: 43, hat: 42, crash: 49 }, big = (v, n) => Array.from({ length: n }, (_, i) => v >> 8 * (n - 1 - i) & 255), text = s => [...s].map(c => c.charCodeAt(0)), wait = v => v < 128 ? [v] : [...wait(v >> 7).map(b => b | 128), v & 127];
     const chunk = body => [...text('MTrk'), ...big(body.length, 4), ...body], end = [0, 255, 47, 0], title = s => [0, 255, 3, s.length, ...text(s)];
-    const track = (name, hits, player) => {   // player: a General MIDI instrument, or none for the drums
-      const events = hits.flatMap(([t, p]) => [[t * 60, 1, KEYS[p] || p], [t * 60 + 50, 0, KEYS[p] || p]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), body = [...title(name), ...player ? [0, 0xC0, player] : []]; let now = 0;
-      for (const [t, on, key] of events) { body.push(...wait(t - now), (on ? 0x90 : 0x80) + (player ? 0 : 9), key, on ? 100 : 0); now = t; } return chunk([...body, ...wait(TICKS * 60 - now), ...end.slice(1)]);
+    const track = (name, hits) => {
+      const events = hits.flatMap(([t, p]) => [[t * 60, 1, KEYS[p]], [t * 60 + 50, 0, KEYS[p]]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), body = title(name); let now = 0;
+      for (const [t, on, key] of events) { body.push(...wait(t - now), on ? 0x99 : 0x89, key, on ? 100 : 0); now = t; } return chunk([...body, ...wait(TICKS * 60 - now), ...end.slice(1)]);
     };
-    const mine = layers.filter(l => l.on && l.hits.length), ground = [], line = []; for (let s = 0; s < LOOP; s++) { ground.push([s * 4, 'hat']); if (MILONGA.includes(s % 8)) (style ? line : ground).push([s * 4, style ? [0, 50, 38, 38][style] + { 0: 0, 3: 7, 4: 12, 6: 7 }[s % 8] : STEPS[s % 8]]); }
-    return new Blob([new Uint8Array([...text('MThd'), ...big(6, 4), 0, 1, ...big(mine.length + (style ? 3 : 2), 2), ...big(480, 2), ...chunk([0, 255, 81, 3, ...big(Math.round(STEP * 2e6), 3), 0, 255, 88, 4, 4, 2, 24, 8, ...end]), ...track('Milonga', ground), ...style ? track('Milonga line', line, [0, 24, 32, 30][style]) : [], ...mine.flatMap((l, i) => track(`Track ${i + 1}`, l.hits))])], { type: 'audio/midi' });
+    const mine = layers.filter(l => l.on && l.hits.length), ground = []; for (let s = 0; s < LOOP; s++) { ground.push([s * 4, 'hat']); if (MILONGA.includes(s % 8)) ground.push([s * 4, STEPS[s % 8]]); }
+    return new Blob([new Uint8Array([...text('MThd'), ...big(6, 4), 0, 1, ...big(mine.length + 2, 2), ...big(480, 2), ...chunk([0, 255, 81, 3, ...big(Math.round(STEP * 2e6), 3), 0, 255, 88, 4, 4, 2, 24, 8, ...end]), ...track('Milonga', ground), ...mine.flatMap((l, i) => track(`Track ${i + 1}`, l.hits))])], { type: 'audio/midi' });
   };
   audio.onclick = async () => { audio.disabled = true; try { await give(await render(), 'milonga-beat.wav'); say('Saved as a loop. It repeats without a gap.'); } finally { label(); } };
   midi.onclick = async () => { await give(score(), 'milonga-beat.mid'); say('Saved. Open it in any music program.'); };
