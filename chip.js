@@ -471,17 +471,52 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
-  /* A beat as a short code in a link: the two drum kits in one digit, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it.
-     A crowded layer is shorter as a map: a Z, then one bit for every drum at every tick, five bits to a letter. So no beat makes a link too long to open. */
+  /* A beat as a short code in a link: the two drum kits in one digit, speed, the milonga, then the layers. A layer is written in the shortest of these ways:
+       a list    pairs of the step, and the drum plus seven for every tick after it. A and B in front: one or two bars that repeat, C: all four
+       a map     D to L: how many bars repeat and how fine the steps are, then which drums play, then one bit for each of their steps, five bits to a letter
+       both      a part that repeats, then a second part with only what differs from it, such as a fill in the last bar
+     Z is an older map of everything, still read. */
   const GROUND = MILONGA.reduce((m, i) => m | 1 << i, 0);
-  const SPOTS = TICKS * 7, MAP = Math.ceil(SPOTS / 5), pairs = hits => hits.map(([t, p]) => (t >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (t & 3)).toString(LOOP)).join('');
-  const pack = hits => { const five = Array(MAP).fill(0); for (const [t, p] of hits) { const i = t * 7 + ORDER.indexOf(p); five[i / 5 | 0] |= 1 << i % 5; } return 'Z' + five.map(v => v.toString(32)).join(''); };
-  const unpack = part => Array.from({ length: SPOTS }, (_, i) => i).filter(i => parseInt(part[1 + (i / 5 | 0)], 32) >> i % 5 & 1).map(i => [i / 7 | 0, ORDER[i % 7]]);
-  const write = () => `${(style * 4 + sound).toString(16)}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + (l.hits.length * 2 > MAP ? pack : pairs)(l.hits)).join('');
+  const CYCLES = [BAR, 2 * BAR, TICKS], GRAINS = [4, 2, 1], digit = v => v.toString(32), value = c => parseInt(c, 32), spot = ([t, p]) => t * 7 + ORDER.indexOf(p);
+  const shorter = (a, b) => b.length < a.length ? b : a, letters = bits => { let s = ''; for (let i = 0; i < bits.length; i += 5) s += digit(bits.slice(i, i + 5).reduce((v, b, k) => v | b << k, 0)); return s; };
+  /* spots: tick times seven plus drum, all within one cycle */
+  const part = (spots, c, first) => {
+    const list = (c < 2 ? 'AB'[c] : first ? '' : 'C') + spots.map(s => digit(s / 28 | 0) + digit(s % 7 + 7 * ((s / 7 | 0) & 3))).join(''), g = GRAINS.findIndex(n => spots.every(s => (s / 7 | 0) % n === 0)), all = new Set(spots);
+    const drums = ORDER.map((_, d) => d).filter(d => spots.some(s => s % 7 === d)), bits = drums.flatMap(d => Array.from({ length: CYCLES[c] / GRAINS[g] }, (_, i) => +all.has(i * GRAINS[g] * 7 + d)));
+    return shorter(list, 'DEFGHIJKL'[c * 3 + g] + letters(ORDER.map((_, d) => +drums.includes(d))) + letters(bits));
+  };
+  const pack = hits => {
+    const all = [...new Set(hits.map(spot))], has = new Set(all); let best = part(all, 2, true);
+    for (const c of [0, 1]) {
+      const size = CYCLES[c] * 7, times = TICKS / CYCLES[c], count = s => { let n = 0; for (let k = 0; k < times; k++) n += has.has(s + k * size); return n; };
+      const base = [...new Set(all.map(s => s % size))].filter(s => count(s) * 2 > times), same = new Set(base), rest = Array.from({ length: TICKS * 7 }, (_, s) => s).filter(s => has.has(s) !== same.has(s % size));
+      if (base.length) best = shorter(best, part(base, c, true) + (rest.length ? part(rest, 2) : ''));
+    }
+    return best;
+  };
+  /* the hits of a layer, or null if the code makes no sense */
+  const unpack = code => {
+    const on = new Set();
+    for (const [, kind, body] of code.matchAll(/([A-Z]?)([^A-Z]*)/g)) {
+      if (!kind && !body) continue; let c = 2, spots = []; const map = 'DEFGHIJKL'.indexOf(kind), bit = (s, i) => value(s[i / 5 | 0]) >> i % 5 & 1;
+      if (kind === 'Z') { if (body.length !== 180) return null; for (let i = 0; i < TICKS * 7; i++) if (bit(body, i)) spots.push(i); }
+      else if (kind && map >= 0) {
+        c = map / 3 | 0; const n = GRAINS[map % 3], steps = CYCLES[c] / n, drums = body.length > 2 ? ORDER.map((_, d) => d).filter(d => bit(body, d)) : [], rows = body.slice(2); if (!drums.length || rows.length !== Math.ceil(drums.length * steps / 5)) return null;
+        drums.forEach((d, k) => { for (let i = 0; i < steps; i++) if (bit(rows, k * steps + i)) spots.push(i * n * 7 + d); });
+      } else {
+        c = kind ? 'ABC'.indexOf(kind) : 2; if (c < 0 || !/^([0-9a-v][0-9a-r])+$/.test(body)) return null;
+        spots = [...new Set(body.match(/../g).map(h => { const k = value(h[1]); return (value(h[0]) * 4 + (k / 7 | 0)) * 7 + k % 7; }))]; if (spots.some(s => s >= CYCLES[c] * 7)) return null;
+      }
+      for (const s of spots) for (let at = s; at < TICKS * 7; at += CYCLES[c] * 7) on.has(at) ? on.delete(at) : on.add(at);
+    }
+    return on.size ? [...on].map(s => [s / 7 | 0, ORDER[s % 7]]) : null;
+  };
+  const write = () => `${(style * 4 + sound).toString(16)}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + pack(l.hits)).join('');
   const read = code => {
-    if (!/^[0-9a-f][0-2][0-9a-f]{2}(-(([0-9a-v][0-9a-r]){1,896}|Z[0-9a-v]{180})){1,6}$/.test(code)) return false;
+    if (!/^[0-9a-f][0-2][0-9a-f]{2}(-[0-9a-vA-LZ]{2,1800}){1,6}$/.test(code)) return false;
+    const beats = code.slice(5).split('-').map(unpack); if (beats.includes(null)) return false;
     const first = parseInt(code[0], 16); setStyle(first >> 2); setSound(first & 3); setSpeed(+code[1]);
-    for (const part of code.slice(5).split('-')) fit(layer(part[0] === 'Z' ? unpack(part) : part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })));
+    for (const hits of beats) fit(layer(hits));
     /* older links could add steps to the milonga itself */
     const added = STEPS.map((p, i) => [i, p]).filter(([i]) => parseInt(code.slice(2, 4), 16) & ~GROUND & 1 << i); for (const [t, p] of added) for (const b of [0, 1, 2, 3]) if (!has(layers[0], p, b * BAR + t * 4)) layers[0].hits.push([b * BAR + t * 4, p]);
     sel = layers[0]; setMode(0); return true;

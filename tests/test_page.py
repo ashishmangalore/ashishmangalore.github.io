@@ -355,7 +355,15 @@ class Site(unittest.TestCase):
         every = [a + b for a in letters for b in letters[:28]]
         some = lambda seed, share: ''.join(random.Random(seed).sample(every, int(len(every) * share)))
         look = "[...document.querySelectorAll('#layers .track')].map(t => [...t.querySelectorAll('i')].map(i => i.style.left + i.style.top).sort().join()).join('|')"
-        for name, code in (('full', '-'.join([''.join(every)] * 6)), ('mixed', '-'.join(some(i, s) for i, s in enumerate((.9, .5, .11, .1, .05, .01)))), ('first and last', '000r' + 'vr' + 'v0' + some(9, .3))):
+        bar = lambda notes, bars='0123': ''.join(letters[int(b) * 8 + int(n[0])] + n[1] for b in bars for n in notes.split())
+        shuffled = [some(i, s) for i, s in enumerate((.9, .5, .11, .1, .05, .01))]
+        fine = lambda seed: (lambda one: ''.join(letters[b * 8 + letters.index(h[0])] + h[1] for b in range(4) for h in one))(random.Random(seed).sample(every[:224], 60))
+        beats = {'full': ([''.join(every)] * 6, 300), 'no pattern at all': ([some(i, .5) for i in range(6)], 1110), 'mixed': (shuffled, 900), 'first and last': (['000r', 'vr', 'v0', some(9, .3)], 250),
+                 'a bar that repeats': ([bar('05 35 65'), bar('03 13 23 33 43 53 63 73')], 16), 'a fill in the last bar': ([bar('03 43') + bar('51 61 71', '3')], 16),
+                 'two bars that repeat': ([bar('03 43', '02') + bar('13 53', '13')], 16), 'a bar left out': ([bar('01 21 41 61', '012')], 24),
+                 'fine bars that repeat': ([fine(1), fine(2), fine(3)], 160)}
+        for name, (tracks, most) in beats.items():
+            code = '-'.join(tracks)
             with self.subTest(name):
                 pairs = [set(re.findall('..', part)) for part in code.split('-')]
                 self.chrome.open(self.url + '?beat=0159-' + '-'.join(''.join(sorted(p)) for p in pairs))
@@ -363,7 +371,7 @@ class Site(unittest.TestCase):
                 self.assertEqual(self.chrome.js("document.querySelectorAll('#layers i').length"), sum(map(len, pairs)))
                 self.click('#post')
                 link = self.chrome.js("document.getElementById('form').dataset.beat")
-                self.assertLess(len(link), 1200)
+                self.assertLess(len(link.split('=')[1].split('#')[0]), most + 5, link)
                 self.chrome.open(self.url + '?' + link.split('?')[1])
                 self.assertEqual(self.chrome.js(look), before, 'the beat changed on the way')
 
@@ -453,7 +461,7 @@ class Site(unittest.TestCase):
         self.assertTrue(self.chrome.until("document.getElementById('tape').hidden", 3))
         self.chrome.open(self.url + link.split('.io/')[1], 390, 900)
         self.assertEqual(self.chrome.js(look), before)
-        for bad in ('<img>', '9999-00', '2091-zz', '2091' + '-00' * 9):
+        for bad in ('<img>', '9999-00', '2091-zz', '2091' + '-00' * 9, '0159-A', '0159-Av3', '0159-D00', '0159-D12k', '0159-D12ka00a', '0159-Zv', '0159-M00', '0159-A00C00B', '0159-00-D'):
             self.chrome.open(self.url + '?beat=' + bad, 390, 900)
             self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0)
 
