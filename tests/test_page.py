@@ -209,6 +209,22 @@ class Site(unittest.TestCase):
         self.click('#mode :nth-child(2)')
         self.assertTrue(self.chrome.until(off + ' === 0', .3), 'no gliding for people who asked for less motion')
 
+    def test_drums_have_plain_names_for_beginners(self):
+        names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
+        for query, plain, real in (('', 'Boom', 'Kick'), ('?lang=de', 'Bumm', 'Bassdrum')):
+            with self.subTest(version=query):
+                self.chrome.open(self.url + query, 390, 900)
+                self.assertEqual((len(self.chrome.js(names)), self.chrome.js(names)[-1]), (7, plain))
+                self.show('#kit')
+                self.chrome.js("window.before = " + PICTURE % 'kit')
+                self.click('#grid .name:nth-last-child(9)')
+                self.assertTrue(self.chrome.until("window.before !== " + PICTURE % 'kit', 2), 'the drum does not light up')
+                self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0)
+                self.click('#mode :nth-child(2)')
+                self.assertEqual(self.chrome.js(names)[-1], real)
+                self.click('#mode :nth-child(1)')
+                self.assertEqual(self.chrome.js(names)[-1], plain)
+
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)

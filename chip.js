@@ -369,9 +369,9 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
      A loop is four bars of eight steps, the steps of the milonga, and each step has four ticks, so that notes can be 1/8 (a step), 1/16 or 1/32 (a tick).
      The grid shows one bar, which stands for all four unless one is chosen in expert mode. */
   const LOOP = 32, BAR = 32, TICKS = 128, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'];
-  const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES);
+  const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES), PLAIN = { crash: 'Splash', hat: 'Tick', high: 'High', mid: 'Middle', snare: 'Snap', floor: 'Low', kick: 'Boom' }, called = p => T((panel.hidden ? PLAIN : NAMES)[p]);   // beginners read how a drum sounds, experts its name
   const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel');
-  const START = 'Tap a square to add a drum.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
+  const START = 'Tap a name to hear it, a square to add it.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
   let layers = [], sel = null, past = [], unit = 4, bar = -1, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START, names = [], heads = [], cells = [];
   const make = (tag, home, kind) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; if (kind) e.className = kind; home.append(e); return e; };
   const at = c => Math.max(bar, 0) * BAR + c * unit, places = t => bar < 0 ? [0, 1, 2, 3].map(b => b * BAR + t % BAR) : [t], has = (l, p, t) => l.hits.some(h => h[0] === t && h[1] === p), percent = t => t / TICKS * 100 + '%';
@@ -380,16 +380,16 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const build = () => {
     const wide = BAR / unit, group = c => c && c % (16 / unit) === 0 && unit < 4 ? ' four' : ''; grid.replaceChildren(); grid.style.setProperty('--n', wide); grid.classList.toggle('fine', unit < 4); names = [make('span', grid, 'lock')]; heads = []; cells = [];
     for (let c = 0; c < wide; c++) { const h = make('b', grid, 'head'); h.setAttribute('aria-hidden', 'true'); heads.push(h); }   // the milonga: to look at, not to change
-    for (const p of ROWS) { names.push(make('span', grid)); for (let c = 0; c < wide; c++) { const e = make('button', grid); cells.push([e, p, c, group(c)]); e.onclick = () => toggle(p, at(c)); } }
+    for (const p of ROWS) { const e = make('span', grid, 'name'); names.push(e); e.onclick = () => strike(p); for (let c = 0; c < wide; c++) { const e = make('button', grid); cells.push([e, p, c, group(c)]); e.onclick = () => toggle(p, at(c)); } }
   };
   const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>';
   const label = () => {
     tip.textContent = T(hint); undo.disabled = !past.length; more.disabled = layers.length >= FULL && layers.every(l => l.hits.length); fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
-    names.forEach((e, i) => { e.textContent = T(i ? NAMES[ROWS[i - 1]] : 'Milonga'); });
+    names.forEach((e, i) => { e.textContent = i ? called(ROWS[i - 1]) : T('Milonga'); });
     heads.forEach((e, c) => { const t = at(c); e.className = `head${t % 4 === 0 && MILONGA.includes(t / 4 % 8) ? ' base' : ''}`; });
     for (const [e, p, c, four] of cells) {
       const all = places(at(c)), here = sel ? all.filter(t => has(sel, p, t)).length : 0, on = here === all.length, part = !on && (here > 0 || !!sel && sel.hits.some(h => h[1] === p && all.some(t => h[0] > t && h[0] < t + unit))), ghost = layers.some(l => l !== sel && l.on && all.some(t => has(l, p, t)));
-      e.className = (part ? 'part' : ghost ? 'ghost' : '') + four; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${T(NAMES[p])} ${c + 1}`);
+      e.className = (part ? 'part' : ghost ? 'ghost' : '') + four; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${called(p)} ${c + 1}`);
     }
     layers.forEach((l, i) => {
       const [m, track, x] = l.row.children; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Track')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove track')} ${i + 1}`);
@@ -437,7 +437,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => {
-    const was = panel.hidden, from = post.getBoundingClientRect().top; panel.hidden = !i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit);
+    const was = panel.hidden, from = post.getBoundingClientRect().top; panel.hidden = !i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); label();
     if (was === panel.hidden || !smooth.matches) return; const how = { duration: 380, easing: EASE };   // what is below makes room, and the extra controls come in
     post.animate({ transform: [`translateY(${from - post.getBoundingClientRect().top}px)`, 'none'] }, how); if (i) panel.animate({ opacity: [0, 1], transform: ['translateY(-14px)', 'none'] }, how);
   }); build();
