@@ -88,6 +88,9 @@ class Files(unittest.TestCase):
         for f in ('main.js', 'chip.js', 'robots.js'):
             self.assertNotRegex(read(f), r'IntersectionObserver\(\(\[', 'the first report can be outdated, which leaves a drawing asleep on screen')
 
+    def test_robots_are_painted_directly(self):
+        self.assertNotRegex(read('robots.js'), r'putImageData|drawImage', 'through a shared image, phones show robots cut in half')
+
     def test_link_preview(self):
         page = self.html
         tag = lambda name: re.search(r'<meta (?:property|name)="%s" content="([^"]+)"' % name, page).group(1)

@@ -134,19 +134,19 @@ const SIMS = {
           for (const q of [YM, -YM]) line([[now - 9, q], [now + 9, q]], '#4d4a4e', 1.2);
           line(R, '#77727a', 1.5, [2, 6]); line([...o.past, [o.t, o.p], [now, at]], PALE, 2.5); line(F, HOT, 2.5);
           for (const q of F.slice(1)) disc(g, ...P(q[0] - now, q[1]), 3.2 * s, SKY);
-          const [x, y] = P(0, at); robots.draw(g, w, h, s, name, { t: now, x, y, side, age: 1, fine: tall ? .82 : 1 });
+          const [x, y] = P(0, at); robots.draw(g, w, h, s, name, { t: now, x, y, side, age: 1, back: '#131214', m: fly && tall ? h * 1.75 : 0 });
           return { F, R, now };
         };
         g.fillStyle = '#343137';
         const q = .16, O = [w * .5, h * .78];
         for (let a = Math.floor((gone - 4) / q); a * q < gone + 4; a++) for (let b = -9; b <= 13; b++) { const [x, y] = G(O, a * q - gone, b * q); if (x > 0 && x < w && y > 0 && y < h) g.fillRect(x - s, y - s, 2 * s, 2 * s); }
         const lane = A => (a, q) => G(A, a * robots.PACE, q * .36);
-        track(dog, 'quadruped', lane(tall ? [w * .27, h * .62] : [w * .2, h * .69]));
-        track(man, 'humanoid', lane(tall ? [w * .7, h * .9] : [w * .57, h * .88]));
-        const P = (a, q) => [w * .36 + a / (dt * 34) * w, h * .17 - q * h * .125], { F, R, now } = track(bee, 'quadrotor', P, true);
+        track(dog, 'quadruped', lane(tall ? [w * .66, h * .7] : [w * .2, h * .69]));
+        track(man, 'humanoid', lane(tall ? [w * .17, h * .86] : [w * .57, h * .88]));
+        const mid = h * (tall ? .165 : .17), P = (a, q) => [w * .36 + a / (dt * 34) * w, mid - q * h * (tall ? .1 : .125)], { F, R, now } = track(bee, 'quadrotor', P, true);
         g.font = `${13 * s}px "Host Grotesk",sans-serif`; g.fillStyle = '#a9a5a3';
         const end = R[R.length - 1], [x, y] = P(end[0] - now, end[1]), [a, b] = P(F[8][0] - now, F[8][1]);
-        g.fillText(T('target'), x + 8 * s, y + 4 * s); g.fillText(T('plan'), a + 2 * s, b + (b > h * .17 ? -12 : 22) * s); g.fillText(T('limit'), 2 * s, P(0, YM)[1] - 7 * s);
+        g.fillText(T('target'), x + 8 * s, y + 4 * s); g.fillText(T('plan'), a + 2 * s, b + (b > mid ? -12 : 22) * s); g.fillText(T('limit'), 2 * s, P(0, YM)[1] - 7 * s);
       }
     };
   },

@@ -198,6 +198,9 @@ form button:hover{background:var(--ink);color:#fff}
 @media(max-width:1000px){.vyoma .under{margin:0 0 20px}}
 /* its two halves stack when the column is narrow, and need the height */
 .vyoma .circuit{container-type:inline-size}@container(max-width:559px){#circuit{height:330px}}
+/* running text is set flush on both sides, with hyphens so that no wide gaps open up */
+.intro p,main p,.off p,.privacy,.story figcaption{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
+.list p,main .role,main .hint:not(.under){text-align:left;-webkit-hyphens:manual;hyphens:manual}
 /* phones: every tab in view, logos on a grid, and the last two sections centred */
 @media(max-width:760px){
   .tabs{flex-wrap:wrap;gap:8px;overflow:visible;border:0;margin-top:22px}
@@ -212,4 +215,15 @@ form button:hover{background:var(--ink);color:#fff}
   .foot,.place{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
   .off p{margin-inline:auto}.rhythm{justify-items:center}.rhythm .pads{margin-left:0}#kit{justify-self:center}
   form label{text-align:left}form button{justify-self:center;margin-top:8px}.privacy{margin-inline:auto}
+  /* and all of it is centred: the last line of a paragraph sits in the middle */
+  .intro,main,footer{text-align:center}.intro p,main p,.off p,.privacy,.story figcaption{text-align-last:center;margin-inline:auto}
+  .intro>button{align-self:center}.top h2,.scan h2,.record h2{margin-inline:auto}
+  .tabs{justify-content:center}.panels>div>*{justify-self:center}
+  .proof{display:block}.proof b{display:block;margin-bottom:4px}
+  .testbed{display:block}#die{margin:0 auto 10px}
+  .list li{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:2px}
+  .vyoma summary{grid-template-columns:minmax(0,1fr);justify-items:center}#flight,#waves{grid-area:1/1}.vyoma i{margin:8px auto 0}
+  .list p,main .role,main .hint:not(.under){text-align:center;text-wrap:balance}
+  nav{justify-content:center}.more figcaption,.lab figure:first-child figcaption{justify-content:center}
+  .lamps{justify-content:center}form label{text-align:center}
 }

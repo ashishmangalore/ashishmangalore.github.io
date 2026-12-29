@@ -46,12 +46,12 @@ const robots = (() => {
     return a;
   };
 
-  const LEVELS = 9, INK = Array.from({ length: LEVELS }, (_, i) => { const t = i / (LEVELS - 1); const [R, G, B] = [[52, 233], [66, 230], [228, 227]].map(([a, b]) => Math.round(a + (b - a) * t)); return (255 << 24 | B << 16 | G << 8 | R) >>> 0; });
-  for (const [R, G, B] of [[36, 38, 66], [50, 54, 98], [84, 90, 148], [122, 128, 186]]) INK.push((255 << 24 | B << 16 | G << 8 | R) >>> 0);   // 9 to 12: scenery, kept dimmer than the robots
-  const pad = document.createElement('canvas'), pg = pad.getContext('2d'); pad.width = pad.height = 1;
+  const LEVELS = 9, INK = Array.from({ length: LEVELS }, (_, i) => { const t = i / (LEVELS - 1); const [R, G, B] = [[52, 233], [66, 230], [228, 227]].map(([a, b]) => Math.round(a + (b - a) * t)); return `rgb(${R},${G},${B})`; });
+  for (const [R, G, B] of [[36, 38, 66], [50, 54, 98], [84, 90, 148], [122, 128, 186]]) INK.push(`rgb(${R},${G},${B})`);   // 9 to 12: scenery, kept dimmer than the robots
+  const byTone = INK.map(() => []);
   const cache = {}; let near = new Float32Array(0), tone = new Uint8Array(0);
   const draw = (g, w, h, s, name, o) => {
-    const r = cache[name] ||= load(name), fly = name === 'quadrotor', still = name === 'arm', c = (name === 'arm' ? 2.3 : 2.5) * (o.fine || 1) * s, cols = Math.ceil(w / c), rows = Math.ceil(h / c);
+    const r = cache[name] ||= load(name), fly = name === 'quadrotor', still = name === 'arm', c = (name === 'arm' ? 2.3 : 2.5) * s, cols = Math.ceil(w / c), rows = Math.ceil(h / c);
     if (near.length < cols * rows) { near = new Float32Array(cols * rows); tone = new Uint8Array(cols * rows); }
     if (still) {   // the platform and the bench never move, so they are placed once and copied
       if (o.scene.key !== `${cols},${rows}`) { near.fill(-1e9, 0, cols * rows); tone.fill(0, 0, cols * rows); for (const [x, y, z, q] of o.scene.points) { const X = VIEW[0][0] * x + VIEW[0][1] * y, Y = VIEW[1][0] * x + VIEW[1][1] * y + VIEW[1][2] * z, Z = VIEW[2][0] * x + VIEW[2][1] * y + VIEW[2][2] * z, u = Math.floor((o.x + X * o.m) / c), v = Math.floor((o.y - Y * o.m) / c); if (u >= 0 && v >= 0 && u < cols && v < rows && Z > near[v * cols + u]) { near[v * cols + u] = Z; tone[v * cols + u] = q; } } Object.assign(o.scene, { key: `${cols},${rows}`, near: near.slice(0, cols * rows), tone: tone.slice(0, cols * rows) }); }
@@ -79,19 +79,17 @@ const robots = (() => {
       for (let b = 1; b < 5; b++) for (let q = 0; q < 44; q++) { const { x } = F[b], t = q / 7, e = [Math.cos(t) * .0235, Math.sin(t) * .0235, r.disc], T = F[0].R, X = ox + (x[0] + T[0][0] * e[0] + T[0][1] * e[1] + T[0][2] * e[2]) * m, Y = oy - (x[1] + T[1][0] * e[0] + T[1][1] * e[1] + T[1][2] * e[2]) * m; g.fillRect(X, Y, 1.6 * s, 1.6 * s); }
       g.globalAlpha = 1;
     }
-    /* paint every dot into one image, only as large as the robot */
-    let u0 = cols, u1 = -1, v0 = rows, v1 = -1;
-    for (let v = 0, k = 0; v < rows; v++) for (let u = 0; u < cols; u++, k++) if (near[k] > -1e8) { if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
-    if (u1 < 0) return;
-    const dot = Math.max(1, Math.round(c - s * .7)), X0 = Math.floor(u0 * c), Y0 = Math.floor(v0 * c), W = Math.ceil((u1 + 1) * c) - X0 + dot, H = Math.ceil((v1 + 1) * c) - Y0 + dot;
-    if (pad.width < W || pad.height < H) { pad.width = Math.max(pad.width, W); pad.height = Math.max(pad.height, H); }
-    const im = pg.createImageData(W, H), D = new Uint32Array(im.data.buffer);
-    for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) {
-      const k = v * cols + u; if (near[k] < -1e8 || (o.age < 1 && (u * 7919 + v * 104729) % 97 / 97 >= o.age)) continue;
-      const q = INK[tone[k]], x = Math.floor(u * c) - X0, y = Math.floor(v * c) - Y0;
-      for (let b = 0; b < dot; b++) D.fill(q, (y + b) * W + x, (y + b) * W + x + dot);
-    }
-    pg.putImageData(im, 0, 0); g.drawImage(pad, 0, 0, W, H, X0, Y0, W, H);
+    /* Every dot goes straight onto the page's canvas. Never through a shared scratch image: a phone may draw that
+       image later, when it already holds another robot, and then robots appear cut in half. */
+    for (let k = 1; k < cols * rows - 1; k++) if (near[k] < -1e8 && near[k - 1] > -1e8 && near[k + 1] > -1e8) { near[k] = near[k - 1]; tone[k] = tone[k - 1]; }   // pinholes
+    const dot = Math.max(1, Math.round(c - s * .7)); for (const list of byTone) list.length = 0;
+    if (o.back) g.fillStyle = o.back;   // what lies behind a robot does not shine through it
+    for (let v = 0, k = 0; v < rows; v++) { let from = -1; for (let u = 0; u <= cols; u++) {
+      const on = u < cols && near[k + u] > -1e8;
+      if (on) byTone[tone[k + u]].push(Math.floor(u * c), Math.floor(v * c));
+      if (o.back) { if (on && from < 0) from = u; else if (!on && from >= 0) { g.fillRect(Math.floor(from * c), Math.floor(v * c), Math.ceil((u - from) * c), Math.ceil(c)); from = -1; } }
+    } k += cols; }
+    byTone.forEach((list, q) => { g.fillStyle = INK[q]; for (let i = 0; i < list.length; i += 2) g.fillRect(list[i], list[i + 1], dot, dot); });
   };
   /* the AIMM platform and its workbench: only the faces the viewer can see, tones from 0 (dark) to 8 */
   const aimm = ([base, tray, mast, bench, shelf]) => {

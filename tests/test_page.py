@@ -158,7 +158,7 @@ class Site(unittest.TestCase):
             self.chrome.js("document.getElementById('mind').open = true")
             wrong = self.chrome.js('''[...document.querySelectorAll('#mind figure')].map(f => {
                 const c = f.querySelector('figcaption').getBoundingClientRect(), g = f.firstElementChild.getBoundingClientRect(), d = c.top - g.bottom;
-                return Math.abs(c.left - g.left) < 1 && d >= 6 && d <= 20 ? '' : `${f.className}: ${c.left - g.left}, ${d}`; }).filter(Boolean)''')
+                return (innerWidth > 760 ? Math.abs(c.left - g.left) < 1 : getComputedStyle(f.querySelector('figcaption')).textAlignLast === 'center') && d >= 6 && d <= 20 ? '' : `${f.className}: ${c.left - g.left}, ${d}`; }).filter(Boolean)''')
             self.assertEqual(wrong, [], f'at {width}')
             if width > 1000:
                 self.assertLess(self.chrome.js("Math.abs(document.querySelector('#mind .under').getBoundingClientRect().left - document.getElementById('waves').getBoundingClientRect().left)"), 1)
@@ -196,6 +196,12 @@ class Site(unittest.TestCase):
         self.assertEqual(self.chrome.js(shape), 1.6)
         self.chrome.open(self.url, 1280, 800, calm=True)
         self.assertEqual(self.chrome.js(shape), 1.6)
+
+    def test_text_is_justified_and_centred_on_phones(self):
+        look = "[...document.querySelectorAll('.intro p, .top p, #mind .story p, .dream p, .off p')].map(p => getComputedStyle(p)).map(s => s.textAlign + ' ' + s.textAlignLast)"
+        for width, last in ((1280, 'auto'), (390, 'center')):
+            self.chrome.open(self.url, width, 800, calm=True)
+            self.assertEqual(set(self.chrome.js(look)), {'justify ' + last}, f'at {width}')
 
     def test_sound_asks_to_play_on_a_silent_phone(self):
         self.chrome.open(self.url)
