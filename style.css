@@ -183,8 +183,9 @@ form button:hover{background:var(--ink);color:#fff}
 .story+.story{margin-top:12px}
 /* both drawings start on one line, and the caption starts there too */
 @media(min-width:1001px){
-  .vyoma{--title:clamp(380px,37vw,440px);--gap:clamp(18px,2.4vw,34px)}
-  .vyoma summary span{width:var(--title);max-width:none}
+  .vyoma{--title:calc(50% - 2vw);--gap:4vw}
+  #vyoma>p{margin-left:calc(50% + 2vw);max-width:none}
+  .vyoma summary{gap:var(--gap)}.vyoma summary span{width:var(--title);max-width:none}
   /* each story beside its drawing */
   .story{display:grid;grid-template-columns:var(--title) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:var(--gap)}
   .story+.story{margin-top:44px}
@@ -198,9 +199,13 @@ form button:hover{background:var(--ink);color:#fff}
 @media(max-width:1000px){.vyoma .under{margin:0 0 20px}}
 /* its two halves stack when the column is narrow, and need the height */
 .vyoma .circuit{container-type:inline-size}@container(max-width:559px){#circuit{height:330px}}
-/* running text is set flush on both sides, with hyphens so that no wide gaps open up */
-.intro p,main p,.off p,.privacy,.story figcaption{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
-.list p,main .role,main .hint:not(.under){text-align:left;-webkit-hyphens:manual;hyphens:manual}
+/* wide screens: one line down the middle that every section keeps to, and text flush with both edges of its column */
+@media(min-width:761px){
+  .top,.scan,.foot,.dream .wrap,.testbed,.list:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4vw}
+  .testbed{display:grid}#die{justify-self:center}
+  .testbed p,.dream p,.story>p,.under,.off p,.privacy,.scan p,.top p,.panels p{max-width:none!important}
+  .intro p,main p,.off p,.privacy,.story figcaption{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
+}
 /* phones: every tab in view, logos on a grid, and the last two sections centred */
 @media(max-width:760px){
   .tabs{flex-wrap:wrap;gap:8px;overflow:visible;border:0;margin-top:22px}
@@ -215,8 +220,8 @@ form button:hover{background:var(--ink);color:#fff}
   .foot,.place{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
   .off p{margin-inline:auto}.rhythm{justify-items:center}.rhythm .pads{margin-left:0}#kit{justify-self:center}
   form label{text-align:left}form button{justify-self:center;margin-top:8px}.privacy{margin-inline:auto}
-  /* and all of it is centred: the last line of a paragraph sits in the middle */
-  .intro,main,footer{text-align:center}.intro p,main p,.off p,.privacy,.story figcaption{text-align-last:center;margin-inline:auto}
+  /* and all text is centred */
+  .intro,main,footer{text-align:center}.intro p,main p,.off p,.privacy,.story figcaption{margin-inline:auto;text-wrap:pretty}
   .intro>button{align-self:center}.top h2,.scan h2,.record h2{margin-inline:auto}
   .tabs{justify-content:center}.panels>div>*{justify-self:center}
   .proof{display:block}.proof b{display:block;margin-bottom:4px}

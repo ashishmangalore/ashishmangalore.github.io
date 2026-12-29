@@ -340,7 +340,7 @@ document.querySelector('.build').addEventListener('click', () => { const f = doc
   const wave = (k, t, m) => (1 - m) * (.3 * Math.sin(t * 17 + k * 2) + .24 * Math.sin(t * 29 + k * 5) + .16 * Math.sin(t * 43 + k)) + m * .62 * Math.sin(t * 5.2 + k * .5);
   const paint = t => {
     g.clearRect(0, 0, w, h);
-    const small = w < 560, r = small ? 27 : 46, cy = (h - 20) * .54, mid = w / 2, late = t - (w / 2 - r * 2.4 - 14 - (small ? 43 : 72)) / SPEED, glow = mood(0, late) + mood(1, late), i = glow < 1 ? 0 : 1, f = glow - i, tone = LIGHT[i].map((v, k) => Math.round(v + (LIGHT[i + 1][k] - v) * f)), light = `rgb(${tone})`;
+    const small = w < 500, r = small ? 27 : 46, cy = (h - 20) * .54, mid = w / 2, late = t - (w / 2 - r * 2.4 - 14 - (small ? 43 : 72)) / SPEED, glow = mood(0, late) + mood(1, late), i = glow < 1 ? 0 : 1, f = glow - i, tone = LIGHT[i].map((v, k) => Math.round(v + (LIGHT[i + 1][k] - v) * f)), light = `rgb(${tone})`;
     [0, 1].forEach(who => {
       const side = who ? 1 : -1, x = mid + side * (w / 2 - r * 1.2 - 4), m = mood(who, t), start = x - side * (r * 1.2 + 10), end = mid + side * (small ? (who ? 40 : 46) : 72);
       drawHead(g, x, cy, r, SITES.map((_, k) => wave(k, t, m) * .9), small ? 5 : 6, m > .5 ? '#a45cf0' : '#3d8dff', m > .5 ? '#d9a8ff' : '#8fd3ff');
