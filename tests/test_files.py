@@ -82,6 +82,7 @@ class Files(unittest.TestCase):
 
     def test_search_engine_data_is_valid(self):
         data = json.loads(re.search(r'ld\+json">(.*?)</script>', self.html, re.S).group(1))
+        data = data['mainEntity']
         self.assertEqual(data['@type'], 'Person')
 
     def test_scroll_watchers_use_the_latest_report(self):
@@ -90,6 +91,16 @@ class Files(unittest.TestCase):
 
     def test_robots_are_painted_directly(self):
         self.assertNotRegex(read('robots.js'), r'putImageData|drawImage', 'through a shared image, phones show robots cut in half')
+
+    def test_search_engines_find_the_page(self):
+        home = next(a['href'] for a in self.page.all('link') if a.get('rel') == 'canonical')
+        self.assertNotIn('noindex', self.html)
+        self.assertNotIn('Disallow', read('robots.txt'))
+        self.assertIn('Sitemap: %ssitemap.xml' % home, read('robots.txt'))
+        self.assertEqual(re.findall('<loc>(.*?)</loc>', read('sitemap.xml')), [home])
+        about = json.loads(re.search(r'ld\+json">(.*?)</script>', self.html, re.S).group(1))
+        self.assertEqual((about['@type'], about['url'], about['mainEntity']['url'], about['mainEntity']['name']), ('ProfilePage', home, home, 'Ashish Rao Mangalore'))
+        self.assertIn(about['mainEntity']['image'][len(home):], self.tracked)
 
     def test_link_preview(self):
         page = self.html
