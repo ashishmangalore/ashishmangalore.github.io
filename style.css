@@ -99,10 +99,10 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 /* a real button, with a plus that becomes a minus once the section is open */
 .vyoma i{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:164px;min-height:44px;padding:0 18px;margin-left:auto;font-style:normal;font-size:15px;color:var(--pale);border:1px solid #8a868a;border-radius:99px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
 .vyoma i::before{content:"";flex:none;width:13px;height:13px;margin-right:10px;background:linear-gradient(currentColor,currentColor) center/13px 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 13px no-repeat;transition:background-size .25s}
-.vyoma[open] i::before{background-size:13px 1.5px,1.5px 0}
+.vyoma[open]:not(.shutting) i::before{background-size:13px 1.5px,1.5px 0}
 .vyoma summary:active i{transform:scale(.97)}
 @media(hover:hover){.vyoma summary:hover i{background:var(--pale);border-color:var(--pale);color:var(--ink)}}
-.vyoma[open]{padding-bottom:24px}.vyoma[open] i{font-size:0}.vyoma[open] i::after{content:"Close";font-size:15px}html[lang=de] .vyoma[open] i::after{content:"Schließen"}
+.vyoma[open]{padding-bottom:24px}.vyoma[open]:not(.shutting) i{font-size:0}.vyoma[open]:not(.shutting) i::after{content:"Close";font-size:15px}html[lang=de] .vyoma[open]:not(.shutting) i::after{content:"Schließen"}
 .vyoma p{max-width:40em;color:var(--dim)}
 .more{display:flex;gap:14px;margin-top:20px}
 .more figure:nth-child(1){flex:1647}.more figure:nth-child(2){flex:1658}.more figure:nth-child(3){flex:945}
@@ -249,6 +249,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
   .testbed p,.dream p,.story>p,.under,.off p,.privacy,.scan p,.top p,.panels p{max-width:none!important}
   .intro p,main p,.off p,.privacy,.story figcaption{text-align:justify;text-wrap:wrap;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
 }
+#panel:not([hidden]){display:flow-root}
 /* phones: every tab in view, logos on a grid, and the last two sections centred */
 @media(max-width:760px){
   .tabs{flex-wrap:wrap;gap:8px;overflow:visible;border:0;margin-top:22px}

@@ -297,6 +297,26 @@ const glide = group => {
 };
 document.querySelectorAll('.set [role=group]').forEach(glide);
 
+/* What expands grows from the height it has to the height it needs, and what is below moves along. A second click on the way turns it round.
+   Measured one microtask later, when lang.js has kept room for both languages in what has just appeared. */
+const SOFT = 'cubic-bezier(.4,0,.1,1)', moves = new WeakMap();
+const stretch = async (e, from, to, parts, show, end) => {
+  await null; const height = to ?? e.getBoundingClientRect().height, how = { duration: Math.min(650, 360 + Math.abs(height - from) * .35), easing: SOFT }, seen = parts.map(p => moves.get(p)?.at ?? (show ? 0 : 1));
+  const all = [e.animate({ height: [from + 'px', height + 'px'], overflow: ['hidden', 'hidden'] }, how), ...parts.map((p, i) => p.animate({ opacity: [seen[i], show ? 1 : 0], transform: show ? ['translateY(-12px)', 'none'] : ['none', 'translateY(-12px)'] }, { ...how, fill: 'forwards' }))];
+  const stop = () => { parts.forEach(p => { moves.set(p, { at: +getComputedStyle(p).opacity }); }); all.forEach(a => a.cancel()); }; moves.set(e, stop);
+  all[0].onfinish = () => { moves.delete(e); parts.forEach(p => moves.delete(p)); end(); all.forEach(a => a.cancel()); };
+};
+const halt = e => { const height = e.getBoundingClientRect().height; moves.get(e)?.(); moves.delete(e); return height; };
+const unfold = (e, show) => {
+  if (!smooth.matches) { e.hidden = !show; return; }
+  const from = e.hidden ? 0 : halt(e); e.hidden = false; stretch(e, from, show ? null : 0, [...e.children], show, () => { e.hidden = !show; });
+};
+for (const box of document.querySelectorAll('details')) box.firstElementChild.addEventListener('click', e => {
+  if (!smooth.matches) return; e.preventDefault();
+  const show = !box.open || box.classList.contains('shutting'), from = halt(box), top = box.firstElementChild; box.open = true; box.classList.toggle('shutting', !show);
+  stretch(box, from, show ? null : top.getBoundingClientRect().bottom - box.getBoundingClientRect().top + parseFloat(getComputedStyle(box).borderBottomWidth), [...box.children].slice(1), show, () => { box.open = show; box.classList.remove('shutting'); });
+});
+
 /* tabs */
 for (const list of document.querySelectorAll('[role=tablist]')) {
   const tabs = [...list.children]; glide(list);
@@ -369,14 +389,21 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
      A loop is four bars of eight steps, the steps of the milonga, and each step has four ticks, so that notes can be 1/8 (a step), 1/16 or 1/32 (a tick).
      The grid shows one bar, which stands for all four unless one is chosen in expert mode. */
   const LOOP = 32, BAR = 32, TICKS = 128, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'];
-  const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES), PLAIN = { crash: 'Splash', hat: 'Tick', high: 'High', mid: 'Middle', snare: 'Snap', floor: 'Low', kick: 'Boom' }, called = p => T((panel.hidden ? PLAIN : NAMES)[p]);   // beginners read how a drum sounds, experts its name
+  const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES), PLAIN = { crash: 'Splash', hat: 'Tick', high: 'High', mid: 'Middle', snare: 'Snap', floor: 'Low', kick: 'Boom' }, called = p => T((expert ? NAMES : PLAIN)[p]);   // beginners read how a drum sounds, experts its name
   const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel');
   const START = 'Tap a name to hear it, a square to add it.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
-  let layers = [], sel = null, past = [], unit = 4, bar = -1, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START, names = [], heads = [], cells = [];
+  let expert = false, layers = [], sel = null, past = [], unit = 4, bar = -1, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START, names = [], heads = [], cells = [];
   const make = (tag, home, kind) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; if (kind) e.className = kind; home.append(e); return e; };
   const at = c => Math.max(bar, 0) * BAR + c * unit, places = t => bar < 0 ? [0, 1, 2, 3].map(b => b * BAR + t % BAR) : [t], has = (l, p, t) => l.hits.some(h => h[0] === t && h[1] === p), percent = t => t / TICKS * 100 + '%';
   /* before every change the whole beat is remembered, so that undo can take back anything, even starting over */
   const save = () => { past.push({ sel: layers.indexOf(sel), unit, bar, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
+  /* when tracks come or go, what is below glides to its new place and new tracks fade in */
+  const glides = new WeakMap(), settled = change => (...a) => {
+    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('sound').parentElement, find('speed').parentElement, panel, post]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
+    const before = new Map(parts().map((e, i) => [key(e, i, rows), e.getBoundingClientRect().top])); parts().forEach(e => glides.get(e)?.cancel()); change(...a);
+    const n = list.children.length, all = parts(), now = all.map(e => e.getBoundingClientRect().top);
+    all.forEach((e, i) => { const was = before.get(key(e, i, n)), how = { duration: 360, easing: EASE }; if (was === undefined) glides.set(e, e.animate({ opacity: [0, 1], transform: ['translateY(-10px)', 'none'] }, how)); else if (Math.abs(was - now[i]) > .5) glides.set(e, e.animate({ transform: [`translateY(${was - now[i]}px)`, 'none'] }, how)); });
+  };
   const build = () => {
     const wide = BAR / unit, group = c => c && c % (16 / unit) === 0 && unit < 4 ? ' four' : ''; grid.replaceChildren(); grid.style.setProperty('--n', wide); grid.classList.toggle('fine', unit < 4); names = [make('span', grid, 'lock')]; heads = []; cells = [];
     for (let c = 0; c < wide; c++) { const h = make('b', grid, 'head'); h.setAttribute('aria-hidden', 'true'); heads.push(h); }   // the milonga: to look at, not to change
@@ -400,16 +427,16 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const say = text => { hint = text; label(); };
   const layer = (hits = []) => {
     const l = { hits: hits.map(h => [...h]), on: true }, row = l.row = make('li', list), m = make('button', row), track = make('div', row, 'track'), x = make('button', row, 'drop'); make('u', track); x.textContent = '×';
-    m.onclick = () => { save(); l.on = !l.on; label(); }; x.onclick = () => { save(); l.row.remove(); layers = layers.filter(o => o !== l); if (sel === l) sel = layers.at(-1) || null; label(); };
+    m.onclick = () => { save(); l.on = !l.on; label(); }; x.onclick = settled(() => { save(); l.row.remove(); layers = layers.filter(o => o !== l); if (sel === l) sel = layers.at(-1) || null; label(); });
     track.onclick = () => { sel = l; fit(l); label(); };
     layers.push(l); sel = l; return l;
   };
   const wipe = () => { layers = []; sel = null; list.replaceChildren(); };
   const add = (p, t) => { if (!sel) layer(); for (const q of places(t)) if (!has(sel, p, q)) sel.hits.push([q, p]); };
   const sample = p => { used = true; wake(); if (!timer) KIT[p].play(ac.currentTime + .01); light(p); };
-  const toggle = (p, t) => {
+  const toggle = settled((p, t) => {
     save(); const all = places(t); if (sel && all.every(q => has(sel, p, q))) sel.hits = sel.hits.filter(h => h[1] !== p || !all.includes(h[0])); else { add(p, t); sample(p); } say(timer ? LIVE : layers.some(l => l.hits.length) ? HEAR : START);
-  };
+  });
   /* a drum struck on the kit is only heard, and shows its row */
   const strike = p => { sample(p); if (timer) KIT[p].play(ac.currentTime + .01); const e = names[ROWS.indexOf(p) + 1]; e.classList.add('hit'); setTimeout(() => e.classList.remove('hit'), 500); };
   kit.onclick = e => {
@@ -421,25 +448,23 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   /* tracks that fit the milonga and each other, each drum with its steps in a bar, dealt like cards: two to begin with, then one at a time */
   const CARDS = [{ floor: [0, 3, 6] }, { snare: [2, 6, 7] }, { high: [3, 6], mid: [7] }, { kick: [0, 4] }, { mid: [1, 5], high: [2] }, { crash: [0], hat: [2, 6] }, { high: [0, 3, 6] }, { snare: [4], floor: [6, 7] }];
   let cards = [];
-  more.onclick = () => {
+  more.onclick = settled(() => {
     save();
     for (let k = layers.some(l => l.hits.length) ? 1 : 2; k--;) {
       if (!cards.length) cards = [...CARDS].sort(() => Math.random() - .5); const free = layers.find(l => !l.hits.length), card = cards.pop(); if (free) sel = free; else layer();
       for (const p in card) for (const s of card[p]) add(p, at(0) + s * 4);
     }
     if (!timer) go(); say(layers.length < FULL ? 'Surprise! Tap again to add another track.' : 'Six tracks, all full. Undo or remove one to add more.');
-  };
-  plus.onclick = () => { save(); layer(); say('New track. It plays on top of the others.'); };
-  undo.onclick = () => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (!panel.hidden) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); };
-  fresh.onclick = () => { save(); wipe(); say('Cleared. Undo brings it back.'); };
+  });
+  plus.onclick = settled(() => { save(); layer(); say('New track. It plays on top of the others.'); });
+  undo.onclick = settled(() => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (expert) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); });
+  fresh.onclick = settled(() => { save(); wipe(); say('Cleared. Undo brings it back.'); });
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
   const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => {
-    const was = panel.hidden, from = post.getBoundingClientRect().top; panel.hidden = !i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); label();
-    if (was === panel.hidden || !smooth.matches) return; const how = { duration: 380, easing: EASE };   // what is below makes room, and the extra controls come in
-    post.animate({ transform: [`translateY(${from - post.getBoundingClientRect().top}px)`, 'none'] }, how); if (i) panel.animate({ opacity: [0, 1], transform: ['translateY(-14px)', 'none'] }, how);
+    const was = expert; expert = !!i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); label(); if (was !== expert) unfold(panel, expert);
   }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };

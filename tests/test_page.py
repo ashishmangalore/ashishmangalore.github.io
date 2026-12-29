@@ -154,7 +154,7 @@ class Site(unittest.TestCase):
     def test_the_game_is_the_same_in_every_version(self):
         """One session, played in both languages, plain and simple, on a phone and a PC, must end in the same beat."""
         state = """(() => { const q = s => [...document.querySelectorAll(s)]; return JSON.stringify([q('#layers li').map(l => [l.className, ...[...l.querySelectorAll('i')].map(i => i.style.left + i.style.top).sort()]),
-            q('#grid button').map(b => +(b.getAttribute('aria-pressed') === 'true') + b.className.trim()), q('.band [role=group] [aria-pressed]:not(#grid *)').map(b => b.getAttribute('aria-pressed')), q('.band button').map(b => b.disabled), document.getElementById('panel').hidden, document.querySelector('.head') && q('.head').map(h => h.classList.contains('base'))]); })()"""
+            q('#grid button').map(b => +(b.getAttribute('aria-pressed') === 'true') + b.className.trim()), q('.band [role=group] [aria-pressed]:not(#grid *)').map(b => b.getAttribute('aria-pressed')), q('.band button').map(b => b.disabled), document.querySelector('.head') && q('.head').map(h => h.classList.contains('base'))]); })()"""
         cell = lambda row, col, wide=8: self.click(f'#grid > :nth-child({row * (wide + 1) + col + 1})')
         def session():
             yield cell(7, 2)
@@ -208,6 +208,31 @@ class Site(unittest.TestCase):
         self.chrome.open(self.url, 390, 900, calm=True)
         self.click('#mode :nth-child(2)')
         self.assertTrue(self.chrome.until(off + ' === 0', .3), 'no gliding for people who asked for less motion')
+
+    def test_what_expands_grows_and_shrinks_smoothly(self):
+        watch = """(() => { const e = document.querySelector('%s'), t = performance.now(); window.path = []; window.done = false; document.querySelector('%s').click();
+            const look = () => { path.push(e.getBoundingClientRect().height); if (performance.now() - t < 900) requestAnimationFrame(look); else done = true; }; requestAnimationFrame(look); })()"""
+        self.chrome.open(self.url, 1280, 900)
+        for box, button in (('#mind', '#mind summary'), ('#vyoma', '#vyoma summary'), ('#panel', '#mode :nth-child(2)'), ('#panel', '#mode :nth-child(1)'), ('#vyoma', '#vyoma summary'), ('#mind', '#mind summary')):
+            with self.subTest(box=box, button=button):
+                self.show(button)
+                self.chrome.js(watch % (box, button))
+                self.assertTrue(self.chrome.until('done', 4))
+                path = self.chrome.js('path')
+                self.assertGreater(len(set(round(h) for h in path)), 5, 'it jumps')
+                step = max(abs(a - b) for a, b in zip(path, path[1:]))
+                self.assertLess(step, .6 * abs(path[-1] - path[0]) + 2, 'most of it happens at once')
+                self.assertLess(abs(path[-1] - path[-2]), 1)
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('details[open]').length, document.getElementById('panel').hidden]"), [0, True])
+        for button in ('#mode :nth-child(2)', '#more', '#more', '#mode :nth-child(1)', '#layers .drop', '#mode :nth-child(2)', '#undo', '#mode :nth-child(1)'):
+            self.click(button)   # quickly, while everything still moves
+        self.assertTrue(self.chrome.until("document.getElementById('panel').hidden", 3), 'the expert controls stay')
+        self.chrome.js("document.querySelector('#mind summary').click()")
+        time.sleep(.15)
+        self.chrome.js("document.querySelector('#mind summary').click()")
+        self.assertTrue(self.chrome.until("!document.getElementById('mind').open && !document.querySelector('.shutting')", 3), 'turned round halfway, it must close')
+        self.click('#mind summary')
+        self.assertTrue(self.chrome.until("document.getElementById('mind').open && !document.getElementById('mind').getAnimations().length && getComputedStyle(document.querySelector('#mind > :nth-child(2)')).opacity === '1'", 3))
 
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
