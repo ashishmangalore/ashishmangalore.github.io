@@ -162,8 +162,9 @@ footer h2{font-size:clamp(32px,3.9vw,56px);letter-spacing:-.035em}
 .keys button,.opts button,#post{border-color:#fff}.keys button:disabled,#post:disabled{opacity:.45;cursor:default}
 .keys div{display:flex;gap:10px}#more,#undo,#fresh,#post{min-height:48px;padding:0 20px;font-size:16px;font-weight:500}
 #more:hover,#undo:not(:disabled):hover,#fresh:not(:disabled):hover,#post:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:#fff}
-.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.opts div{display:flex;padding:3px;border-radius:26px;background:#1322b8}.opts button{border:0;min-height:44px;padding:0 13px;font-size:15px;color:#d5d9ff}.opts [aria-pressed=true]{background:#fff;color:var(--blue)}
-#post{margin:14px 0 10px;background:#fff;color:var(--blue)}#post:disabled{background:none;color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.opts div{display:flex;padding:3px;border-radius:26px;background:#1322b8}.opts button{border:0;min-height:44px;padding:0 13px;font-size:15px;color:#d5d9ff}.opts span{align-self:center;padding:0 6px 0 14px;font-size:15px;color:#d5d9ff}#plus{width:100%;min-height:44px;margin-top:8px;border:1.5px dashed #9aa4ff;border-radius:8px;color:#fff;font-size:16px;font-weight:500}#plus:not(:disabled):hover{border-color:#fff;background:#1322b8}#plus:disabled{opacity:.45;cursor:default}.track .fine{width:4px;height:4px;margin-top:-2px}
+.opts [aria-pressed=true]{background:#fff;color:var(--blue)}
+#post{margin:16px 0 10px;background:#fff;color:var(--blue)}#post:disabled{background:none;color:#fff}
 #tape{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:4px 6px 4px 14px;border-radius:8px;background:#1322b8;font-size:16px}#tape span{display:flex;align-items:center}#tape[hidden]{display:none}#tape button{margin-left:auto;min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:4px}
 .off p{font-size:15.5px;max-width:27em}
 .tongues{font-size:19px;margin-top:16px}.tongues :lang(hi){font-family:"Host Grotesk","Noto Sans Devanagari","Kohinoor Devanagari","Nirmala UI",sans-serif}.tongues :lang(kn){font-family:"Host Grotesk","Noto Sans Kannada","Kannada Sangam MN","Nirmala UI",sans-serif}
@@ -184,7 +185,9 @@ form button{justify-self:start;background:#fff;color:var(--blue);border:0;font-s
 form button:hover{background:var(--ink);color:#fff}
 .trap{position:absolute;left:-9999px}
 #said{min-height:1.6em;margin-top:6px}.privacy{font-size:14px;color:#d5d9ff;max-width:34em}
-.place{margin-top:28px;font-size:15px}
+.place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 4vw;align-items:end;margin-top:clamp(36px,4vw,60px);font-size:16px}
+.place svg{display:block;justify-self:center;width:auto;height:clamp(230px,22vw,310px);overflow:visible;fill:none;stroke-linejoin:round;stroke-linecap:round}.place .in{stroke:#5b68f0;stroke-width:.7}.place .de{stroke:#aab3ff;stroke-width:1}.place .by{stroke:#fff;stroke-width:1.7}.place .mu{fill:#fff;stroke:#fff;stroke-width:.6}.place circle{stroke:#fff;stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.place circle{animation:here 3s ease-out infinite}}@keyframes here{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.4)}}
 
 @media(max-width:760px){
   .hero{display:flex;flex-direction:column;min-height:0}
@@ -252,7 +255,7 @@ form button:hover{background:var(--ink);color:#fff}
   .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;justify-items:center;margin-block:4px 34px}
   .logos li{display:grid;place-items:center;min-height:50px;width:100%}.logos img{max-width:100%;object-fit:contain}
   .dream .wrap{justify-items:center;text-align:center}.dream svg{justify-self:center;width:150px}.dream p{margin-inline:auto;text-wrap:pretty}
-  .foot,.place{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
+  .place{grid-template-columns:minmax(0,1fr)}.place svg{order:-1}.foot,.place{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
   .off p{margin-inline:auto}.band{grid-template:"say" "stand" "desk"/minmax(0,1fr);gap:16px}.keys,.opts,.pads{justify-content:center}.pads{margin-left:0}
   form label{text-align:left}form button{justify-self:center;margin-top:8px}.privacy{margin-inline:auto}
   /* and all text is centred */

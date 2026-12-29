@@ -61,7 +61,8 @@ const GERMAN = {
   'Outside work: tango, poetry and drums.': 'Außerhalb der Arbeit: Tango, Lyrik und Schlagzeug.',
   'Name': 'Name', 'Your email': 'Ihre E-Mail', 'Message': 'Nachricht', 'Leave empty': 'Leer lassen',
   'Your name, email address, message and any attached beat reach me through the form service Web3Forms. I use them only to reply.': 'Ihr Name, Ihre E-Mail-Adresse, Ihre Nachricht und ein angehängter Beat erreichen mich über den Formulardienst Web3Forms. Ich verwende sie nur, um zu antworten.',
-  'Send message': 'Nachricht senden', 'Munich, Germany': 'München, Deutschland',
+  'Send message': 'Nachricht senden', 'Munich, Bavaria, Germany': 'München, Bayern, Deutschland',
+  'A line map of Germany. Bavaria stands out in the south-east, and Munich glows within it.': 'Eine Linienkarte von Deutschland. Im Südosten ist Bayern hervorgehoben, darin leuchtet München.',
   'Testbed: Loihi 2, Intel’s neuromorphic research chip. The underlying questions, memory placement and sparse communication, apply to any low-power accelerator.': 'Testplattform: Loihi 2, Intels neuromorpher Forschungschip. Die Grundfragen, Speicherplatzierung und sparsame Kommunikation, stellen sich bei jedem energieeffizienten Beschleuniger.',
   'A small drawing of a chip in points of light, a few of its cores lighting up': 'Eine kleine Zeichnung eines Chips aus Lichtpunkten, einige seiner Kerne leuchten auf',
   /* the brain */
@@ -114,13 +115,13 @@ const GERMAN = {
   'Yantraalaya: a letter Y made of robot joints, under a roof': 'Yantraalaya: ein Y aus Robotergelenken unter einem Dach', 'Play the milonga': 'Milonga abspielen', 'Stop': 'Stopp', 'Step': 'Schritt', 'The rhythm, in eight steps': 'Der Rhythmus in acht Schritten',
   'The milonga is always the base. Tap an empty dot to add to it.': 'Die Milonga ist immer die Basis. Tippen Sie auf einen leeren Punkt, um sie zu ergänzen.',
   'A drum kit in points of light. Tap a drum to play it, or use the keys 1 to 7.': 'Ein Schlagzeug aus Lichtpunkten. Tippen Sie auf eine Trommel, um sie zu spielen, oder nutzen Sie die Tasten 1 bis 7.',
-  'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', 'Start over': 'Neu beginnen', 'Undone.': 'Rückgängig gemacht.', 'Cleared. Undo brings it back.': 'Alles gelöscht. „Rückgängig“ holt es zurück.', 'Layer': 'Spur', 'Remove layer': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
+  'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', '+ Add layer': '+ Spur hinzufügen', 'Notes': 'Noten', 'New layer ready. Tap the drums.': 'Neue Spur bereit. Jetzt trommeln.', 'Tap for one hit, or hold a drum for a roll.': 'Tippen für einen Schlag, gedrückt halten für einen Wirbel.', 'Start over': 'Neu beginnen', 'Undone.': 'Rückgängig gemacht.', 'Cleared. Undo brings it back.': 'Alles gelöscht. „Rückgängig“ holt es zurück.', 'Layer': 'Spur', 'Remove layer': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
   'Drums': 'Schlagzeug', 'Club': 'Club', 'Kitchen': 'Küche', 'Slow': 'Langsam', 'Medium': 'Mittel', 'Fast': 'Schnell',
   'Send me your beat': 'Beat an mich senden', 'Your beat is attached.': 'Ihr Beat ist angehängt.', 'Remove': 'Entfernen', 'Here’s a beat for you.': 'Hier ist ein Beat für Sie.',
   'Tap any drum to start.': 'Tippen Sie auf eine Trommel, um zu starten.',
   'Tap the drums. Every hit repeats by itself.': 'Trommeln Sie mit. Jeder Schlag wiederholt sich von selbst.',
   'Keep tapping. It all comes back in a moment.': 'Weiter so. Gleich kommt alles wieder.',
-  'Your beat is looping. Add more, or tap a dot in a layer to remove it.': 'Ihr Beat läuft. Spielen Sie weiter, oder tippen Sie auf Punkte, um sie zu löschen.',
+  'Your beat is looping. Add a layer, or tap a dot to remove it.': 'Ihr Beat läuft. Fügen Sie eine Spur hinzu, oder löschen Sie Punkte durch Antippen.',
   'New pattern added. Play along.': 'Neues Muster hinzugefügt. Spielen Sie mit.',
   'Six layers is the limit. Remove one to add more.': 'Mehr als sechs Spuren gehen nicht. Bitte erst eine entfernen.',
   'Your beat stays here until you leave the page.': 'Ihr Beat bleibt, bis Sie die Seite verlassen.',
@@ -205,7 +206,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     if (!run.some(n => tidy(n.textContent || ''))) continue;
     const line = document.createElement('x-line'); line.style.display = 'block'; e.prepend(line); line.append(...run); blocks.add(line);
   }
-  const SNUG = 'nav a,button,#see>span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
+  const SNUG = 'nav a,button,#see>span,.opts span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
     ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Play the milonga', 'Stop', 'Milonga abspielen', 'Stopp']]];
   let wasEasy = null, wide = 0;
   const reserve = () => {

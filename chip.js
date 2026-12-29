@@ -352,27 +352,28 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   };
   const light = (p, e = 1) => { glow[p] = e; if (!frame) { before = performance.now(); frame = requestAnimationFrame(animate); } };
   new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); kw = kit.clientWidth; kh = kit.clientHeight; if (!kw) return; kit.width = kw * d; kit.height = kh * d; k.setTransform(d, 0, 0, d, 0, 0); drawKit(); }).observe(kit);
-  /* The game. While the milonga plays, every hit stays in a loop of four bars, 32 steps, and snaps to the nearest step.
-     The hits of one round make a layer; the next hit after that starts another. Nothing has to be recorded or finished. */
-  const LOOP = 32, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'], HEIGHT = { crash: 0, hat: 1, high: 2, mid: 3, snare: 4, floor: 5, kick: 6 }, OLD = -99;
-  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), tape = find('tape'), form = find('form');
-  let layers = [], past = [], base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = 'Tap any drum to start.';
+  /* The game. While the milonga plays, every hit stays in a loop of four bars, 32 steps, the steps of the milonga.
+     Each step has four ticks, so that hits can be finer than the milonga: they snap to 1/8 (a step), 1/16 or 1/32 (a tick).
+     Hits go into the newest layer until another is added. Nothing has to be recorded or finished. */
+  const LOOP = 32, TICKS = LOOP * 4, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'], HEIGHT = { crash: 0, hat: 1, high: 2, mid: 3, snare: 4, floor: 5, kick: 6 }, OLD = -999;
+  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), plus = find('plus'), fresh = find('fresh'), tape = find('tape'), form = find('form');
+  let layers = [], past = [], rolls = new Map(), unit = 4, wait = 0, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = 'Tap any drum to start.';
   const extra = (d, i) => !MILONGA.includes(i) && d.getAttribute('aria-pressed') === 'true';
   /* before every change the whole beat is remembered, so that undo can take back anything, even starting over */
-  const save = () => { past.push({ dots: dots.map(d => d.getAttribute('aria-pressed')), layers: layers.map(l => ({ on: l.on, end: l.end, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
+  const save = () => { past.push({ dots: dots.map(d => d.getAttribute('aria-pressed')), layers: layers.map(l => ({ on: l.on, mine: l.mine, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
   const label = () => {
-    tip.textContent = T(hint); band.classList.toggle('jamming', !!timer); undo.disabled = !past.length; fresh.disabled = !layers.length && !dots.some((d, i) => extra(d, i)); more.disabled = layers.length >= FULL; post.disabled = !layers.some(l => l.on);
-    layers.forEach((l, i) => { const [m, , x] = l.row.children; m.textContent = i + 1; m.setAttribute('aria-label', `${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); m.className = l.on ? 'on' : ''; l.row.className = l.end && timer ? 'live' : l.on ? '' : 'mute-on'; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`); });
+    tip.textContent = T(hint); band.classList.toggle('jamming', !!timer); undo.disabled = !past.length; fresh.disabled = !layers.length && !dots.some((d, i) => extra(d, i)); more.disabled = layers.length >= FULL; plus.disabled = layers.length >= FULL || !!layers.at(-1)?.mine && !layers.at(-1).hits.length; post.disabled = !layers.some(l => l.on && l.hits.length);
+    layers.forEach((l, i) => { const [m, , x] = l.row.children; m.textContent = i + 1; m.setAttribute('aria-label', `${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); m.className = l.on ? 'on' : ''; l.row.className = l.mine && l.on && l === layers.at(-1) ? 'live' : l.on ? '' : 'mute-on'; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`); });
   };
   const say = text => { hint = text; label(); };
-  const drop = l => { layers = layers.filter(o => o !== l); l.row.remove(); say(timer ? layers.length ? 'Your beat is looping. Add more, or tap a dot in a layer to remove it.' : 'Tap the drums. Every hit repeats by itself.' : layers.length ? hint : 'Tap any drum to start.'); };
+  const drop = l => { layers = layers.filter(o => o !== l); l.row.remove(); say(timer ? layers.length ? 'Your beat is looping. Add a layer, or tap a dot to remove it.' : 'Tap the drums. Every hit repeats by itself.' : layers.length ? hint : 'Tap any drum to start.'); };
   /* a hit: its place in the loop, its drum, and the step at which it was played, so that it is not heard twice at once */
   const put = (l, at, p, born = OLD) => {
-    l.hits.push([at, p, born]); const i = document.createElement('i'); i.style.left = (at + .5) / LOOP * 100 + '%'; i.style.top = 12 + HEIGHT[p] * 12.7 + '%'; l.row.children[1].append(i);
+    l.hits.push([at, p, born]); const i = document.createElement('i'); i.className = at % 4 ? 'fine' : ''; i.style.left = (at + 2) / TICKS * 100 + '%'; i.style.top = 12 + HEIGHT[p] * 12.7 + '%'; l.row.children[1].append(i);
   };
   const wipe = () => { layers = []; list.replaceChildren(); };
-  const layer = (end, hits = []) => {
-    const l = { hits: [], on: true, end }, row = l.row = document.createElement('li'), m = document.createElement('button'), track = document.createElement('div'), x = document.createElement('button'); m.type = x.type = 'button'; track.className = 'track'; track.append(document.createElement('u')); x.className = 'drop'; x.textContent = '×';
+  const layer = (mine, hits = []) => {
+    const l = { hits: [], on: true, mine }, row = l.row = document.createElement('li'), m = document.createElement('button'), track = document.createElement('div'), x = document.createElement('button'); m.type = x.type = 'button'; track.className = 'track'; track.append(document.createElement('u')); x.className = 'drop'; x.textContent = '×';
     m.onclick = () => { save(); l.on = !l.on; label(); }; x.onclick = () => { save(); drop(l); };
     /* a tap on a hit takes it out */
     track.onclick = e => {
@@ -381,25 +382,39 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     };
     row.append(m, track, x); list.append(row); layers.push(l); for (const [at, p] of hits) put(l, at, p); return l;
   };
-  const strike = p => {
+  /* false if there is nothing to add; a roll is remembered once, as a single change */
+  const record = (p, t, known) => {
+    let l = layers.at(-1); const open = l?.mine, at = t % TICKS;
+    if (!open && layers.length >= FULL) { say('Six layers is the limit. Remove one to add more.'); return false; }
+    if (open && l.hits.some(h => h[0] === at && h[1] === p)) return false;
+    if (!known) save(); if (!open) l = layer(true); if (!l.hits.length) wait = t + TICKS;
+    put(l, at, p, t); say(wait ? 'Keep tapping. It all comes back in a moment.' : 'Your beat is looping. Add a layer, or tap a dot to remove it.'); return true;
+  };
+  const strike = (p, id) => {
     wake(); const first = !timer; if (first) go(.04); KIT[p].play(first ? base : ac.currentTime + .005); light(p);
     /* what the player hears is a little behind the clock, so the hit belongs a little earlier */
-    const s = first ? 0 : Math.max(0, Math.round((ac.currentTime - (ac.outputLatency || ac.baseLatency || 0) - base) / STEP)); let l = layers.at(-1); const open = l && s < l.end;
-    if (!open && layers.length >= FULL) return say('Six layers is the limit. Remove one to add more.');
-    if (open && l.hits.some(h => h[0] === s % LOOP && h[1] === p)) return;
-    save(); if (!open) l = layer(s + LOOP);
-    put(l, s % LOOP, p, s); say('Keep tapping. It all comes back in a moment.');
+    const t = first ? 0 : Math.max(0, Math.round((ac.currentTime - (ac.outputLatency || ac.baseLatency || 0) - base) / (STEP / 4 * unit)) * unit); let known = record(p, t);
+    if (id === undefined || first) return;
+    /* held down, a drum repeats at the chosen notes */
+    release(id); const from = performance.now(); let next = 0;
+    rolls.set(id, setInterval(() => {
+      if (performance.now() - from < 230) return; const tick = STEP / 4, now = ac.currentTime; next ||= (Math.floor((now - base) / tick / unit) + 1) * unit;
+      while (base + next * tick < now + .03) { KIT[p].play(Math.max(now, base + next * tick)); light(p); known = record(p, next, known) || known; next += unit; }
+    }, 12));
   };
+  const release = id => { clearInterval(rolls.get(id)); rolls.delete(id); };
   const struck = e => {
     const r = kit.getBoundingClientRect(), [z, X, Y] = place(), x = (e.clientX - r.x - X) / z, y = (e.clientY - r.y - Y) / z; let best = null, near = 1.35;
     for (const p in KIT) { const [a, b, s] = KIT[p].at, d = Math.hypot(x - a, y - b) / s; if (d < near) { near = d; best = p; } }
-    if (best) strike(best);
+    if (best) strike(best, e.type === 'pointerdown' ? e.pointerId : undefined);
   };
   /* the first tap counts when the finger lifts, so that scrolling past never starts the music; after that, at once */
   kit.onpointerdown = e => { if (timer) struck(e); };
+  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, e => release(e.pointerId));
+  addEventListener('blur', () => [...rolls.keys()].forEach(release)); addEventListener('keyup', e => release('key' + e.key)); kit.oncontextmenu = e => e.preventDefault();
   kit.onclick = e => { if (timer) ac.resume(); else struck(e); };
   addEventListener('keydown', e => {
-    const p = ORDER[e.key - 1]; if (!p || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea') || !(timer || document.activeElement === kit)) return; strike(p);
+    const p = ORDER[e.key - 1]; if (!p || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea') || !(timer || document.activeElement === kit)) return; strike(p, 'key' + e.key);
   });
   /* patterns that fit the milonga and each other, dealt like cards */
   const every = (n, ...hits) => { const all = []; for (let i = 0; i < LOOP; i += n) for (const [at, p] of hits) all.push([i + at, p]); return all; };
@@ -407,21 +422,24 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     every(16, [0, 'high'], [3, 'high'], [6, 'high'], [10, 'mid'], [12, 'mid']), every(8, [0, 'floor'], [3, 'floor'], [6, 'floor']), every(8, [2, 'snare'], [6, 'snare'], [7, 'snare']), every(4, [0, 'kick']),
     [[0, 'crash'], ...every(16, [5, 'mid'], [7, 'high'], [13, 'mid'], [14, 'high'], [15, 'high'])], [[0, 'crash'], [24, 'high'], [25, 'high'], [26, 'mid'], [27, 'mid'], [28, 'floor'], [29, 'floor'], [30, 'kick'], [31, 'snare']], every(8, [1, 'mid'], [2, 'high'], [5, 'mid'], [7, 'floor'])
   ];
+  const FINE = { 2: every(8, [1.5, 'high'], [3.5, 'mid'], [5.5, 'high'], [7, 'snare'], [7.5, 'snare']), 1: [...every(16, [14, 'high'], [14.25, 'high'], [14.5, 'high'], [14.75, 'high'], [15, 'mid'], [15.25, 'mid'], [15.5, 'mid'], [15.75, 'mid']), [0, 'crash'], [7.5, 'snare'], [7.75, 'snare'], [23.5, 'snare'], [23.75, 'snare']] };
   let cards = [];
-  more.onclick = () => { if (!timer) { wake(); go(); } if (!cards.length) cards = [...PATTERNS].sort(() => Math.random() - .5); save(); if (layers.length) layers.at(-1).end = 0; layer(0, cards.pop()); say(layers.length < FULL ? 'New pattern added. Play along.' : 'Six layers is the limit. Remove one to add more.'); };
+  more.onclick = () => { if (!timer) { wake(); go(); } if (!cards.length) cards = [...PATTERNS].sort(() => Math.random() - .5); save(); if (layers.at(-1)?.mine && !layers.at(-1).hits.length) layers.pop().row.remove(); layer(false, cards.pop().map(([at, p]) => [at * 4, p])); say(layers.length < FULL ? 'New pattern added. Play along.' : 'Six layers is the limit. Remove one to add more.'); };
+  plus.onclick = () => { if (!timer) { wake(); go(); } save(); layer(true); say('New layer ready. Tap the drums.'); };
   undo.onclick = () => {
     const was = past.pop(); if (!was) return; wipe(); dots.forEach((d, i) => d.setAttribute('aria-pressed', was.dots[i]));
-    for (const o of was.layers) { const l = layer(timer && o.end <= n + LOOP ? o.end : 0); l.on = o.on; for (const [at, p, born] of o.hits) put(l, at, p, born > n ? OLD : born); } say('Undone.');
+    for (const o of was.layers) { const l = layer(o.mine); l.on = o.on; for (const [at, p, born] of o.hits) put(l, at, p, born > n * 4 ? OLD : born); } say('Undone.');
   };
   fresh.onclick = () => { save(); wipe(); dots.forEach((d, i) => d.setAttribute('aria-pressed', MILONGA.includes(i))); say('Cleared. Undo brings it back.'); };
-  const choice = (id, set) => { const all = [...find(id).children], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
+  const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
   const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
-  /* A beat as a short code in a link: sound, speed, the eight dots, then each layer as pairs of step and drum. */
-  const write = () => `${sound}${speed}${dots.reduce((m, d, i) => m | (d.getAttribute('aria-pressed') === 'true') << i, 0).toString(16).padStart(2, '0')}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + l.hits.map(([at, p]) => at.toString(LOOP) + ORDER.indexOf(p)).join('')).join('');
+  choice('notes', i => { unit = 4 >> i; if (FINE[unit]) cards.push(FINE[unit]); say('Tap for one hit, or hold a drum for a roll.'); });
+  /* A beat as a short code in a link: sound, speed, the eight dots, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
+  const write = () => `${sound}${speed}${dots.reduce((m, d, i) => m | (d.getAttribute('aria-pressed') === 'true') << i, 0).toString(16).padStart(2, '0')}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + l.hits.map(([at, p]) => (at >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (at & 3)).toString(LOOP)).join('')).join('');
   const read = code => {
-    if (!/^[0-2]{2}[0-9a-f]{2}(-([0-9a-v][0-6]){1,224}){1,6}$/.test(code)) return false;
+    if (!/^[0-2]{2}[0-9a-f]{2}(-([0-9a-v][0-9a-r]){1,896}){1,6}$/.test(code)) return false;
     setSound(+code[0]); setSpeed(+code[1]); const m = MILONGA.reduce((all, i) => all | 1 << i, parseInt(code.slice(2, 4), 16)); dots.forEach((d, i) => d.setAttribute('aria-pressed', !!(m >> i & 1)));
-    for (const part of code.slice(5).split('-')) layer(0, part.match(/../g).map(h => [parseInt(h[0], LOOP), ORDER[h[1]]])); return true;
+    for (const part of code.slice(5).split('-')) layer(false, part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })); return true;
   };
   post.onclick = () => {
     form.dataset.beat = `${document.querySelector('link[rel=canonical]').href}?beat=${write()}#drums`; tape.hidden = false; if (!form.message.value.trim()) form.message.value = T('Here’s a beat for you.');
@@ -431,24 +449,25 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   /* an iPhone on silent mutes page sounds, unless the page says that this is music somebody asked for */
   const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
   const wake = () => { session('playback'); if (!ac) { ac = new AudioContext(); out = ac.createGain(); out.connect(ac.createDynamicsCompressor()).connect(ac.destination); } ac.resume(); out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(1, ac.currentTime); };
-  const stop = () => { clearInterval(timer); timer = 0; dots.forEach(d => d.className = ''); hint = layers.length ? 'Your beat stays here until you leave the page.' : 'Tap any drum to start.'; name(); if (ac) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .015); } };
+  const stop = () => { clearInterval(timer); timer = wait = 0; [...rolls.keys()].forEach(release); dots.forEach(d => d.className = ''); hint = layers.length ? 'Your beat stays here until you leave the page.' : 'Tap any drum to start.'; name(); if (ac) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .015); } };
   /* what is seen at a step, when that step is heard */
   const show = (s, struck) => {
     if (!timer) return; dots.forEach((d, j) => d.className = j === s % 8 ? 'on' : ''); light('hat', .6); struck.forEach(p => light(p));
-    const l = layers.at(-1); if (l?.end && s >= l.end) { l.end = 0; say('Your beat is looping. Add more, or tap a dot in a layer to remove it.'); }
+    if (wait && s * 4 >= wait) { wait = 0; say('Your beat is looping. Add a layer, or tap a dot to remove it.'); }
     for (const u of list.querySelectorAll('u')) u.style.left = s % LOOP / LOOP * 100 + '%';
   };
   const go = (lead = .06) => {
-    wake(); used = true; n = 0; base = ac.currentTime + lead; for (const l of layers) { l.end = 0; for (const h of l.hits) h[2] = OLD; }
+    wake(); used = true; n = 0; base = ac.currentTime + lead; for (const l of layers) for (const h of l.hits) h[2] = OLD;
     timer = setInterval(() => {
       while (base + n * STEP < ac.currentTime + .12) {
-        const s = n++, i = s % 8, at = Math.max(ac.currentTime, base + s * STEP), struck = new Set(), ground = dots[i].getAttribute('aria-pressed') === 'true' ? STEPS[i] : null; SOUNDS[0].hat(at); if (ground) SOUNDS[0][ground](at);
-        for (const l of layers) if (l.on) for (const [c, p, born] of l.hits) if (c === s % LOOP && s >= born + 8) struck.add(p);
+        const s = n++, i = s % 8, at = Math.max(ac.currentTime, base + s * STEP), struck = new Set(), late = [0, new Set(), new Set(), new Set()], ground = dots[i].getAttribute('aria-pressed') === 'true' ? STEPS[i] : null; SOUNDS[0].hat(at); if (ground) SOUNDS[0][ground](at);
+        for (const l of layers) if (l.on) for (const [c, p, born] of l.hits) if (c >> 2 === s % LOOP && s * 4 + (c & 3) >= born + 32) (c & 3 ? late[c & 3] : struck).add(p);
         if (!sound) struck.delete(ground); struck.forEach(p => KIT[p].play(at)); if (ground) struck.add(ground);
+        for (const q of [1, 2, 3]) if (late[q].size) { const then = at + q * STEP / 4; late[q].forEach(p => KIT[p].play(then)); setTimeout(() => { if (timer) late[q].forEach(p => light(p)); }, (then - ac.currentTime) * 1000); }
         setTimeout(show, Math.max(0, (at - ac.currentTime) * 1000), s, struck);
       }
     }, 40);
-    hint = layers.length ? 'Your beat is looping. Add more, or tap a dot in a layer to remove it.' : 'Tap the drums. Every hit repeats by itself.'; name();
+    hint = layers.length ? 'Your beat is looping. Add a layer, or tap a dot to remove it.' : 'Tap the drums. Every hit repeats by itself.'; name();
   };
   b.onclick = () => timer ? stop() : go();
   /* until somebody plays, the big drum glows now and then */
