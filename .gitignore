@@ -1,0 +1,10 @@
+# Private documents: resume (phone, email) and unpublished manuscripts. Never publish.
+*.pdf
+# Unedited original
+assets/portrait.png
+# Describes the home network. Stays on this computer.
+scout/
+__pycache__/
+# Source material, not for publishing as is
+*.pptx
+*.mp4

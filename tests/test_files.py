@@ -1,0 +1,121 @@
+"""Checks on the files themselves: links, accessibility basics, and nothing private. Needs no browser."""
+import json, os, re, subprocess, unittest
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read(name):
+    with open(os.path.join(ROOT, name), encoding='utf-8') as f:
+        return f.read()
+
+
+class Page(HTMLParser):
+    def __init__(self, text):
+        super().__init__()
+        self.tags = []
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+    def all(self, *names):
+        return [a for t, a in self.tags if t in names]
+
+
+class Files(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = read('index.html')
+        cls.page = Page(cls.html)
+        cls.ids = [a['id'] for _, a in cls.page.tags if a.get('id')]
+        cls.tracked = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard'], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split('\n')[:-1]
+        cls.tracked = [f for f in cls.tracked if os.path.exists(os.path.join(ROOT, f))]
+
+    def test_every_file_the_page_uses_exists(self):
+        used = [a[k] for a in self.page.all('img', 'script', 'link') for k in ('src', 'href') if a.get(k)]
+        used += [part.split()[0] for a in self.page.all('img') for part in a.get('srcset', '').split(',') if part.strip()]
+        used += re.findall(r'url\(["\']?([^"\')]+)', read('style.css'))
+        used += [u for f in ('main.js', 'chip.js', 'robots.js') for u in re.findall(r"'(assets/[^']+)'", read(f))]
+        for url in used:
+            if url.startswith('data:'):
+                continue
+            with self.subTest(url):
+                self.assertFalse(urlsplit(url).netloc, 'files must come from this site')
+                self.assertIn(urlsplit(url).path, self.tracked)
+
+    def test_ids_are_unique(self):
+        self.assertEqual(sorted(self.ids), sorted(set(self.ids)))
+
+    def test_links_within_the_page_lead_somewhere(self):
+        for a in self.page.all('a'):
+            with self.subTest(a.get('href')):
+                self.assertTrue(a.get('href'))
+                if a['href'].startswith('#'):
+                    self.assertIn(a['href'][1:], self.ids)
+                else:
+                    self.assertTrue(a['href'].startswith('https://'))
+
+    def test_references_between_elements(self):
+        for _, a in self.page.tags:
+            for k in ('aria-controls', 'aria-labelledby', 'for'):
+                if a.get(k):
+                    self.assertIn(a[k], self.ids, k)
+
+    def test_images_have_descriptions_and_sizes(self):
+        for a in self.page.all('img'):
+            with self.subTest(a['src']):
+                self.assertTrue(a.get('alt'))
+                self.assertTrue(('width' in a and 'height' in a) or '--h' in a.get('style', ''), 'needs a size, or the page jumps while loading')
+
+    def test_headings_and_title(self):
+        levels = [int(t[1]) for t, _ in self.page.tags if re.fullmatch('h[1-6]', t)]
+        self.assertEqual(levels.count(1), 1)
+        self.assertEqual(levels[0], 1)
+        for before, after in zip(levels, levels[1:]):
+            self.assertLessEqual(after - before, 1, 'a heading level is skipped')
+        self.assertRegex(self.html, r'<title>[^<]+</title>')
+        self.assertTrue(next(a for a in self.page.all('meta') if a.get('name') == 'description')['content'])
+
+    def test_search_engine_data_is_valid(self):
+        data = json.loads(re.search(r'ld\+json">(.*?)</script>', self.html, re.S).group(1))
+        self.assertEqual(data['@type'], 'Person')
+
+    def test_version_tags_match(self):
+        """A mix of versions could pair new code with an old copy from a visitor's cache."""
+        tags = re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))(?:\?v=(\d+))?"', self.html)
+        self.assertGreater(len(tags), 5)
+        self.assertEqual(len({v for _, v in tags}), 1, tags)
+        self.assertTrue(tags[0][1])
+
+    def test_nothing_private_is_published(self):
+        for f in self.tracked:
+            with self.subTest(f):
+                self.assertNotRegex(f.lower(), r'\.(pdf|docx?|pptx?|env|pem|key)$|^scout/|^assets/portrait\.png$')
+
+    def test_no_contact_details_in_the_open(self):
+        """Visitors write through the form. No email address or phone number belongs in the site."""
+        for f in self.tracked:
+            if f.endswith(('.html', '.css', '.js')) and f != 'robots-data.js':
+                with self.subTest(f):
+                    text = read(f)
+                    self.assertNotRegex(text, r'[\w.+-]+@[\w-]+\.[a-z]{2,}|mailto:|tel:')
+                    self.assertNotRegex(text, r'\+\d{2}[ \d()/-]{8,}')
+
+    def test_photos_carry_no_hidden_data(self):
+        """Phones store the place and time of a photo inside the file."""
+        for f in self.tracked:
+            if f.endswith(('.webp', '.jpg', '.jpeg', '.png')):
+                with self.subTest(f), open(os.path.join(ROOT, f), 'rb') as image:
+                    data = image.read()
+                    for mark in (b'EXIF', b'Exif\0', b'eXIf', b'XMP ', b'http://ns.adobe.com/xap'):
+                        self.assertNotIn(mark, data[:65536] + data[-65536:])
+
+    def test_page_stays_light(self):
+        total = sum(os.path.getsize(os.path.join(ROOT, f)) for f in self.tracked if not f.startswith(('tests/', '.github/')))
+        self.assertLess(total, 2_000_000)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [test_files, test_page]
+    steps:
+      - uses: actions/checkout@v7
+      # Python and Chrome are already on GitHub's machines. The same command works on your own.
+      - run: python3 -m unittest discover -s tests -p "${{ matrix.part }}.py" -v

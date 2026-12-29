@@ -1,0 +1,368 @@
+"""Checks on the running page, in a real browser."""
+import re, time, unittest
+from browser import Chrome, Handler, serve
+
+PROBLEMS = ('control', 'motion', 'graph', 'opt', 'comp')
+RECORD = ('publications', 'patents', 'speaking', 'background')
+PICTURE = "document.getElementById('%s').toDataURL()"
+TEXTS = """(() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode, t = n.data.replace(/\\s+/g, ' ').trim(); if (t && !n.parentElement.closest('script,style,#lang,#simple,.tongues [lang]')) out.push(t); } return out; })()"""
+
+
+class Site(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server, cls.url = serve()
+        cls.addClassCleanup(cls.server.server_close)
+        cls.addClassCleanup(cls.server.shutdown)
+        cls.chrome = Chrome()
+        cls.addClassCleanup(cls.chrome.close)
+
+    def setUp(self):
+        self.chrome.call('Storage.clearDataForOrigin', origin=self.url.rstrip('/'), storageTypes='local_storage')
+
+    def tearDown(self):
+        self.assertEqual(self.chrome.problems(), [])
+
+    def click(self, selector):
+        self.chrome.js("document.querySelector(%r).click()" % selector)
+
+    def show(self, selector):
+        self.chrome.js("document.querySelector(%r).scrollIntoView({block: 'center'})" % selector)
+
+    def moves(self, canvas):
+        self.chrome.js("window.before = " + PICTURE % canvas)
+        return self.chrome.until("window.before !== " + PICTURE % canvas, 4)
+
+    # ---- loading
+
+    def test_nothing_is_requested_from_other_sites(self):
+        self.chrome.open(self.url)
+        for s in ('.lab', '#start', '#mind', '#vyoma', '#record', '#yantraalaya', '#contact'):
+            self.show(s)
+            time.sleep(.1)
+        requests = self.chrome.requests()
+        self.assertGreater(len(requests), 5)
+        self.assertEqual([r for r in requests if not r.startswith((self.url, 'data:', 'blob:', 'about:'))], [])
+
+    def test_all_images_load(self):
+        self.chrome.open(self.url)
+        self.chrome.js("document.getElementById('vyoma').open = true; document.querySelectorAll('img').forEach(i => i.loading = 'eager')")
+        self.assertTrue(self.chrome.until("[...document.images].every(i => i.complete && i.naturalWidth)"))
+
+    def test_page_fits_every_screen(self):
+        for lang in ('', '?lang=de', '?simple=1', '?simple=1&lang=de'):
+            for width in (360, 390, 768, 1024, 1440, 1920):
+                with self.subTest(lang=lang, width=width):
+                    self.chrome.open(self.url + lang, width)
+                    for k in PROBLEMS:
+                        self.click('#t-' + k)
+                        self.assertLessEqual(self.chrome.js("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0, k)
+                    self.assertTrue(self.chrome.js("['simple', 'lang'].every(i => { const r = document.getElementById(i).getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth && r.top + scrollY < 80; })"), 'a switch is not at the top')
+                    self.assertTrue(self.chrome.js("document.querySelector('.switches').getBoundingClientRect().bottom <= document.querySelector('.portrait').getBoundingClientRect().top"), 'the buttons sit on the photo')
+                    self.assertLessEqual(self.chrome.js("(() => { const n = document.querySelector('nav'); return n.scrollWidth - n.clientWidth; })()"), 0, 'the menu is cut off')
+
+    # ---- the illustrations
+
+    def test_every_problem_shows_and_moves(self):
+        self.chrome.open(self.url)
+        self.show('.lab')
+        for k in PROBLEMS:
+            with self.subTest(k):
+                self.click('#t-' + k)
+                self.assertEqual(self.chrome.js("[...document.querySelectorAll('.panels > div')].filter(p => !p.hidden).map(p => p.id)"), ['p-' + k])
+                self.assertTrue(self.moves('problem'), 'the problem stands still')
+                self.assertTrue(self.moves('chip'), 'the chip stands still')
+
+    def test_pause_and_play(self):
+        self.chrome.open(self.url)
+        self.show('.lab')
+        self.assertTrue(self.moves('problem'))
+        self.click('#pause')
+        self.assertEqual(self.chrome.js("document.getElementById('pause').textContent"), 'Play')
+        time.sleep(.15)
+        self.chrome.js("window.before = " + PICTURE % 'problem')
+        time.sleep(.4)
+        self.assertTrue(self.chrome.js("window.before === " + PICTURE % 'problem'), 'still moving after Pause')
+        self.click('#pause')
+        self.assertTrue(self.moves('problem'))
+
+    def test_still_for_visitors_who_turn_animations_off(self):
+        self.chrome.open(self.url, calm=True)
+        for canvas, place in (('problem', '.lab'), ('chip', '.lab'), ('flight', '#vyoma'), ('waves', '#mind'), ('vibe', '#vibe'), ('circuit', '#circuit'), ('die', '.testbed')):
+            self.chrome.js("document.getElementById('mind').open = true")
+            with self.subTest(canvas):
+                self.show(place)
+                time.sleep(.6)
+                self.chrome.js("window.before = " + PICTURE % canvas)
+                time.sleep(.4)
+                self.assertTrue(self.chrome.js("window.before === " + PICTURE % canvas))
+                self.assertTrue(self.chrome.js("(() => { const c = document.getElementById(%r); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v); })()" % canvas), 'nothing is drawn')
+
+    def test_hand_brain_and_planes_move(self):
+        self.chrome.open(self.url)
+        self.show('#start')
+        self.assertTrue(self.moves('cloud'))
+        self.show('.testbed')
+        self.assertTrue(self.moves('die'))
+        self.show('#mind')
+        self.assertTrue(self.moves('waves'))
+        self.chrome.js("document.getElementById('mind').open = true")
+        for canvas in ('vibe', 'circuit'):
+            self.show('#' + canvas)
+            self.assertTrue(self.moves(canvas))
+        self.show('#vyoma')
+        self.assertTrue(self.moves('flight'))
+
+    def test_portrait_effect_runs_and_ends(self):
+        self.chrome.open(self.url)
+        faded = "getComputedStyle(document.querySelector('.portrait img')).opacity"
+        self.click('#see')
+        self.assertTrue(self.chrome.until(faded + " < .1", 5))
+        self.assertTrue(self.chrome.until(faded + " > .9", 15), 'the photo does not come back')
+
+    def test_rhythm_plays_and_stops(self):
+        self.chrome.open(self.url)
+        self.show('#beat')
+        self.chrome.js("(() => { const r = OscillatorNode.prototype.start; window.notes = 0; OscillatorNode.prototype.start = function (...a) { notes++; return r.apply(this, a); }; })()")
+        self.chrome.call('Runtime.evaluate', expression="document.getElementById('beat').click()", userGesture=True)
+        self.assertEqual(self.chrome.js("document.querySelector('#beat span').textContent"), 'Take a rest')
+        self.assertTrue(self.chrome.until("window.notes >= 8 && !!document.querySelector('.pads .on')"), 'no sound is played')
+        self.click('#beat')
+        self.assertEqual(self.chrome.js("[document.querySelector('#beat span').textContent, document.querySelectorAll('.pads .on').length]"), ['Dance a milonga', 0])
+        self.chrome.js('window.notes = 0')
+        time.sleep(.5)
+        self.assertEqual(self.chrome.js('window.notes'), 0, 'still playing after Stop')
+
+    def test_drum_kit_plays_along_and_can_be_struck(self):
+        self.chrome.open(self.url)
+        self.show('#kit')
+        self.chrome.js("window.before = " + PICTURE % 'kit')
+        self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
+        self.assertTrue(self.chrome.until("window.before !== " + PICTURE % 'kit', 2), 'the drum does not light up')
+        self.assertTrue(self.chrome.until("window.before === " + PICTURE % 'kit', 4), 'the kit does not come to rest')
+        self.click('#beat')
+        self.assertTrue(self.moves('kit'))
+
+    def test_rhythm_can_be_changed(self):
+        self.chrome.open(self.url)
+        beats = "[...document.querySelectorAll('.pads button')].map((d, i) => d.getAttribute('aria-pressed') === 'true' ? i + 1 : 0).filter(Boolean)"
+        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7], 'a milonga is 3-1-2-2')
+        self.click('.pads button:nth-child(5)')
+        self.click('.pads button:nth-child(8)')
+        self.assertEqual(self.chrome.js(beats), [1, 4, 7, 8])
+
+    def test_captions_sit_under_their_drawings(self):
+        for width in (390, 820, 1280):
+            self.chrome.open(self.url, width, 900, calm=True)
+            self.chrome.js("document.getElementById('mind').open = true")
+            wrong = self.chrome.js('''[...document.querySelectorAll('#mind figure')].map(f => {
+                const c = f.querySelector('figcaption').getBoundingClientRect(), g = f.firstElementChild.getBoundingClientRect(), d = c.top - g.bottom;
+                return Math.abs(c.left - g.left) < 1 && d >= 6 && d <= 20 ? '' : `${f.className}: ${c.left - g.left}, ${d}`; }).filter(Boolean)''')
+            self.assertEqual(wrong, [], f'at {width}')
+            if width > 1000:
+                self.assertLess(self.chrome.js("Math.abs(document.querySelector('#mind .under').getBoundingClientRect().left - document.getElementById('waves').getBoundingClientRect().left)"), 1)
+
+    def test_stories_use_the_full_width(self):
+        self.chrome.open(self.url, 1280, 900, calm=True)
+        self.chrome.js("document.getElementById('mind').open = true")
+        rows = self.chrome.js('''[...document.querySelectorAll('#mind .story')].map(s => {
+            const all = s.getBoundingClientRect(), r = [...s.children].map(e => e.getBoundingClientRect());
+            return [r.some(x => x.left - all.left < 1 && x.top - all.top < 1), r.some(x => x.left - all.left > 300 && x.top - all.top < 1 && all.right - x.right < 100)]; })''')
+        self.assertEqual(rows, [[True, True]] * 2)
+
+    def test_circuit_has_room_for_its_labels(self):
+        for width in (390, 1010, 1130, 1280):
+            self.chrome.open(self.url, width, 900, calm=True)
+            self.chrome.js("document.getElementById('mind').open = true")
+            w, h = self.chrome.js("(() => { const c = document.getElementById('circuit'); return [c.clientWidth, c.clientHeight]; })()")
+            self.assertGreaterEqual(h, 190 if w >= 560 else 320, f'at {width}')
+
+    # ---- finding your way
+
+    def test_tabs_work_with_the_keyboard(self):
+        self.chrome.open(self.url)
+        for prefix, names in (('t-', PROBLEMS), ('r-', RECORD)):
+            self.chrome.js("document.getElementById(%r).focus()" % (prefix + names[0]))
+            for key, want in (('ArrowRight', names[1]), ('End', names[-1]), ('ArrowRight', names[0]), ('ArrowLeft', names[-1]), ('Home', names[0])):
+                self.chrome.js("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: %r, bubbles: true, cancelable: true}))" % key)
+                self.assertEqual(self.chrome.js("[document.activeElement.id, document.activeElement.getAttribute('aria-selected')]"), [prefix + want, 'true'])
+
+    def test_links_open_the_right_tab(self):
+        self.chrome.open(self.url)
+        self.click('#t-graph')
+        self.click('#p-graph [data-open=patents]')
+        self.assertFalse(self.chrome.js("document.getElementById('q-patents').hidden"))
+        self.click('#r-background')
+        for place in ('vyoma', 'mind'):
+            self.click('#q-background a[href="#%s"]' % place)
+            self.assertTrue(self.chrome.js("document.getElementById('%s').open" % place))
+
+    # ---- languages
+
+    def test_language_switch(self):
+        self.chrome.open(self.url)
+        english = self.chrome.js(TEXTS)
+        word = "document.querySelector('#lang span').textContent"
+        self.assertEqual(self.chrome.js(word), 'Language')
+        self.click('#lang')
+        self.assertEqual(self.chrome.js(word), 'Sprache')
+        self.assertEqual(self.chrome.js("[document.documentElement.lang, location.search]"), ['de', '?lang=de'])
+        self.assertNotEqual(self.chrome.js(TEXTS), english)
+        self.chrome.open(self.url)
+        self.assertEqual(self.chrome.js("document.documentElement.lang"), 'de', 'the choice is not remembered')
+        self.click('#lang')
+        self.assertEqual(self.chrome.js("[document.documentElement.lang, location.search]"), ['en', ''])
+        self.assertEqual(self.chrome.js(TEXTS), english)
+
+    def test_everything_has_a_german_version(self):
+        """Fails when an English text was changed and its line in lang.js was not."""
+        self.chrome.open(self.url)
+        texts = self.chrome.js(TEXTS)
+        titles = self.chrome.js("[...document.querySelectorAll('#q-publications li > div > a, #q-patents li > div, #q-speaking li > div, #start a')].map(e => (e.matches('a') ? e : e.querySelector('a') || e).firstChild.data.trim())")
+        german = set(self.chrome.js("Object.keys(GERMAN)"))
+        same = {'Ashish Rao Mangalore', 'Yantraalaya', 'MLIR', 'LinkedIn', 'Google Scholar', 'GitHub', 'US 12,731,017 B2', 'Indian Institute of Science, Bengaluru', 'Robert Bosch, Bengaluru',
+                'R.V. College of Engineering, Bengaluru', 'IEEE Robotics & Automation Magazine', 'IEEE Signal Processing Letters.', 'Journal of Computational and Theoretical Nanoscience'}
+        authors = set(self.chrome.js("[...document.querySelectorAll('#q-publications li > div > p:first-of-type')].flatMap(p => [...p.childNodes].map(n => n.textContent.replace(/\\s+/g, ' ').trim()))"))
+        missing = [t for t in texts if t not in german and t not in titles and t not in same and t not in authors and re.search('[A-Za-z]', t)]
+        self.assertEqual(missing, [])
+
+    def test_no_german_line_is_left_over(self):
+        self.chrome.open(self.url)
+        used = set(self.chrome.js(TEXTS)) | set(self.chrome.js("[...document.querySelectorAll('[aria-label],[alt]')].flatMap(e => [e.getAttribute('aria-label'), e.getAttribute('alt')])"))
+        script = ''
+        for name in ('chip.js', 'main.js'):
+            with open(__file__.replace('tests/test_page.py', name), encoding='utf-8') as f:
+                script += f.read()
+        self.assertEqual([k for k in self.chrome.js("[...Object.keys(GERMAN), ...Object.keys(SIMPLE)]") if k not in used and "'%s'" % k not in script], [])
+
+    def test_simple_version(self):
+        self.chrome.open(self.url)
+        technical, lede = self.chrome.js(TEXTS), "document.querySelector('.lede').textContent"
+        self.click('#simple')
+        self.assertTrue(self.chrome.js("!!document.querySelector('.wave')"), 'the animation does not start')
+        self.assertTrue(self.chrome.until(lede + ".startsWith('I help robots')"))
+        self.assertTrue(self.chrome.until("!document.querySelector('.wave')"), 'the animation does not end')
+        self.assertEqual(self.chrome.js("getComputedStyle(document.querySelector('.plain')).display"), 'block')
+        self.click('#lang')
+        self.assertTrue(self.chrome.js(lede).startswith('Ich helfe Robotern'))
+        self.assertEqual(self.chrome.js("[...new URLSearchParams(location.search)].map(p => p.join('=')).sort()"), ['lang=de', 'simple=1'])
+        self.chrome.open(self.url)
+        self.assertTrue(self.chrome.js(lede).startswith('Ich helfe Robotern'), 'the choice is not remembered')
+        self.click('#lang')
+        self.click('#simple')
+        self.assertTrue(self.chrome.until("location.search === '' && !document.querySelector('.wave')"))
+        self.assertEqual(self.chrome.js(TEXTS), technical)
+
+    def test_simple_version_without_animation(self):
+        self.chrome.open(self.url, calm=True)
+        self.click('#simple')
+        self.assertEqual(self.chrome.js("[document.documentElement.classList.contains('easy'), !!document.querySelector('.wave')]"), [True, False])
+
+    def test_simple_version_is_complete_in_both_languages(self):
+        self.chrome.open(self.url)
+        self.assertEqual(self.chrome.js("Object.entries(SIMPLE).filter(([, v]) => v.length !== 2 || !v[0].trim() || !v[1].trim()).map(([k]) => k)"), [])
+
+    # ---- the contact form
+
+    def fill(self, name='Ada', email='ada@example.com', message='Hello', patient=True):
+        for field, value in (('name', name), ('mail', email), ('text', message)):
+            self.chrome.js("document.getElementById('f-%s').value = %r" % (field, value))
+        self.chrome.js("document.getElementById('f-text').dispatchEvent(new Event('input', {bubbles: true}))")
+        if patient:   # as if ten seconds went by while writing
+            self.chrome.js("(() => { const now = Date.now; Date.now = () => now() + 10000; })()")
+
+    def said(self, text):
+        self.assertTrue(self.chrome.until("document.getElementById('said').textContent.includes(%r)" % text), self.chrome.js("document.getElementById('said').textContent"))
+
+    def test_form_asks_for_what_is_missing(self):
+        self.chrome.open(self.url)
+        self.click('#form [type=submit]')
+        self.said('fill in all three')
+        self.fill(email='ada@')
+        self.click('#form [type=submit]')
+        self.said('looks incomplete')
+
+    def test_invitation_starts_a_message(self):
+        self.chrome.open(self.url)
+        self.click('.build')
+        self.assertTrue(self.chrome.js("document.getElementById('f-text').value").startswith('Hi Ashish'))
+        self.assertTrue(self.chrome.until("(() => { const r = document.getElementById('form').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })()"), 'the form is not in view')
+        self.chrome.js("document.getElementById('f-text').value = 'My own words'")
+        self.click('.build')
+        self.assertEqual(self.chrome.js("document.getElementById('f-text').value"), 'My own words')
+
+    def test_form_is_honest_when_not_connected(self):
+        self.chrome.open(self.url)
+        self.chrome.js("document.getElementById('form').dataset.key = ''")
+        self.fill()
+        self.click('#form [type=submit]')
+        self.said('nothing was sent')
+
+    def test_form_sends_the_message(self):
+        self.chrome.open(self.url)
+        Handler.received.clear()
+        self.chrome.js("Object.assign(document.getElementById('form').dataset, {endpoint: '/form-ok', key: 'test'})")
+        self.fill()
+        self.click('#form [type=submit]')
+        self.said('get back to you')
+        self.assertEqual(Handler.received, [{'access_key': 'test', 'subject': 'New message from your website', 'name': 'Ada', 'email': 'ada@example.com', 'message': 'Hello'}])
+        self.assertEqual(self.chrome.js("document.getElementById('f-text').value"), '')
+
+    def test_form_ignores_robots(self):
+        self.chrome.open(self.url)
+        Handler.received.clear()
+        self.chrome.js("Object.assign(document.getElementById('form').dataset, {endpoint: '/form-ok', key: 'test'}); document.getElementById('f-site').value = 'spam'")
+        self.fill()
+        self.click('#form [type=submit]')
+        self.said('Thank you')
+        self.assertEqual(Handler.received, [])
+
+    def test_form_notices_when_the_service_refuses(self):
+        self.chrome.open(self.url)
+        self.chrome.js("Object.assign(document.getElementById('form').dataset, {endpoint: '/form-refused', key: 'test'})")
+        self.fill()
+        self.click('#form [type=submit]')
+        self.said('try again')
+        self.assertEqual(self.chrome.js("document.getElementById('f-text').value"), 'Hello')
+
+    def test_form_stops_floods(self):
+        self.chrome.open(self.url)
+        self.chrome.js("localStorage.removeItem('sent'); Object.assign(document.getElementById('form').dataset, {endpoint: '/form-ok', key: 'test'})")
+        Handler.received.clear()
+        self.fill(patient=False)
+        self.click('#form [type=submit]')
+        self.said('That was quick')
+        self.fill(message='http://a.example https://b.example www.c.example')
+        self.click('#form [type=submit]')
+        self.said('two links at most')
+        self.assertEqual(Handler.received, [])
+        for n in range(1, 4):
+            self.fill(message='Hello %d' % n)
+            self.click('#form [type=submit]')
+            self.assertTrue(self.chrome.until("document.getElementById('f-text').value === ''"))
+            self.said('get back to you')
+        self.fill(message='Hello again')
+        self.click('#form [type=submit]')
+        self.said('three messages within an hour')
+        self.assertEqual(len(Handler.received), 3)
+        self.assertEqual(self.chrome.js("document.getElementById('f-text').value"), 'Hello again')
+        self.chrome.js("(() => { const now = Date.now; Date.now = () => now() + 3600000; })()")
+        self.click('#form [type=submit]')
+        self.said('get back to you')
+        self.assertEqual(len(Handler.received), 4)
+        self.chrome.js("localStorage.removeItem('sent')")
+
+    def test_form_keeps_the_message_when_sending_fails(self):
+        self.chrome.open(self.url)
+        self.chrome.js("Object.assign(document.getElementById('form').dataset, {endpoint: '/form-broken', key: 'test'})")
+        self.fill()
+        self.click('#form [type=submit]')
+        self.said('try again')
+        self.assertEqual(self.chrome.js("document.getElementById('f-text').value"), 'Hello')
+        self.chrome.js('1')
+        self.chrome.events[:] = [e for e in self.chrome.events if e.get('method') != 'Log.entryAdded']   # the failed request is intended
+
+
+if __name__ == '__main__':
+    unittest.main()
