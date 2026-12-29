@@ -338,7 +338,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const hit = (t, f, d, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + .04); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d); };
   let hiss; const noise = (t, type, f, d, v) => {
     if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate); const s = hiss.getChannelData(0); for (let i = 0; i < s.length; i++) s[i] = Math.random() * 2 - 1; }
-    const o = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); o.buffer = hiss; q.type = type; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(q).connect(g).connect(out); o.start(t); o.stop(t + d);
+    const o = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); o.buffer = hiss; o.loop = true; q.type = type; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(q).connect(g).connect(out); o.start(t); o.stop(t + d);
   };
   const tom = f => t => { hit(t, f, .34, .42); hit(t, f * 2, .13, .1); };
   /* the kit: how each piece sounds, and where it stands in a drawing 200 by 130 */
@@ -355,6 +355,19 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   }, {
     kick: t => { hit(t, 78, .14, .55); noise(t, 'lowpass', 420, .07, .5); }, snare: t => { ping(t, 870, .16, .16); noise(t, 'highpass', 3000, .05, .22); }, high: t => ping(t, 1390, .4, .15), mid: t => ping(t, 1040, .4, .17), floor: t => ping(t, 415, .45, .26), hat: t => noise(t, 'highpass', 8000, .025, .08), crash: t => { ping(t, 2310, .7, .09); ping(t, 3120, .6, .06); }
   }];
+  /* metal: a clicking bass drum with a muted low string, a hard snare, and the three toms carry power chords on a distorted guitar */
+  let bite; const riff = (t, f, d, v) => {
+    if (!bite) { bite = new Float32Array(1025); for (let i = 0; i < 1025; i++) bite[i] = Math.tanh((i / 512 - 1) * 9); }
+    const drive = ac.createGain(), amp = ac.createWaveShaper(), box = ac.createBiquadFilter(), low = ac.createBiquadFilter(), g = ac.createGain(); drive.gain.value = .5; amp.curve = bite; amp.oversample = '2x'; box.type = 'lowpass'; box.frequency.value = 2900; low.type = 'highpass'; low.frequency.value = 75;
+    g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d * .55); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    for (const [m, c] of [[1, -4], [1.4983, 3], [2, 5]]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * m; o.detune.value = c; o.connect(drive); o.start(t); o.stop(t + d); }
+    drive.connect(amp).connect(box).connect(low).connect(g).connect(out);
+  };
+  const chord = f => t => { hit(t, f, .2, .2); riff(t, f, .42, .07); };
+  SOUNDS.push({
+    kick: t => { hit(t, 52, .16, .6); noise(t, 'highpass', 3500, .02, .16); riff(t, 82.41, .11, .055); }, snare: t => { hit(t, 210, .1, .3); noise(t, 'bandpass', 2400, .2, .42); noise(t, 'highpass', 5000, .12, .15); },
+    high: chord(123.47), mid: chord(98), floor: chord(82.41), hat: t => noise(t, 'highpass', 9000, .04, .15), crash: t => { noise(t, 'highpass', 4200, .9, .17); noise(t, 'bandpass', 6500, .5, .12); }
+  });
   let sound = 0; for (const p in KIT) KIT[p].play = t => SOUNDS[sound][p](t);
   /* which drum each step strikes. The milonga is 3-1-2-2: steps 1, 4, 5 and 7. The hi-hat keeps time. */
   /* these four are the base of everything: they cannot be switched off, and keep the sound of the kit whatever is played on top */
@@ -390,7 +403,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
      The grid shows one bar, which stands for all four unless one is chosen in expert mode. */
   const LOOP = 32, BAR = 32, TICKS = 128, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'];
   const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES), PLAIN = { crash: 'Splash', hat: 'Tick', high: 'High', mid: 'Middle', snare: 'Snap', floor: 'Low', kick: 'Boom' }, called = p => T((expert ? NAMES : PLAIN)[p]);   // beginners read how a drum sounds, experts its name
-  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel');
+  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel'), audio = find('audio'), midi = find('midi');
   const START = 'Tap a name to hear it, a square to add it.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
   let expert = false, layers = [], sel = null, past = [], unit = 4, bar = -1, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START, names = [], heads = [], cells = [];
   const make = (tag, home, kind) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; if (kind) e.className = kind; home.append(e); return e; };
@@ -399,7 +412,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const save = () => { past.push({ sel: layers.indexOf(sel), unit, bar, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
   /* when tracks come or go, what is below glides to its new place and new tracks fade in */
   const glides = new WeakMap(), settled = change => (...a) => {
-    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('sound').parentElement, find('speed').parentElement, panel, post]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
+    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('sound').parentElement, find('speed').parentElement, panel, post.parentElement]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
     const before = new Map(parts().map((e, i) => [key(e, i, rows), e.getBoundingClientRect().top])); parts().forEach(e => glides.get(e)?.cancel()); change(...a);
     const n = list.children.length, all = parts(), now = all.map(e => e.getBoundingClientRect().top);
     all.forEach((e, i) => { const was = before.get(key(e, i, n)), how = { duration: 360, easing: EASE }; if (was === undefined) glides.set(e, e.animate({ opacity: [0, 1], transform: ['translateY(-10px)', 'none'] }, how)); else if (Math.abs(was - now[i]) > .5) glides.set(e, e.animate({ transform: [`translateY(${was - now[i]}px)`, 'none'] }, how)); });
@@ -411,7 +424,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   };
   const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>';
   const label = () => {
-    tip.textContent = T(hint); undo.disabled = !past.length; more.disabled = layers.length >= FULL && layers.every(l => l.hits.length); fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
+    tip.textContent = T(hint); undo.disabled = !past.length; more.disabled = layers.length >= FULL && layers.every(l => l.hits.length); fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = audio.disabled = midi.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
     names.forEach((e, i) => { e.textContent = i ? called(ROWS[i - 1]) : T('Milonga'); });
     heads.forEach((e, c) => { const t = at(c); e.className = `head${t % 4 === 0 && MILONGA.includes(t / 4 % 8) ? ' base' : ''}`; });
     for (const [e, p, c, four] of cells) {
@@ -447,11 +460,12 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   band.addEventListener('keydown', e => { const p = ORDER[e.key - 1]; if (p && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) strike(p); });
   /* tracks that fit the milonga and each other, each drum with its steps in a bar, dealt like cards: two to begin with, then one at a time */
   const CARDS = [{ floor: [0, 3, 6] }, { snare: [2, 6, 7] }, { high: [3, 6], mid: [7] }, { kick: [0, 4] }, { mid: [1, 5], high: [2] }, { crash: [0], hat: [2, 6] }, { high: [0, 3, 6] }, { snare: [4], floor: [6, 7] }];
+  const HEAVY = [{ kick: [0, 1, 2, 3, 4, 5, 6, 7] }, { snare: [2, 6] }, { floor: [0, 3], mid: [4], high: [6] }, { crash: [0], hat: [2, 4, 6] }, { snare: [6, 7] }, { floor: [0], high: [3], mid: [6] }];
   let cards = [];
   more.onclick = settled(() => {
     save();
     for (let k = layers.some(l => l.hits.length) ? 1 : 2; k--;) {
-      if (!cards.length) cards = [...CARDS].sort(() => Math.random() - .5); const free = layers.find(l => !l.hits.length), card = cards.pop(); if (free) sel = free; else layer();
+      if (!cards.length) cards = [...(sound === 3 ? HEAVY : CARDS)].sort(() => Math.random() - .5); const free = layers.find(l => !l.hits.length), card = cards.pop(); if (free) sel = free; else layer();
       for (const p in card) for (const s of card[p]) add(p, at(0) + s * 4);
     }
     if (!timer) go(); say(layers.length < FULL ? 'Surprise! Tap again to add another track.' : 'Six tracks, all full. Undo or remove one to add more.');
@@ -460,11 +474,11 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   undo.onclick = settled(() => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (expert) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); });
   fresh.onclick = settled(() => { save(); wipe(); say('Cleared. Undo brings it back.'); });
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
-  const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
+  const setSound = choice('sound', i => { sound = i; cards = []; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => {
-    const was = expert; expert = !!i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); label(); if (was !== expert) unfold(panel, expert);
+    const was = expert; expert = !!i; midi.hidden = !expert; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); label(); if (was !== expert) unfold(panel, expert);
   }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
@@ -472,7 +486,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const GROUND = MILONGA.reduce((m, i) => m | 1 << i, 0);
   const write = () => `${sound}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + l.hits.map(([t, p]) => (t >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (t & 3)).toString(LOOP)).join('')).join('');
   const read = code => {
-    if (!/^[0-2]{2}[0-9a-f]{2}(-([0-9a-v][0-9a-r]){1,896}){1,6}$/.test(code)) return false;
+    if (!/^[0-3][0-2][0-9a-f]{2}(-([0-9a-v][0-9a-r]){1,896}){1,6}$/.test(code)) return false;
     setSound(+code[0]); setSpeed(+code[1]);
     for (const part of code.slice(5).split('-')) fit(layer(part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })));
     /* older links could add steps to the milonga itself */
@@ -493,14 +507,47 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     if (!timer) return; const t = s * 4 % TICKS; heads.forEach((e, c) => e.classList.toggle('now', places(at(c)).includes(t))); light('hat', .6); struck.forEach(p => light(p));
     for (const u of list.querySelectorAll('u')) u.style.left = percent(t);
   };
+  const perform = (s, time) => {
+    const notes = [new Set(), new Set(), new Set(), new Set()], ground = MILONGA.includes(s % 8) ? STEPS[s % 8] : null; SOUNDS[0].hat(time); if (ground) SOUNDS[0][ground](time);
+    for (const l of layers) if (l.on) for (const [t, p] of l.hits) if (t >> 2 === s % LOOP) notes[t & 3].add(p);
+    if (!sound) notes[0].delete(ground); notes.forEach((all, q) => all.forEach(p => KIT[p].play(time + q * STEP / 4))); if (ground) notes[0].add(ground); return notes;
+  };
+  /* Files to take away, made here in the browser. Phones offer to share them, everything else downloads them. */
+  const give = async (blob, name) => {
+    const file = new File([blob], name, { type: blob.type });
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+  /* The loop is played five times over and the first is cut off, so that what rings on at the end is there at the start and the volume has settled.
+     The first 5 ms are blended from what follows the end, so that the file repeats without a gap or a click; the compressor holds every drum back 6 ms, so none is touched. */
+  const render = async () => {
+    const RATE = 44100, one = Math.round(LOOP * STEP * RATE), size = 4 * one, blend = 220, off = new OfflineAudioContext(1, 5 * one + blend, RATE), live = [ac, out]; ac = off; out = off.createGain(); out.connect(off.createDynamicsCompressor()).connect(off.destination);
+    try { for (let s = 0; s < 5 * LOOP; s++) perform(s, s * STEP); } finally { [ac, out] = live; }
+    const all = (await off.startRendering()).getChannelData(0), wave = all.slice(one, 5 * one), data = new DataView(new ArrayBuffer(44 + wave.length * 2)), word = (at, s) => [...s].forEach((c, i) => data.setUint8(at + i, c.charCodeAt(0)));
+    for (let i = 0; i < blend; i++) wave[i] += (all[one + size + i] - wave[i]) * (1 - i / blend);
+    let top = 0; for (const x of wave) top = Math.max(top, Math.abs(x)); word(0, 'RIFF'); data.setUint32(4, 36 + wave.length * 2, true); word(8, 'WAVEfmt '); data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, 1, true);
+    data.setUint32(24, RATE, true); data.setUint32(28, RATE * 2, true); data.setUint16(32, 2, true); data.setUint16(34, 16, true); word(36, 'data'); data.setUint32(40, wave.length * 2, true); wave.forEach((x, i) => data.setInt16(44 + i * 2, x / (top || 1) * 29000, true));
+    return new Blob([data], { type: 'audio/wav' });
+  };
+  /* a standard MIDI file: the tempo, the milonga, then each track that is on, all as General MIDI drums */
+  const score = () => {
+    const KEYS = { kick: 36, snare: 38, high: 50, mid: 47, floor: 43, hat: 42, crash: 49 }, big = (v, n) => Array.from({ length: n }, (_, i) => v >> 8 * (n - 1 - i) & 255), text = s => [...s].map(c => c.charCodeAt(0)), wait = v => v < 128 ? [v] : [...wait(v >> 7).map(b => b | 128), v & 127];
+    const chunk = body => [...text('MTrk'), ...big(body.length, 4), ...body], end = [0, 255, 47, 0], title = s => [0, 255, 3, s.length, ...text(s)];
+    const track = (name, hits) => {
+      const events = hits.flatMap(([t, p]) => [[t * 60, 1, KEYS[p]], [t * 60 + 50, 0, KEYS[p]]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), body = title(name); let now = 0;
+      for (const [t, on, key] of events) { body.push(...wait(t - now), on ? 0x99 : 0x89, key, on ? 100 : 0); now = t; } return chunk([...body, ...wait(TICKS * 60 - now), ...end.slice(1)]);
+    };
+    const mine = layers.filter(l => l.on && l.hits.length), ground = []; for (let s = 0; s < LOOP; s++) { ground.push([s * 4, 'hat']); if (MILONGA.includes(s % 8)) ground.push([s * 4, STEPS[s % 8]]); }
+    return new Blob([new Uint8Array([...text('MThd'), ...big(6, 4), 0, 1, ...big(mine.length + 2, 2), ...big(480, 2), ...chunk([0, 255, 81, 3, ...big(Math.round(STEP * 2e6), 3), 0, 255, 88, 4, 4, 2, 24, 8, ...end]), ...track('Milonga', ground), ...mine.flatMap((l, i) => track(`Track ${i + 1}`, l.hits))])], { type: 'audio/midi' });
+  };
+  audio.onclick = async () => { audio.disabled = true; try { await give(await render(), 'milonga-beat.wav'); say('Saved as a loop. It repeats without a gap.'); } finally { label(); } };
+  midi.onclick = async () => { await give(score(), 'milonga-beat.mid'); say('Saved. Open it in any music program.'); };
   const go = () => {
     wake(); used = true; n = 0; base = ac.currentTime + .13;
     timer = setInterval(() => {
       while (base + n * STEP < ac.currentTime + .12) {
-        const s = n++, time = Math.max(ac.currentTime, base + s * STEP), notes = [new Set(), new Set(), new Set(), new Set()], ground = MILONGA.includes(s % 8) ? STEPS[s % 8] : null; SOUNDS[0].hat(time); if (ground) SOUNDS[0][ground](time);
-        for (const l of layers) if (l.on) for (const [t, p] of l.hits) if (t >> 2 === s % LOOP) notes[t & 3].add(p);
-        if (!sound) notes[0].delete(ground); notes[0].forEach(p => KIT[p].play(time)); if (ground) notes[0].add(ground);
-        for (const q of [1, 2, 3]) if (notes[q].size) { const then = time + q * STEP / 4; notes[q].forEach(p => KIT[p].play(then)); setTimeout(() => { if (timer) notes[q].forEach(p => light(p)); }, (then - ac.currentTime) * 1000); }
+        const s = n++, time = Math.max(ac.currentTime, base + s * STEP), notes = perform(s, time);
+        for (const q of [1, 2, 3]) if (notes[q].size) setTimeout(() => { if (timer) notes[q].forEach(p => light(p)); }, (time + q * STEP / 4 - ac.currentTime) * 1000);
         setTimeout(show, Math.max(0, (time - ac.currentTime) * 1000), s, notes[0]);
       }
     }, 40);

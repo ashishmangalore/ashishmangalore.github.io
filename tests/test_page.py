@@ -1,4 +1,8 @@
 """Checks on the running page, in a real browser."""
+import base64
+import io
+import struct
+import wave as wavelib
 import re, time, unittest
 from browser import Chrome, Handler, serve
 
@@ -243,6 +247,58 @@ class Site(unittest.TestCase):
                     self.click('#toplay')
                     self.assertTrue(self.chrome.until("(() => { const r = document.getElementById('kit').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()", 3), 'it does not lead to the drums')
 
+    def test_every_sound_is_heard_and_none_is_too_loud(self):
+        """Each drum of each sound is rendered for a second and its loudest point measured."""
+        self.chrome.open(self.url, 1280, 900)
+        for kind in range(1, 5):
+            levels = self.chrome.js("""(async () => { const levels = []; const Real = window.AudioContext;
+                for (let i = 0; i < 7; i++) {
+                    const f = document.createElement('iframe'); f.style.cssText = 'width:1280px;height:900px;position:absolute;left:-9999px'; f.src = location.pathname; document.body.append(f); await new Promise(r => f.onload = r); const w = f.contentWindow; let off;
+                    w.AudioContext = function () { off = new w.OfflineAudioContext(1, 44100, 44100); off.resume = () => {}; return off; };
+                    w.document.querySelector('#sound :nth-child(%d)').click(); w.document.querySelectorAll('#grid .name')[i].click(); const b = await off.startRendering(); let top = 0; for (const x of b.getChannelData(0)) top = Math.max(top, Math.abs(x)); levels.push(+top.toFixed(3)); f.remove();
+                } return levels; })()""" % kind)
+            with self.subTest(sound=kind, levels=levels):
+                self.assertEqual(len(levels), 7)
+                self.assertGreater(min(levels), .02, 'a drum is silent')
+                self.assertLess(max(levels), 1, 'it clips')
+        self.chrome.open(self.url + '?beat=3159-0033', 390, 900)
+        self.assertEqual(self.chrome.js("document.querySelector('#sound [aria-pressed=true]').textContent"), 'Metal', 'a metal beat must travel in a link')
+
+    def test_a_beat_can_be_saved(self):
+        self.chrome.open(self.url + '?beat=3159-00v6-857a')
+        self.chrome.js("""window.files = []; HTMLAnchorElement.prototype.click = function () { fetch(this.href).then(r => r.arrayBuffer()).then(b => { let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); files.push([this.download, btoa(s)]); }); }""")
+        self.click('#audio')
+        self.assertTrue(self.chrome.until('files.length === 1', 20))
+        name, wave = self.chrome.js('files[0]')
+        self.assertEqual(name, 'milonga-beat.wav')
+        with wavelib.open(io.BytesIO(base64.b64decode(wave))) as f:
+            self.assertEqual((f.getnchannels(), f.getsampwidth(), f.getframerate()), (1, 2, 44100))
+            count = f.getnframes()
+            samples = struct.unpack('<%dh' % count, f.readframes(count))
+        self.assertAlmostEqual(count / 44100, 4 * 32 * .155, 2)
+        self.assertGreater(max(samples), 20000)
+        round_ = count // 4
+        rough = lambda a: sum(abs(samples[i] - samples[i - 1]) for i in range(a + 1500, a + 6000))   # the crash on the last step rings on into the next round
+        self.assertAlmostEqual(rough(0) / rough(round_), 1, delta=.25, msg='what rings on at the end is missing at the start')
+        self.assertLess(abs(samples[0] - samples[-1]), 6000, 'a click where it repeats')
+        self.click('#mode :nth-child(2)')
+        self.click('#midi')
+        self.assertTrue(self.chrome.until('files.length === 2', 5))
+        name, score = self.chrome.js('files[1]')
+        data = base64.b64decode(score)
+        self.assertEqual((name, data[:4], struct.unpack('>IHHH', data[4:14])), ('milonga-beat.mid', b'MThd', (6, 1, 4, 480)))
+        at, notes = 14, []
+        while at < len(data):
+            self.assertEqual(data[at:at + 4], b'MTrk')
+            size = struct.unpack('>I', data[at + 4:at + 8])[0]
+            body = data[at + 8:at + 8 + size]
+            self.assertEqual(body[-3:], b'\xff\x2f\x00')
+            notes.append(body.count(b'\x99'))
+            at += 8 + size
+        self.assertEqual(notes, [0, 32 + 16, 2, 2])
+        self.chrome.call('Runtime.evaluate', expression="document.querySelector('#beat').click()", userGesture=True)
+        self.assertTrue(self.chrome.until("!!document.querySelector('#grid .now')", 4), 'after saving it must still play')
+
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
         for query, plain, real in (('', 'Boom', 'Kick'), ('?lang=de', 'Bumm', 'Bassdrum')):
@@ -262,7 +318,7 @@ class Site(unittest.TestCase):
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)
-        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Drums', 'Club', 'Kitchen', 'Slow', 'Medium', 'Fast', 'Send me your beat'])
+        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Drums', 'Club', 'Kitchen', 'Metal', 'Slow', 'Medium', 'Fast', 'Send me your beat', 'Save as audio'])
         self.show('#kit')
         self.chrome.js("window.before = " + PICTURE % 'kit')
         self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
