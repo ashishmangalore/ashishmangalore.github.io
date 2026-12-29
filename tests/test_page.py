@@ -163,6 +163,14 @@ class Site(unittest.TestCase):
         self.click('#beat')
         self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 6)
 
+    def test_german_lines_are_not_pulled_apart(self):
+        self.chrome.open(self.url + '?lang=de', 1440, 950, calm=True)
+        wide = self.chrome.js('''(() => { const out = [], r = document.createRange(); document.querySelectorAll('details').forEach(d => d.open = true);
+            for (const e of document.querySelectorAll('.intro p, main p, .off p')) { if (getComputedStyle(e).textAlign !== 'justify' || !e.getClientRects().length) continue; const w = document.createTreeWalker(e, 4);
+                while (w.nextNode()) for (let n = w.currentNode, i = 0; i < n.data.length; i++) if (n.data[i] === ' ') { r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getClientRects(); if (q.length === 1 && q[0].width > parseFloat(getComputedStyle(e).fontSize)) { out.push([e.textContent.trim().slice(0, 40), q[0].width]); break; } } }
+            return out; })()''')
+        self.assertEqual(wide, [])
+
     def test_map_shows_munich_in_bavaria_in_germany(self):
         for width in (1280, 390, 320):
             self.chrome.open(self.url, width, 900, calm=True)

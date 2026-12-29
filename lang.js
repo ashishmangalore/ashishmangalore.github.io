@@ -2,7 +2,7 @@
 const GERMAN = {
   'Skip to content': 'Zum Inhalt springen',
   'Research': 'Forschung', 'Publications': 'Publikationen', 'Origins': 'Anfänge', 'Contact': 'Kontakt',
-  'I co-design algorithms, compilers and event-driven chips for physical AI: real-time planning, optimization and control at low energy.': 'Co-Design von Algorithmen, Compilern und ereignis\u00adgesteuerten Chips für Physical AI: Planung, Optimierung und Regelung in Echtzeit bei geringem Energiebedarf.',
+  'I co-design algorithms, compilers and event-driven chips for physical AI: real-time planning, optimization and control at low energy.': 'Co-Design von Algorithmen, Compilern und ereignisgesteuerten Chips für Physical AI: Planung, Optimierung und Regelung in Echtzeit bei wenig Energie.',
   'Show only the pixels that change': 'Nur Pixel zeigen, die sich ändern',
   'This is how an event camera sees: pixels report changes in brightness, not whole images.': 'So sieht eine Eventkamera: Pixel melden Helligkeitsänderungen statt ganzer Bilder.',
   'Event-driven computing for physical AI': 'Ereignisgesteuertes Rechnen für Physical AI',
@@ -56,12 +56,12 @@ const GERMAN = {
   'Build with me': 'Mitbauen',
   'Hi Ashish, I’d like to build with you. I’m curious about ': 'Hallo Ashish, ich möchte mitbauen. Mich interessiert ',
   'Separate website to follow.': 'Eine eigene Website folgt.',
-  'Working on hardware, compilers or robots? Get in touch.': 'Sie arbeiten an Hardware, Compilern oder Robotern? Schreiben Sie mir.',
+  'Working on hardware, compilers or robots? Get in touch.': 'Hardware, Compiler oder Roboter? Sprechen wir.',
   'Write to me in English,': 'Schreiben Sie mir auf Englisch,', 'or': 'oder',
-  'Outside work: tango, poetry and drums.': 'Außerhalb der Arbeit: Tango, Lyrik und Schlagzeug.',
+  'Outside work: tango, poetry and drums.': 'Privat: Tango, Lyrik und Schlagzeug.',
   'Name': 'Name', 'Your email': 'Ihre E-Mail', 'Message': 'Nachricht', 'Leave empty': 'Leer lassen',
   'Your name, email address, message and any attached beat reach me through the form service Web3Forms. I use them only to reply.': 'Ihr Name, Ihre E-Mail-Adresse, Ihre Nachricht und ein angehängter Beat erreichen mich über den Formulardienst Web3Forms. Ich verwende sie nur, um zu antworten.',
-  'Send message': 'Nachricht senden', 'Munich, Bavaria, Germany': 'München, Bayern, Deutschland',
+  'Send message': 'Nachricht senden', 'Munich, Germany': 'München, Deutschland',
   'A line map of Germany. Bavaria stands out in the south-east, and Munich glows within it.': 'Eine Linienkarte von Deutschland. Im Südosten ist Bayern hervorgehoben, darin leuchtet München.',
   'Testbed: Loihi 2, Intel’s neuromorphic research chip. The underlying questions, memory placement and sparse communication, apply to any low-power accelerator.': 'Testplattform: Loihi 2, Intels neuromorpher Forschungschip. Die Grundfragen, Speicherplatzierung und sparsame Kommunikation, stellen sich bei jedem energieeffizienten Beschleuniger.',
   'A small drawing of a chip in points of light, a few of its cores lighting up': 'Eine kleine Zeichnung eines Chips aus Lichtpunkten, einige seiner Kerne leuchten auf',
@@ -184,6 +184,9 @@ const SIMPLE = {
   'Working on hardware, compilers or robots? Get in touch.': ['Curious, or building something? Get in touch.', 'Neugierig, oder bauen Sie selbst etwas? Schreiben Sie mir.'],
   'target': ['goal', 'Ziel'], 'conflicts, falling': ['unhappy guests', 'unzufriedene Gäste']
 };
+/* Where long German words may break, so that justified lines stay evenly spaced in every browser. */
+const BREAKS = new Map(('akti|vi|tät aktua|li|siert ak|tu|el|ler al|go|rith|men an|ge|häng|ter an|ge|wandt ant|wor|ten ar|bei|te ar|bei|te|te ar|bei|te|ten ar|chi|tek|tu|ren as|sis|tenz|sys|te|me auf|zeich|nung auf|zeich|nun|gen au|to|ma|ti|schen au|to|no|men bau|kas|ten bau|stei|ne be|hin|de|run|gen bei|brin|gen bei|ein|an|der be|rech|net be|ru|hi|gend be|schleu|ni|ger be|we|gun|gen be|we|gungs|steue|rung bi|blio|thek bild|schir|me brauch|ba|re bruch|teil com|pi|ler com|pi|lern com|pu|ter|mo|del|len com|pu|tern dar|stel|lung dar|stel|lun|gen da|ten|fluss|ar|chi|tek|tur da|zu|ge|zeich|net durch|lauf durch|läu|fen ein|ge|zeich|net ein|satz|ge|bie|te ein|trifft ein|zel|bil|der elek|tro|nik ener|gie|be|darf ener|gie|ef|fi|zi|en|ten ener|gie|ef|fi|zi|en|ter ent|fer|nen ent|schei|dun|gen ent|spannt ent|wer|fen ent|wick|le ent|wick|lung er|eig|nis|ge|steu|er|ten er|eig|nis|ge|steu|er|ter er|geb|nis|se er|re|gen|den er|rei|chen event|ka|me|ra event|ka|me|ras exo|ske|lett ex|pe|ri|men|tel|len fach|rich|tun|gen fe|der|füh|ren|de feh|ler|be|zo|ge|nen feh|ler|be|zo|ge|nes flug|zeug|bau flug|zeu|ge flug|zeugs for|mu|lar|dienst for|schung for|schungs|chip funk|tio|niert ge|ar|bei|tet ge|gen|stands ge|mein|sam ge|nau|ig|keit ge|schlos|se|ne ge|schätz|te ge|sperr|ten ge|stresst ge|wöhn|li|chen ge|zeich|net glei|ten|den gra|phen|su|che grund|fra|gen hel|lig|keits|än|de|run|gen hem|men|den her|tra|gen her|vor|ge|ho|ben hilfs|mit|teln hirn|for|schung hirn|si|gna|le hirn|strö|me hu|ma|no|ide hun|derts|tel|se|kun|de in|ner|halb in|spi|rier|ten in|spi|rier|ter in|te|gra|ti|on kol|li|si|ons|freie kom|bi|na|tio|nen kom|mu|ni|ka|ti|on kom|mu|ni|zie|ren|de kon|trol|le kor|ri|gie|ren kor|ti|ka|ler kür|zes|ten lam|pen|far|be licht|punk|ten licht|strei|fen lö|sungs|zei|ten mach|bar|keits|stu|die ma|ni|pu|la|tor ma|schi|nen mas|ter|ar|beit mas|ter|stu|di|um mess|da|ten mil|li|se|kun|den mit|ein|an|der mo|del|lier|te mul|ti|pli|ziert nach|richt nach|rich|ten na|vi|ga|ti|on ne|ben|be|din|gun|gen neu|gie|ri|gen neu|ro|mor|phe neu|ro|mor|phen neu|ro|mor|pher neu|ro|na|ler nied|ri|ge|res no|tiz|buch op|ti|mie|rung par|al|le|les pa|tent|an|mel|dun|gen pi|lot|stu|die pla|nung plat|ziert po|ten|ti|al po|ten|tia|len prak|ti|kums|pro|jekt pro|gram|me pro|jekt|lei|tung pro|jek|tor pro|ji|ziert pro|zes|so|ren punkt|wol|ke qua|dra|ti|sches qua|dro|ko|pter raum|fahrt re|ge|lung re|gel|kreis ro|bo|ter|an|zug ro|bo|ter|arm ro|bo|ter|pla|nung ro|bo|ter|schie|ne räum|li|che schalt|kreis schalt|krei|se schal|tun|gen schal|tungs|ent|wurf schief|geht schlag|zeug schnells|ten schnitt|stel|len schrei|ben schwer|punkt si|mu|la|ti|on sitz|ord|nung so|lar|flug|zeugs son|nen|licht spei|cher|plat|zie|rung spe|zia|li|sier|te stan|dard|soft|ware steue|rung stück|chen tau|sends|tel|se|kun|de tech|ni|sche tech|ni|schen test|platt|form um|ge|bun|gen um|ge|setzt um|set|zung um|zu|set|zen um|zu|sto|ßen un|ab|hän|gig un|ein|deu|tig un|ge|wöhn|li|chen uni|ver|si|tät un|ka|li|briert un|ter|drückt un|ter|schied un|ter|such|te un|zäh|li|gen va|ria|blen ver|an|schau|li|chen ver|bin|det ver|bin|dun|gen ver|brau|chen ver|bun|den ver|ein|fach|te ver|ein|fach|ten ver|glei|chen|de ver|netz|te ver|rin|gert ver|ste|hen ver|zö|ge|rungs ver|än|dern ver|än|de|rung ver|öf|fent|licht vier|bei|ner voll|ge|stell|ten vor|läu|fi|ge war|te|zeit werk|statt wett|be|werb zeich|nung zeit|punkt zeit|schritt ziel|platt|form zu|ein|an|der zu|läs|si|ge zu|stands|wech|sel zu|ver|läs|sig än|de|run|gen über|for|dern über|set|zer über|setzt über|tra|gen').split(' ').map(w => [w.replaceAll('|', ''), w.split('|')]));
+const soften = s => s.replace(/[a-zäöüß]{8,}/gi, w => { const parts = BREAKS.get(w.toLowerCase()); if (!parts) return w; let i = 0; return parts.map(p => { const at = i; i += p.length; return (at > 2 && w.length - at > 3 ? '\u00ad' : '') + w.slice(at, i); }).join(''); });
 let german = false, simple = false;
 const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] || s;
 {
@@ -193,7 +196,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
   for (const e of document.querySelectorAll('[aria-label],[alt]')) for (const a of ['aria-label', 'alt']) if (e.getAttribute(a) && e !== button) labels.push([e, a, e.getAttribute(a)]);
   const write = (de, easy) => {
     german = de; simple = easy; root.lang = de ? 'de' : 'en';
-    for (const [n, whole, key] of texts) n.data = T(key) !== key ? whole.match(/^\s*/)[0] + T(key) + whole.match(/\s*$/)[0] : whole;
+    for (const [n, whole, key] of texts) n.data = T(key) !== key ? whole.match(/^\s*/)[0] + (german && n.parentElement.closest('p,figcaption') ? soften(T(key)) : T(key)) + whole.match(/\s*$/)[0] : whole;
   };
   /* Nothing moves when the language changes: every text keeps the room that the longer of its two versions needs. */
   const inline = e => ['inline', 'contents'].includes(getComputedStyle(e).display), blocks = new Set();
