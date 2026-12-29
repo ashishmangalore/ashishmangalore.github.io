@@ -1,5 +1,5 @@
 {
-/* Five problems, each shown beside the same 16 x 10 grid of cores.
+/* The research problems, each shown beside the same 16 x 10 grid of cores.
    A core lights up when it sends or receives a message, and stays dark otherwise. */
 const COLS = 16, ROWS = 10, N = COLS * ROWS;
 const SKY = '#9aa7ff', PALE = '#e9e6e3', DIM = '#4a474b', FAINT = '#2b292c', HOT = '#5468ff';
@@ -301,7 +301,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
 
 /* the milonga beat */
 {
-  const b = document.getElementById('beat'), dots = [...document.querySelectorAll('.pads button')], name = () => { b.classList.toggle('playing', !!timer); b.querySelector('span').textContent = T(timer ? 'Take a rest' : 'Dance a milonga'); dots.forEach((d, j) => d.setAttribute('aria-label', `${T('Step')} ${j + 1}`)); }; let ac, out, timer = 0, n = 0, next = 0;
+  const b = document.getElementById('beat'), dots = [...document.querySelectorAll('.pads button')], name = () => { b.classList.toggle('playing', !!timer); b.querySelector('span').textContent = T(timer ? 'Stop' : 'Play the milonga'); dots.forEach((d, j) => d.setAttribute('aria-label', `${T('Step')} ${j + 1}`)); label(); }; let ac, out, timer = 0, n = 0;
   const hit = (t, f, d, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + .04); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d); };
   let hiss; const noise = (t, type, f, d, v) => {
     if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate); const s = hiss.getChannelData(0); for (let i = 0; i < s.length; i++) s[i] = Math.random() * 2 - 1; }
@@ -333,6 +333,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     pen(crash); oval(178, 27, 20, 4.2, .22 + wob * crash * .16); fill(178, 27, 18, 5, crash * .8);
     drum('snare', 50, 78, 18, 13, true); drum('floor', 156, 88, 19, 32, true); drum('high', 81, 40, 16, 18); drum('mid', 121, 40, 17, 18);
     const e = glow.kick || 0; k.globalAlpha = 1; pen(e); oval(100, 91, 30 + e * 1.5, 30 + e * 1.5); pen(e, .5); oval(100, 91, 25, 25); fill(100, 91, 24, 24, e); pen(0, .5); line(74, 108, 68, 122); line(126, 108, 132, 122);
+    if (take && matchMedia('(pointer:fine)').matches) { k.globalAlpha = 1; k.fillStyle = '#ff9d2e'; k.font = `500 ${Math.round(7 * z)}px "Host Grotesk",sans-serif`; k.textAlign = 'center'; ORDER.forEach((p, i) => { const [a, b, s] = KIT[p].at; k.fillText(i + 1, X + a * z, Y + (b + (p === 'hat' || p === 'crash' ? 15 : p === 'kick' ? 6 : 4)) * z); }); }
     k.globalAlpha = 1;
   };
   const animate = now => {
@@ -341,27 +342,76 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   };
   const light = (p, e = 1) => { glow[p] = e; if (!frame) { before = performance.now(); frame = requestAnimationFrame(animate); } };
   new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); kw = kit.clientWidth; kh = kit.clientHeight; if (!kw) return; kit.width = kw * d; kit.height = kh * d; k.setTransform(d, 0, 0, d, 0, 0); drawKit(); }).observe(kit);
-  kit.onclick = e => {
+  /* The game: record on the drums, in layers over the milonga. A loop is four bars, 32 steps. Hits snap to the nearest step. */
+  const STEP = .155, LOOP = 32, COUNT = 16, FULL = 5, ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'], HEIGHT = { crash: 0, hat: 1, high: 2, mid: 3, snare: 4, floor: 5, kick: 6 };
+  const band = document.querySelector('.band'), rec = document.getElementById('rec'), list = document.getElementById('layers'), tip = document.getElementById('tip'), count = document.getElementById('count');
+  let layers = [], take = null, base = 0, zero = 0, hint = 'Press record, wait for the count, then tap the drums.';
+  const label = () => {
+    tip.textContent = T(hint); rec.setAttribute('aria-pressed', !!take); rec.lastElementChild.textContent = T(take ? 'Finish' : 'Record your beat'); rec.disabled = !take && layers.length >= FULL; band.classList.toggle('taking', !!take); list.classList.toggle('playing-now', !!timer);
+    [...layers, ...(take?.row ? [take] : [])].forEach((l, i) => { const [m, , x] = l.row.children; m.textContent = i + 1; m.setAttribute('aria-label', `${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); m.className = l.on ? 'on' : ''; l.row.className = l === take ? 'live' : l.on ? '' : 'mute-on'; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`); });
+  };
+  const newRow = l => {
+    const row = l.row = document.createElement('li'), m = document.createElement('button'), track = document.createElement('div'), x = document.createElement('button'); m.type = x.type = 'button'; track.className = 'track'; track.append(document.createElement('u')); x.className = 'drop'; x.textContent = '×';
+    m.onclick = () => { l.on = !l.on; label(); };
+    x.onclick = () => { if (l === take) take = null; else layers = layers.filter(o => o !== l); count.textContent = ''; row.remove(); hint = 'Press record, wait for the count, then tap the drums.'; label(); };
+    row.append(m, track, x); list.append(row);
+  };
+  const keep = () => {
+    const l = take; if (!l) return; take = null; count.textContent = '';
+    if (l.hits.length) { layers.push(l); hint = layers.length < FULL ? 'Layer added. Record another, or tap its number to mute it.' : 'Five layers is the limit. Remove one to record another.'; }
+    else { l.row?.remove(); hint = 'No beats recorded. Tap the drums after the count.'; }
+    label();
+  };
+  const strike = p => {
+    wake(); KIT[p].play(ac.currentTime + .005); light(p); if (!take || !timer) return;
+    /* what the player hears is a little behind the clock, so the hit belongs a little earlier */
+    const s = Math.round((ac.currentTime - (ac.outputLatency || ac.baseLatency || 0) - base) / STEP), at = (s - zero) % LOOP;
+    if (s < take.from || s >= take.from + LOOP || take.hits.some(h => h[0] === at && h[1] === p)) return;
+    take.hits.push([at, p]); const i = document.createElement('i'); i.style.left = (at + .5) / LOOP * 100 + '%'; i.style.top = 12 + HEIGHT[p] * 12.7 + '%'; take.row.children[1].append(i);
+  };
+  kit.onpointerdown = e => {
     const r = kit.getBoundingClientRect(), [z, X, Y] = place(), x = (e.clientX - r.x - X) / z, y = (e.clientY - r.y - Y) / z; let best = null, near = 1.35;
     for (const p in KIT) { const [a, b, s] = KIT[p].at, d = Math.hypot(x - a, y - b) / s; if (d < near) { near = d; best = p; } }
-    if (best) { wake(); KIT[best].play(ac.currentTime + .01); light(best); }
+    if (best) strike(best);
+  };
+  kit.onclick = () => ac?.resume();   // on a phone, sound may only begin once the finger lifts
+  addEventListener('keydown', e => {
+    const p = ORDER[e.key - 1]; if (!p || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea') || !(timer || document.activeElement === kit)) return; strike(p);
+  });
+  rec.onclick = () => {
+    if (take) return timer && n > take.from ? keep() : (take = null, count.textContent = '', hint = 'Press record, wait for the count, then tap the drums.', label());
+    const fresh = !timer; if (fresh) go();
+    take = { hits: [], on: true, from: (fresh ? 0 : Math.ceil((n + 1) / 8) * 8) + COUNT }; if (fresh || !layers.length) zero = take.from % LOOP; hint = 'Get ready.'; label();
   };
   /* an iPhone on silent mutes page sounds, unless the page says that this is music somebody asked for */
   const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
   const wake = () => { session('playback'); if (!ac) { ac = new AudioContext(); out = ac.createGain(); out.connect(ac.destination); } ac.resume(); out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(1, ac.currentTime); };
-  const stop = () => { clearInterval(timer); timer = 0; dots.forEach(d => d.className = ''); name(); if (ac) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .015); } };
-  b.onclick = () => {
-    if (timer) return stop();
-    wake(); n = 0; next = ac.currentTime + .06;
+  const stop = () => { clearInterval(timer); timer = 0; if (take) { if (take.hits.length) keep(); else { take.row?.remove(); take = null; count.textContent = ''; hint = 'Press record, wait for the count, then tap the drums.'; } } dots.forEach(d => d.className = ''); name(); if (ac) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .015); } };
+  /* what is seen at a step, when that step is heard */
+  const show = (s, struck) => {
+    if (!timer) return; dots.forEach((d, j) => d.className = j === s % 8 ? 'on' : ''); light('hat', .6); struck.forEach(p => light(p));
+    if (take) {
+      const c = s - take.from;
+      if (c < 0 && c >= -COUNT && c % 4 === 0) count.textContent = -c / 4;
+      if (c === 0) { count.textContent = ''; newRow(take); hint = 'Recording four bars. Tap the drums.'; label(); }
+      if (c >= LOOP) keep();
+    }
+    for (const u of list.querySelectorAll('u')) u.style.left = (s - zero + LOOP) % LOOP / LOOP * 100 + '%';
+  };
+  const go = () => {
+    wake(); n = zero = 0; base = ac.currentTime + .06;
     timer = setInterval(() => {
-      while (next < ac.currentTime + .12) {
-        const i = n % 8, at = next; beat = dots[i].getAttribute('aria-pressed') === 'true'; KIT.hat.play(at); if (beat) KIT[STEPS[i]].play(at);
-        setTimeout(() => { if (!timer) return; dots.forEach((d, j) => d.className = j === i ? 'on' : ''); light('hat', .6); if (beat) light(STEPS[i]); }, Math.max(0, (at - ac.currentTime) * 1000));
-        next += .155; n++;
+      while (base + n * STEP < ac.currentTime + .12) {
+        const s = n++, i = s % 8, where = (s - zero + LOOP) % LOOP, at = base + s * STEP, struck = new Set(); KIT.hat.play(at); if (dots[i].getAttribute('aria-pressed') === 'true') struck.add(STEPS[i]);
+        for (const l of layers) if (l.on) for (const [c, p] of l.hits) if (c === where) struck.add(p);
+        if (take) { const c = s - take.from; if (c < 0 && c >= -COUNT && c % 4 === 0) hit(at, 1250, .05, .3); if (c >= LOOP) for (const [d, p] of take.hits) if (d === where) struck.add(p); }
+        struck.forEach(p => KIT[p].play(at));
+        setTimeout(show, Math.max(0, (at - ac.currentTime) * 1000), s, struck);
       }
     }, 40);
     name();
   };
+  b.onclick = () => timer ? stop() : go();
   dots.forEach((d, i) => { d.onclick = () => { const beat = d.getAttribute('aria-pressed') !== 'true'; d.setAttribute('aria-pressed', beat); if (beat && !timer) { wake(); KIT[STEPS[i]].play(ac.currentTime + .02); light(STEPS[i]); } }; });
   /* never plays on in a tab nobody is looking at */
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer) stop(); });
