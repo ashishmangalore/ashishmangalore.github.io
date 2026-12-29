@@ -251,6 +251,23 @@ class Site(unittest.TestCase):
         self.click('#simple')
         self.assertEqual(self.chrome.js(moving), 0)
 
+    def test_nothing_moves_when_the_language_changes(self):
+        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && e.getClientRects().length).map(e => {
+            const r = e.getBoundingClientRect(); return [e.tagName + ' ' + e.textContent.trim().slice(0, 30), r.left, r.top + scrollY, r.width, r.height]; }).filter(b => b[1] > -900)'''
+        for query in ('', '?simple=1'):
+            for width in (1440, 1100, 390, 360):
+                self.chrome.open(self.url + query, width, 900, calm=True)
+                self.chrome.js("document.querySelectorAll('details').forEach(d => d.open = true); document.querySelector('[aria-controls=q-background]').click()")
+                time.sleep(.2)
+                before = self.chrome.js(boxes)
+                self.chrome.js("document.getElementById('lang').click()")
+                time.sleep(.2)
+                after = self.chrome.js(boxes)
+                self.assertEqual(len(before), len(after))
+                moved = [(a, b) for a, b in zip(before, after) if max(abs(x - y) for x, y in zip(a[1:], b[1:])) > 1]
+                self.assertEqual(moved[:4], [], f'{len(moved)} moved at {width}{query}')
+                self.chrome.js('localStorage.clear()')
+
     def test_language_button_shows_both_flags(self):
         for width in (1280, 390, 320):
             self.chrome.open(self.url, width, 900, calm=True)
@@ -315,7 +332,7 @@ class Site(unittest.TestCase):
         """Fails when an English text was changed and its line in lang.js was not."""
         self.chrome.open(self.url)
         texts = self.chrome.js(TEXTS)
-        titles = self.chrome.js("[...document.querySelectorAll('#q-publications li > div > a, #q-patents li > div, #q-speaking li > div, #start a')].map(e => (e.matches('a') ? e : e.querySelector('a') || e).firstChild.data.trim())")
+        titles = self.chrome.js("[...document.querySelectorAll('#q-publications li > div > a, #q-publications x-line > a, #q-patents li > div, #q-speaking li > div, #start a')].map(e => (e.matches('a') ? e : e.querySelector('a') || e.querySelector('x-line') || e).firstChild.data.trim())")
         german = set(self.chrome.js("Object.keys(GERMAN)"))
         same = {'Ashish Rao Mangalore', 'Yantraalaya', 'MLIR', 'LinkedIn', 'Google Scholar', 'GitHub', 'US 12,731,017 B2', 'Indian Institute of Science, Bengaluru', 'Robert Bosch, Bengaluru',
                 'R.V. College of Engineering, Bengaluru', 'IEEE Robotics & Automation Magazine', 'IEEE Signal Processing Letters.', 'Journal of Computational and Theoretical Nanoscience'}

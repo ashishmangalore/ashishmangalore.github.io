@@ -58,12 +58,12 @@ h3{font-size:22px;letter-spacing:-.015em}
 .top p{color:#cfcbc9;max-width:36em}
 .tabs{display:flex;gap:0 28px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #3a3739;margin-top:26px}
 .tabs button{flex:none;border:0;border-radius:0;padding:0;min-height:48px;font-size:18px;color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button:hover{color:inherit}
+.tabs button:hover{color:inherit}@media(min-width:761px){.tabs button{text-align:left}}
 .tabs [aria-selected=true]{color:var(--pale);border-color:var(--sky)}
 .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;margin-top:22px}
 .lab canvas{display:block;width:100%;aspect-ratio:16/10}
 figcaption{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--dim)}
-#pause{border:0;padding:0 0 0 20px}#pause:hover{color:var(--pale)}
+#pause{border:0;padding:0 0 0 20px;text-align:right}#pause:hover{color:var(--pale)}
 .panels>div:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 4vw;margin-top:8px;min-height:7.6em}
 .panels p{color:#cfcbc9;margin-top:6px;max-width:34em}
 .proof{display:flex;gap:22px;align-items:flex-start}
@@ -102,7 +102,7 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 .more img{width:100%;filter:grayscale(1) contrast(1.05)}
 .vyoma figure{max-width:40em;margin-block:22px 26px}.vyoma .more{max-width:none}#circuit{width:100%;height:190px}.vyoma .circuit figcaption,.vyoma .lamps figcaption,.vyoma .under{display:block;min-height:0;max-width:none;margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--dim)}
 .testbed{display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);margin-top:26px;color:var(--dim)}.testbed p{max-width:38em;font-size:16px}#die{flex:none;width:170px;height:104px}
-.build{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;margin-top:6px;border-radius:99px;background:#ff9d2e;color:#17163a;font-size:17px;font-weight:500;text-decoration:none;transition:background .2s}.build:hover{background:#fbf3e6}.dream p a.build{border:0}
+.build{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;margin-top:6px;border-radius:99px;background:#ff9d2e;color:#17163a;font-size:17px;font-weight:500;text-decoration:none;transition:background .2s}.build:hover{background:#fbf3e6}.dream p a.build{border:0}
 .lamps{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.lamps img{width:118px;height:auto;border-radius:3px}.vyoma .lamps figcaption{width:100%}#vibe{width:100%;height:170px}
 
 /* record */
@@ -175,8 +175,7 @@ form button:hover{background:var(--ink);color:#fff}
   .more{flex-direction:column}
   #circuit{height:330px}#die{width:112px;height:76px}.testbed{align-items:flex-start}
   #vibe{height:150px}.lamps img{width:84px}
-  nav{gap:4px 14px;padding-top:12px}nav a{font-size:15px}
-  html[lang=de] nav{gap:4px 11px}html[lang=de] nav a{font-size:14px}
+  nav{gap:4px 12px;padding-top:12px}nav a{font-size:14.5px;justify-content:center}
   .dream .wrap{grid-template-columns:minmax(0,1fr);gap:26px}.dream svg{width:130px;justify-self:start}
   .logos{gap:20px 30px;justify-content:flex-start}.logos img{height:calc(var(--h)*.74px)}
   #replay{position:static;margin-top:6px}.steps{position:static;justify-content:center}
@@ -242,8 +241,8 @@ form button:hover{background:var(--ink);color:#fff}
   .tabs{justify-content:center}.panels>div>*{justify-self:center}
   .proof{display:block}.proof b{display:block;margin-bottom:4px}
   .testbed{display:block}#die{margin:0 auto 10px}
-  .list li{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:2px}
-  .vyoma summary{grid-template-columns:minmax(0,1fr);justify-items:center}#flight,#waves{grid-area:1/1}.vyoma i{margin:12px auto 4px}
+  .list li{grid-template-columns:minmax(0,1fr)!important;gap:2px}
+  .vyoma summary{grid-template-columns:minmax(0,1fr);justify-items:center}.vyoma summary span{justify-self:stretch}#flight,#waves{grid-area:1/1}.vyoma i{margin:12px auto 4px}
   .list p,main .role,main .hint:not(.under){text-align:center;text-wrap:balance}
   nav{justify-content:center}.more figcaption,.lab figure:first-child figcaption{justify-content:center}
   .lamps{justify-content:center}form label{text-align:center}

@@ -2,7 +2,7 @@
 const GERMAN = {
   'Skip to content': 'Zum Inhalt springen',
   'Research': 'Forschung', 'Publications': 'Publikationen', 'Origins': 'Anfänge', 'Contact': 'Kontakt',
-  'I co-design algorithms, compilers and event-driven chips for physical AI, so machines can plan, optimize and act in real time on very little energy.': 'Ich entwickle Algorithmen, Compiler und ereignisgesteuerte Chips für Physical AI im Zusammenspiel, damit Maschinen in Echtzeit und mit sehr wenig Energie planen, optimieren und handeln.',
+  'I co-design algorithms, compilers and event-driven chips for physical AI, so machines can plan, optimize and act in real time on very little energy.': 'Ich entwickle Algorithmen, Compiler und ereignis\u00adgesteuerte Chips für Physical AI im Zusammenspiel, damit Maschinen in Echtzeit und mit sehr wenig Energie planen, optimieren und handeln.',
   'See me as an event camera does': 'So sieht mich eine Eventkamera',
   'Five problems, one event-driven chip': 'Fünf Probleme, ein ereignisgesteuerter Chip',
   'In a spatial dataflow architecture, many small cores each keep their own memory, and work happens only where a message arrives. I shape algorithms, compilers and hardware around that idea.': 'In einer räumlichen Datenflussarchitektur hat jeder der vielen kleinen Kerne seinen eigenen Speicher, und gerechnet wird nur dort, wo eine Nachricht ankommt. An dieser Idee richte ich Algorithmen, Compiler und Hardware aus.',
@@ -51,7 +51,7 @@ const GERMAN = {
   'Associate software engineer': 'Softwareentwicklung', 'Avionics lead, Project Vyoma': 'Leitung Avionik, Project Vyoma', 'Student aerodesign team, R.V. College of Engineering.': 'Studentisches Flugzeugbau-Team, R.V. College of Engineering.', 'See the planes': 'Zu den Flugzeugen',
   'BE Electrical and Electronics Engineering': 'BE Elektrotechnik und Elektronik', 'Deutschlandstipendium, TU Munich': 'Deutschlandstipendium, TU München', 'First place, IEEE Brain prize, BR41N.IO brain-computer interface hackathon': 'Erster Platz, IEEE-Brain-Preis, BR41N.IO-Hackathon für Gehirn-Computer-Schnittstellen',
   'Where it’s going': 'Wohin es geht',
-  'is Sanskrit for a house of machines. My dream is a workshop where anyone can draw a machine and watch it come to life: designed, simulated, taught to move and built. Anyone could design and prototype its parts too, from motors to circuits and chips. Specialized fabs would make what a workshop cannot.': 'ist Sanskrit für ein Haus der Maschinen. Mein Traum ist eine Werkstatt, in der alle eine Maschine zeichnen und zusehen können, wie sie lebendig wird: entworfen, simuliert, angelernt und gebaut. Alle könnten auch die Teile dafür entwerfen und als Prototyp erproben, von Motoren über Schaltungen bis zu Chips. Was eine Werkstatt nicht fertigen kann, käme aus spezialisierten Fabriken.',
+  'is Sanskrit for a house of machines. My dream is a workshop where anyone can draw a machine and watch it come to life: designed, simulated, taught to move and built. Anyone could design and prototype its parts too, from motors to circuits and chips. Specialized fabs would make what a workshop cannot.': 'ist Sanskrit für ein Haus der Maschinen. Mein Traum ist eine Werkstatt, in der alle eine Maschine zeichnen und zusehen können, wie sie lebendig wird: entworfen, simuliert, angelernt und gebaut. Alle könnten auch die Teile dafür entwerfen und als Prototyp erproben, von Motoren über Schaltungen bis zu Chips. Den Rest würden spezialisierte Fabriken fertigen.',
   'I want to build it with curious people from every field, and have a lot of fun along the way. If that sounds like you, come and join me.': 'Ich möchte sie mit neugierigen Menschen aus allen Fachrichtungen aufbauen und dabei viel Spaß haben. Klingt das nach Ihnen? Dann machen Sie mit.',
   'Build with me': 'Mitbauen',
   'Hi Ashish, I’d like to build with you. I’m curious about ': 'Hallo Ashish, ich möchte mitbauen. Mich interessiert ',
@@ -179,16 +179,50 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (tidy(n.data) && !p.closest('script,style,#lang,#simple,#pause,#beat,#said,.tongues [lang]')) texts.push([n, n.data, tidy(n.data)]); }
   for (const e of document.querySelectorAll('[aria-label],[alt]')) for (const a of ['aria-label', 'alt']) if (e.getAttribute(a) && e !== button) labels.push([e, a, e.getAttribute(a)]);
-  const set = (de, easy) => {
-    german = de; simple = easy; root.lang = de ? 'de' : 'en'; root.classList.toggle('easy', easy);
+  const write = (de, easy) => {
+    german = de; simple = easy; root.lang = de ? 'de' : 'en';
     for (const [n, whole, key] of texts) n.data = T(key) !== key ? whole.match(/^\s*/)[0] + T(key) + whole.match(/\s*$/)[0] : whole;
+  };
+  /* Nothing moves when the language changes: every text keeps the room that the longer of its two versions needs. */
+  const inline = e => ['inline', 'contents'].includes(getComputedStyle(e).display), blocks = new Set();
+  for (const [n] of texts) { let e = n.parentElement; while (inline(e)) e = e.parentElement; blocks.add(e); }
+  /* a title with a paragraph right below it gets a line box of its own, so that its room can be kept too */
+  for (const e of [...blocks]) {
+    const kids = [...e.childNodes], flat = n => n.nodeType === 3 || n.nodeType === 1 && inline(n);
+    if (/flex|grid/.test(getComputedStyle(e).display) || !kids.some(n => n.nodeType === 1 && !flat(n))) continue;
+    const run = []; for (const n of kids) { if (!flat(n)) break; run.push(n); }
+    if (!run.some(n => tidy(n.textContent || ''))) continue;
+    const line = document.createElement('x-line'); line.style.display = 'block'; e.prepend(line); line.append(...run); blocks.add(line);
+  }
+  const SNUG = 'nav a,button,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
+    ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Dance a milonga', 'Take a rest', 'Milonga tanzen', 'Ausruhen']]];
+  let wasEasy = null, wide = 0;
+  const reserve = () => {
+    const now = [german, simple], all = [...blocks].filter(e => e.isConnected), size = () => all.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
+    for (const e of all) e.style.minWidth = e.style.minHeight = '';
+    for (const [q, words] of WORDS) { const e = document.querySelector(q); if (!e) continue; const word = e.textContent; e.style.minWidth = ''; e.style.display = 'inline-block'; let most = 0;
+      for (const s of words) { e.textContent = s; most = Math.max(most, e.getBoundingClientRect().width); } e.textContent = word; e.style.display = ''; if (most) e.style.minWidth = Math.ceil(most) + 'px'; }
+    const snug = all.map(e => e.matches(SNUG));
+    write(false, now[1]); const en = size(); write(true, now[1]); const de = size();
+    all.forEach((e, i) => { if (snug[i] && en[i][0]) e.style.minWidth = Math.ceil(Math.max(en[i][0], de[i][0])) + 'px'; });
+    /* widths first, since they decide where lines break */
+    const de2 = size(); write(false, now[1]); const en2 = size();
+    all.forEach((e, i) => { if (en2[i][1]) e.style.minHeight = Math.max(en2[i][1], de2[i][1]) + 'px'; });
+    write(...now);
+  };
+  const set = (de, easy) => {
+    write(de, easy); root.classList.toggle('easy', easy);
     for (const [e, a, key] of labels) e.setAttribute(a, T(key));
     button.firstElementChild.textContent = de ? 'Sprache' : 'Language'; button.setAttribute('aria-label', de ? 'Sprache: Deutsch. Zu Englisch wechseln' : 'Language: English. Switch to German');
     plain.lastElementChild.textContent = easy ? de ? 'Fachversion' : 'Technical version' : de ? 'Einfach erklären' : 'Explain it simply';
-    document.dispatchEvent(new Event('language'));
+    document.dispatchEvent(new Event('language')); if (easy !== wasEasy) { wasEasy = easy; reserve(); }
   };
   const ask = new URLSearchParams(location.search), kept = k => { try { return localStorage.getItem(k); } catch { return null; } };
   set((ask.get('lang') || kept('lang')) === 'de', (ask.get('simple') || kept('simple')) === '1');
+  document.fonts?.ready.then(reserve);
+  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; reserve(); } });
+  /* a tab or section that opens is measured before it is first shown */
+  new MutationObserver(reserve).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
   const change = (de, easy) => {
     set(de, easy); try { localStorage.setItem('lang', root.lang); localStorage.setItem('simple', easy ? '1' : '0'); } catch {}
     const u = new URL(location); de ? u.searchParams.set('lang', 'de') : u.searchParams.delete('lang'); easy ? u.searchParams.set('simple', '1') : u.searchParams.delete('simple'); history.replaceState(null, '', u);
