@@ -140,7 +140,7 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 @media(prefers-reduced-motion:no-preference){.j1{animation:j 5s ease-in-out infinite alternate}.j2{animation:j 3.7s ease-in-out infinite alternate-reverse}}
 @keyframes j{0%,20%{transform:rotate(-9deg)}80%,100%{transform:rotate(9deg)}}
 
-footer{background:var(--blue);color:#fff;padding-block:clamp(44px,5vw,76px) 24px}
+footer{background:var(--blue);color:#fff;padding-block:clamp(44px,5vw,76px) 48px}
 footer :focus-visible{outline-color:#fff}
 .foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 6vw}
 .foot>div{display:flex;flex-direction:column}
@@ -185,8 +185,8 @@ form button{justify-self:start;background:#fff;color:var(--blue);border:0;font-s
 form button:hover{background:var(--ink);color:#fff}
 .trap{position:absolute;left:-9999px}
 #said{min-height:1.6em;margin-top:6px}.privacy{font-size:14px;color:#d5d9ff;max-width:34em}
-.place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 4vw;align-items:end;margin-top:clamp(36px,4vw,60px);font-size:16px}
-.place svg{display:block;justify-self:center;width:auto;height:clamp(230px,22vw,310px);overflow:visible;fill:none;stroke-linejoin:round;stroke-linecap:round}.place .in{stroke:#5b68f0;stroke-width:.7}.place .de{stroke:#aab3ff;stroke-width:1}.place .by{stroke:#fff;stroke-width:1.7}.place .mu{fill:#fff;stroke:#fff;stroke-width:.6}.place circle{stroke:#fff;stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center}
+.place{display:flex;align-items:flex-end;gap:22px;margin-top:auto;padding-top:28px;font-size:16px}
+.place p{flex:1}.place svg{flex:none;display:block;width:auto;height:clamp(150px,14vw,200px);overflow:visible;fill:none;stroke-linejoin:round;stroke-linecap:round}.place .in{stroke:#5b68f0;stroke-width:.7}.place .de{stroke:#aab3ff;stroke-width:1}.place .by{stroke:#fff;stroke-width:1.7}.place .mu{fill:#fff;stroke:#fff;stroke-width:.6}.place circle{stroke:#fff;stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){.place circle{animation:here 3s ease-out infinite}}@keyframes here{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.4)}}
 
 @media(max-width:760px){
@@ -255,7 +255,7 @@ form button:hover{background:var(--ink);color:#fff}
   .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;justify-items:center;margin-block:4px 34px}
   .logos li{display:grid;place-items:center;min-height:50px;width:100%}.logos img{max-width:100%;object-fit:contain}
   .dream .wrap{justify-items:center;text-align:center}.dream svg{justify-self:center;width:150px}.dream p{margin-inline:auto;text-wrap:pretty}
-  .place{grid-template-columns:minmax(0,1fr)}.place svg{order:-1}.foot,.place{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
+  .place{flex-direction:column;align-items:center;gap:12px}.place p{width:100%}.foot{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
   .off p{margin-inline:auto}.band{grid-template:"say" "stand" "desk"/minmax(0,1fr);gap:16px}.keys,.opts,.pads{justify-content:center}.pads{margin-left:0}
   form label{text-align:left}form button{justify-self:center;margin-top:8px}.privacy{margin-inline:auto}
   /* and all text is centred */

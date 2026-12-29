@@ -167,7 +167,7 @@ class Site(unittest.TestCase):
         for width in (1280, 390, 320):
             self.chrome.open(self.url, width, 900, calm=True)
             self.assertTrue(self.chrome.js('''(() => { const box = q => document.querySelector('.place ' + q).getBoundingClientRect(), within = (a, b) => a.left > b.left && a.right <= b.right + 1 && a.top > b.top && a.bottom <= b.bottom + 1;
-                return within(box('.mu'), box('.by')) && within(box('.by'), box('svg')) && box('svg').right <= innerWidth && box('.mu').width >= 6 && box('svg').height > 200; })()'''), f'at {width}')
+                return within(box('.mu'), box('.by')) && within(box('.by'), box('svg')) && box('svg').right <= innerWidth && box('.mu').width >= 5 && box('svg').height >= 150; })()'''), f'at {width}')
 
     def test_holding_a_drum_rolls_in_the_chosen_notes(self):
         self.chrome.open(self.url, 390, 900)
