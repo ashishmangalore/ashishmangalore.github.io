@@ -63,7 +63,7 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 .hint{font-size:15px;color:var(--dim)}
 .scan{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4vw;align-items:center;margin-top:clamp(36px,4.5vw,64px)}
 .stage{position:relative}
-#cloud{display:block;width:100%;aspect-ratio:16/10;cursor:grab;touch-action:pan-y}
+#cloud{display:block;width:100%;aspect-ratio:4/3;cursor:grab;touch-action:pan-y}
 #cloud:active{cursor:grabbing}
 #replay{position:absolute;left:0;bottom:0;border-color:#5b585a}
 #replay:hover{background:var(--pale);color:var(--ink)}
@@ -79,8 +79,12 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 #flight{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 .vyoma summary span{flex:none;max-width:60%}
 .vyoma b{font-weight:500;font-size:19px;color:var(--pale)}
-.vyoma i{font-style:normal;font-size:15px;margin-left:auto;color:var(--pale);border-bottom:1px solid #5b585a}
-.vyoma summary:hover i{border-color:var(--pale)}
+/* a real button, with a plus that becomes a minus once the section is open */
+.vyoma i{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:164px;min-height:44px;padding:0 18px;margin-left:auto;font-style:normal;font-size:15px;color:var(--pale);border:1px solid #8a868a;border-radius:99px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.vyoma i::before{content:"";flex:none;width:13px;height:13px;margin-right:10px;background:linear-gradient(currentColor,currentColor) center/13px 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 13px no-repeat;transition:background-size .25s}
+.vyoma[open] i::before{background-size:13px 1.5px,1.5px 0}
+.vyoma summary:active i{transform:scale(.97)}
+@media(hover:hover){.vyoma summary:hover i{background:var(--pale);border-color:var(--pale);color:var(--ink)}}
 .vyoma[open]{padding-bottom:24px}.vyoma[open] i{font-size:0}.vyoma[open] i::after{content:"Close";font-size:15px}html[lang=de] .vyoma[open] i::after{content:"Schließen"}
 .vyoma p{max-width:40em;color:var(--dim)}
 .more{display:flex;gap:14px;margin-top:20px}
@@ -173,6 +177,7 @@ form button:hover{background:var(--ink);color:#fff}
 /* no room beside the menu: the two switches get the row above it */
 @media(max-width:900px){.switches{order:-1;width:100%;justify-content:flex-end}}
 @media(max-width:480px){.switches{justify-content:space-between;gap:8px}#simple,#lang{font-size:14px}#simple{padding:0 14px}#lang{padding-left:14px;gap:8px}.slide b{width:32px;font-size:13px}}
+@media(min-width:1001px) and (max-width:1180px){#flight,#waves{height:92px}}
 /* the drawing goes above its title when they cannot share a row */
 @media(max-width:1000px){
   .vyoma summary{display:grid;grid-template-columns:1fr auto;gap:0 16px}
@@ -202,7 +207,7 @@ form button:hover{background:var(--ink);color:#fff}
 /* wide screens: one line down the middle that every section keeps to, and text flush with both edges of its column */
 @media(min-width:761px){
   .top,.scan,.foot,.dream .wrap,.testbed,.list:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4vw}
-  .testbed{display:grid}#die{justify-self:center}
+  .testbed{display:grid}#die{justify-self:center;order:1}   /* words left, chip right: pictures change sides on the way down */
   .testbed p,.dream p,.story>p,.under,.off p,.privacy,.scan p,.top p,.panels p{max-width:none!important}
   .intro p,main p,.off p,.privacy,.story figcaption{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
 }
@@ -227,7 +232,7 @@ form button:hover{background:var(--ink);color:#fff}
   .proof{display:block}.proof b{display:block;margin-bottom:4px}
   .testbed{display:block}#die{margin:0 auto 10px}
   .list li{grid-template-columns:minmax(0,1fr)!important;justify-items:center;gap:2px}
-  .vyoma summary{grid-template-columns:minmax(0,1fr);justify-items:center}#flight,#waves{grid-area:1/1}.vyoma i{margin:8px auto 0}
+  .vyoma summary{grid-template-columns:minmax(0,1fr);justify-items:center}#flight,#waves{grid-area:1/1}.vyoma i{margin:12px auto 4px}
   .list p,main .role,main .hint:not(.under){text-align:center;text-wrap:balance}
   nav{justify-content:center}.more figcaption,.lab figure:first-child figcaption{justify-content:center}
   .lamps{justify-content:center}form label{text-align:center}

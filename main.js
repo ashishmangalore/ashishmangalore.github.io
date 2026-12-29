@@ -56,6 +56,7 @@ const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   fig.addEventListener('pointerleave', () => last = null);
 }
 
+const say = T;   // for the hand below, where T holds times
 /* Hand: real events. Depth is the deviation of each timestamp from the steady sweep of the light. */
 {
   const n = DATA.n, b = bytes(DATA.hand), raw = new Uint16Array(b.buffer);
@@ -66,27 +67,73 @@ const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   for (let i = 0; i < n; i++) { Z[i] = (T[i] - mt - syt / syy * (Y[i] - my)) * 150; X[i] -= 178; Y[i] -= 150; }
   const end = T[n - 1];
   const cv = document.getElementById('cloud'), g = cv.getContext('2d');
-  let w = 0, h = 0, out, px, yaw = -.42, clock = end, drag = null, seen = false, raf = 0, prev = 0, idle = 0;
+  let w = 0, h = 0, out, px, yaw = -.42, clock = end, drag = null, seen = false, raf = 0, prev = 0, idle = 0, loop = 0;
+
+  /* the light passes again and again: time of the sweep, or null while it rests */
+  const REST = 2.2, FLY = .75;
+  const sweep = () => clock < end ? clock : calm.matches ? end * .5 : loop < end + FLY ? loop : null;
+  const scale = () => Math.min(w / 360, h / 262);
+  const place = i => {
+    const s = scale(), c = Math.cos(yaw), q = Math.sin(yaw), u = X[i] * c + Z[i] * q, z = Z[i] * c - X[i] * q, k = 700 / (700 + z);
+    return [w / 2 + u * k * s, h * .57 + (Y[i] * Math.cos(.16) + z * Math.sin(.16)) * k * s];
+  };
+  const after = t => { let a = 0, b = n; while (a < b) { const m = a + b >> 1; T[m] < t ? a = m + 1 : b = m; } return a; };
+  /* the projector and the event camera, drawn in; what passes between them follows the recording */
+  const setup = t => {
+    const s = scale(), r = cv.width / cv.clientWidth, p = Math.max(1.6 * r, s * 1.05), D = 1.35, lens = [w - 66 * s, 54 * s], lamp = [60 * s, 46 * s];
+    const dot = (x, y, a = p) => g.fillRect(x - a / 2, y - a / 2, a, a);
+    const line = (x0, y0, x1, y1) => { const m = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / (3.1 * s))); for (let i = 0; i <= m; i++) dot(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m); };
+    /* a housing whose lens sits at a point and looks along an angle */
+    const device = ([x, y], angle, inside) => {
+      const at = (a, b) => [x + (a * Math.cos(angle) - b * Math.sin(angle)) * s * D, y + (a * Math.sin(angle) + b * Math.cos(angle)) * s * D];
+      const path = (...q) => q.slice(1).forEach((e, i) => line(...at(...q[i]), ...at(...e)));
+      path([-10, -12], [-40, -12], [-40, 12], [-10, 12], [-10, -12]); path([-10, -7], [0, -9], [0, 9], [-10, 7]); inside(at);
+    };
+    if (t !== null && t <= end) {
+      const i0 = after(t - .035), i1 = after(t); let A = null, B = null;
+      for (let i = i0; i < i1; i += 2) { const q = place(i); if (!A || q[0] < A[0]) A = q; if (!B || q[0] > B[0]) B = q; }
+      if (A && B) {
+        const y = (A[1] + B[1]) / 2, f = g.createLinearGradient(lamp[0], lamp[1], (A[0] + B[0]) / 2, y); f.addColorStop(0, 'rgba(255,157,46,.34)'); f.addColorStop(1, 'rgba(255,157,46,.07)');
+        g.fillStyle = f; g.beginPath(); g.moveTo(...lamp); g.lineTo(...A); g.lineTo(...B); g.fill();
+      }
+      g.fillStyle = '#ff9d2e'; for (let i = i0; i < i1; i++) dot(...place(i), p * 1.25);
+    }
+    if (t !== null) {   // each event leaves the skin when the light touches it, and flies to the camera
+      const from = after(t - FLY), to = after(Math.min(t, end));
+      for (let i = from + (90 - from % 90) % 90; i < to; i += 90) { const f = ((t - T[i]) / FLY) ** 1.6, q = place(i); g.globalAlpha = .35 + .65 * f; g.fillStyle = '#fff'; dot(q[0] + (lens[0] - q[0]) * f, q[1] + (lens[1] - q[1]) * f, p * 1.3); }
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = '#a9a5a3'; const on = t !== null && t <= end;
+    device(lamp, .62, at => { g.fillStyle = on ? '#ff9d2e' : '#5b585a'; for (let a = -34; a <= -16; a += 6) dot(...at(a, 0), p * 1.5); });
+    g.fillStyle = '#e9e6e3';
+    device(lens, Math.PI - .55, at => {   // its sensor: the row of pixels that sees the light speaks, the others stay silent
+      const row = t === null ? -1 : Math.round((t - FLY * .8) / end * 4);
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) { const live = j === row; g.fillStyle = live ? '#fff' : '#5468ff'; g.globalAlpha = live ? 1 : .55; dot(...at(-35 + i * 4, 8 - j * 4), live ? p * 1.7 : p * 1.2); }
+      g.globalAlpha = 1;
+    });
+    g.font = `${13 * r}px "Host Grotesk",sans-serif`; g.fillStyle = '#a9a5a3'; const word = say('event camera');
+    g.fillText(say('projector'), 74 * s, 16 * s); g.fillText(word, w - g.measureText(word).width - 76 * s, 16 * s);
+  };
 
   const draw = () => {
     if (!w) return;
     px.fill(0);
-    const s = Math.min(w / 360, h / 235), c = Math.cos(yaw), q = Math.sin(yaw), ct = Math.cos(.16), st = Math.sin(.16);
+    const s = scale(), c = Math.cos(yaw), q = Math.sin(yaw), ct = Math.cos(.16), st = Math.sin(.16);
     const dot = Math.max(1, Math.ceil(s * .62));
     for (let i = 0; i < n && T[i] <= clock; i++) {
       const u = X[i] * c + Z[i] * q, z = Z[i] * c - X[i] * q, v = Y[i] * ct + z * st;
-      const k = 700 / (700 + z), sx = (w / 2 + u * k * s) | 0, sy = (h * .47 + v * k * s) | 0;
+      const k = 700 / (700 + z), sx = (w / 2 + u * k * s) | 0, sy = (h * .57 + v * k * s) | 0;
       if (sx < 0 || sy < 0 || sx > w - dot || sy > h - dot) continue;
       const f = clock < end ? Math.max(0, 1 - (clock - T[i]) * 5) : 0, m = Math.max(0, Math.min(1, .5 - Z[i] / 75));
       const R = 70 + 150 * m + (255 - 70 - 150 * m) * f, G = 84 + 144 * m + (255 - 84 - 144 * m) * f;
       const col = 0xff000000 | 255 << 16 | G << 8 | R;
       for (let a = 0; a < dot; a++) for (let e = 0; e < dot; e++) px[(sy + a) * w + sx + e] = col;
     }
-    g.putImageData(out, 0, 0);
+    g.putImageData(out, 0, 0); setup(sweep());
   };
   const tick = now => {
     const dt = Math.min(.05, (now - prev) / 1000); prev = now;
-    if (clock < end) clock = Math.min(end, clock + dt);
+    if (clock < end) { clock = Math.min(end, clock + dt); loop = clock; } else loop = (loop + dt) % (end + FLY + REST);
     const sway = !calm.matches && !drag && now > idle;
     if (sway) yaw += (-.1 + .5 * Math.sin(now / 3400) - yaw) * Math.min(1, dt * .8);
     draw();
@@ -105,6 +152,7 @@ const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   cv.addEventListener('pointermove', e => { if (drag !== null) { turn((e.clientX - drag) * .008); drag = e.clientX; } });
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { drag = null; run(); });
   cv.addEventListener('keydown', e => { const d = { ArrowLeft: -.12, ArrowRight: .12 }[e.key]; if (d) { e.preventDefault(); turn(d); } });
+  document.addEventListener('language', draw);
   document.getElementById('replay').onclick = () => { clock = 0; run(); };
 }
 }
