@@ -510,6 +510,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   /* until somebody plays, the big drum glows now and then */
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { let near = false; new IntersectionObserver(all => { near = all.at(-1).isIntersecting; }).observe(kit); const wave = setInterval(() => { if (used) clearInterval(wave); else if (near && !document.hidden) light('kick', .6); }, 2400); }
   if (read(new URLSearchParams(location.search).get('beat') || '')) { hint = 'Somebody made this beat. Press play to hear it.'; document.fonts.ready.then(() => setTimeout(() => band.scrollIntoView({ block: 'center' }), 200)); }
+  find('toplay').onclick = e => e.currentTarget.classList.add('known');
   /* never plays on in a tab nobody is looking at */
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer) stop(); });
   document.addEventListener('language', name); name();

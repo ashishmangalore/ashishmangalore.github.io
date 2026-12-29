@@ -3,6 +3,7 @@ const GERMAN = {
   'Skip to content': 'Zum Inhalt springen',
   'Research': 'Forschung', 'Publications': 'Publikationen', 'Origins': 'Anfänge', 'Contact': 'Kontakt',
   'I work on algorithms and compilers for physical AI and help design the event-driven chips they run on, for real-time planning, optimization and control at low energy.': 'Ich arbeite an Algorithmen und Compilern für Physical AI und wirke am Design der ereignisgesteuerten Chips mit: für Planung, Optimierung und Regelung in Echtzeit bei wenig Energie.',
+  'Play the drums': 'Schlagzeug spielen',
   'Show only the pixels that change': 'Nur Pixel zeigen, die sich ändern',
   'This is how an event camera sees: pixels report changes in brightness, not whole images.': 'So sieht eine Eventkamera: Pixel melden Helligkeitsänderungen statt ganzer Bilder.',
   'Event-driven computing for physical AI': 'Ereignisgesteuertes Rechnen für Physical AI',
@@ -209,7 +210,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     if (!run.some(n => tidy(n.textContent || ''))) continue;
     const line = document.createElement('x-line'); line.style.display = 'block'; e.prepend(line); line.append(...run); blocks.add(line);
   }
-  const SNUG = 'nav a,button,#see>span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
+  const SNUG = 'nav a,button,.quiet>span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
     ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Play the milonga', 'Stop', 'Milonga abspielen', 'Stopp']]];
   let wasEasy = null, wide = 0;
   const reserve = () => {

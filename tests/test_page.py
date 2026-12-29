@@ -234,6 +234,15 @@ class Site(unittest.TestCase):
         self.click('#mind summary')
         self.assertTrue(self.chrome.until("document.getElementById('mind').open && !document.getElementById('mind').getAnimations().length && getComputedStyle(document.querySelector('#mind > :nth-child(2)')).opacity === '1'", 3))
 
+    def test_the_landing_points_to_the_drums(self):
+        for query in ('', '?lang=de', '?simple=1', '?lang=de&simple=1'):
+            for width, height in ((360, 740), (390, 844), (1280, 800)):
+                with self.subTest(version=query, width=width):
+                    self.chrome.open(self.url + query, width, height, calm=True)
+                    self.assertTrue(self.chrome.js("(() => { const r = document.getElementById('toplay').getBoundingClientRect(); return r.height >= 44 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })()"), 'not in view on arrival')
+                    self.click('#toplay')
+                    self.assertTrue(self.chrome.until("(() => { const r = document.getElementById('kit').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()", 3), 'it does not lead to the drums')
+
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
         for query, plain, real in (('', 'Boom', 'Kick'), ('?lang=de', 'Bumm', 'Bassdrum')):
