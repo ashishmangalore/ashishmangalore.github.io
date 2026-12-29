@@ -143,39 +143,34 @@ class Site(unittest.TestCase):
         self.assertEqual(self.chrome.js(notes), [8, 40, 72, 104], 'one tap fills all four bars')
         cell(7, 3)
         self.assertEqual(self.chrome.js(notes), [], 'a second tap clears it')
-        self.click('#bars button:nth-child(2)')
-        self.click('#next')
+        self.click('#extra')
+        self.click('#bars button:nth-child(3)')
         cell(5, 1)
-        self.click('#notes :nth-child(4)')
-        cell(5, 2)
+        self.click('#notes :nth-child(3)')
+        self.click('#grid > :nth-child(168)')
         self.assertEqual(self.chrome.js(notes), [32, 33])
-        self.assertEqual(self.chrome.js("document.getElementById('where').textContent"), 'Bar 2 · 1/4')
+        self.assertTrue(self.chrome.js("document.documentElement.scrollWidth <= innerWidth"), 'the fine grid must scroll inside itself')
 
-    def test_drums_write_one_note_at_a_time(self):
+    def test_beginners_see_little_and_experts_find_the_rest(self):
+        shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)
-        notes = "[...document.querySelectorAll('#layers .live i')].map(i => Math.round(parseFloat(i.style.left) / 100 * 128 - 2)).sort((a, b) => a - b)"
-        self.click('#bars button:nth-child(2)')
-        tap = lambda: self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
+        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'More options', 'Undo', 'Start over', 'Send me your beat'])
         self.show('#kit')
         self.chrome.js("window.before = " + PICTURE % 'kit')
-        tap()
+        self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
         self.assertTrue(self.chrome.until("window.before !== " + PICTURE % 'kit', 2), 'the drum does not light up')
-        time.sleep(.6)
-        tap()
-        self.click('#skip')
-        tap()
-        self.assertEqual(self.chrome.js(notes), [0, 4, 12], 'the pause between taps must not matter')
-        for _ in range(5):
-            tap()
-        self.assertEqual(self.chrome.js("document.getElementById('where').textContent"), 'Bar 2')
-        self.click('#undo')
-        self.assertEqual(self.chrome.js(notes), [0, 4, 12, 16, 20, 24, 28])
-        self.click('#plus')
-        self.assertEqual(self.chrome.js(notes), [])
-        for _ in range(4):
-            self.click('#more')
+        self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0, 'striking a drum must only be heard')
+        self.click('#more')
+        self.assertGreater(self.chrome.js("document.querySelectorAll('#grid [aria-pressed=true]').length"), 3, 'the surprise cannot be seen')
         self.assertTrue(self.moves('kit'))
-        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.getElementById('more').disabled]"), [5, False])
+        self.click('#extra')
+        self.assertGreater(len(self.chrome.js(shown)), 18)
+        self.click('#notes :nth-child(3)')
+        self.assertEqual(self.chrome.js("document.querySelectorAll('#grid button').length"), 224)
+        self.click('#extra')
+        self.assertEqual(self.chrome.js("document.querySelectorAll('#grid button').length"), 56)
+        self.chrome.open(self.url + '?beat=2059-00v3-85', 390, 900)
+        self.assertFalse(self.chrome.js("document.getElementById('panel').hidden"), 'a beat with layers must show them')
 
     def test_german_lines_are_not_pulled_apart(self):
         self.chrome.open(self.url + '?lang=de', 1440, 950, calm=True)
@@ -267,7 +262,7 @@ class Site(unittest.TestCase):
                 self.chrome.open(self.url + query, width, 800, calm=True)
                 hidden = self.chrome.js("[...document.querySelectorAll('[role=tab]')].filter(t => { const r = t.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 44; }).map(t => t.textContent)")
                 self.assertEqual(hidden, [], f'{query} at {width}')
-                off = self.chrome.js('''['.dream svg', '.dream h2', '.build', '.foot h2', '#kit', '#beat', '#grid', '#form [type=submit]'].filter(q => {
+                off = self.chrome.js('''['.dream svg', '.dream h2', '.build', '.foot h2', '#kit', '.keys', '#grid', '#form [type=submit]'].filter(q => {
                     const r = document.querySelector(q).getBoundingClientRect(); return Math.abs(r.left + r.right - document.documentElement.clientWidth) > 4; })''')
                 self.assertEqual(off, [], f'not centred: {query} at {width}')
 

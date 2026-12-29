@@ -113,18 +113,17 @@ const GERMAN = {
   'The solar plane on sandy ground, its long wing covered in solar cells': 'Das Solarflugzeug auf sandigem Boden, die lange Tragfläche mit Solarzellen bedeckt', 'A fixed-wing plane on a runway': 'Ein Starrflügelflugzeug auf einer Startbahn', 'A quadrotor at night, carrying a camera': 'Ein Quadrokopter mit Kamera bei Nacht',
   'Where I have worked and studied': 'Wo ich gearbeitet und studiert habe', 'German Aerospace Center (DLR)': 'Deutsches Zentrum für Luft- und Raumfahrt (DLR)', 'Max Planck Society': 'Max-Planck-Gesellschaft',
   'Yantraalaya: a letter Y made of robot joints, under a roof': 'Yantraalaya: ein Y aus Robotergelenken unter einem Dach', 'Play the milonga': 'Milonga abspielen', 'Stop': 'Stopp', 
-  'A drum kit in points of light. Tap a drum to write a note, or use the keys 1 to 7.': 'Ein Schlagzeug aus Lichtpunkten. Tippen Sie auf eine Trommel, um eine Note zu setzen, oder nutzen Sie die Tasten 1 bis 7.',
+  'A drum kit in points of light. Tap a drum to hear it, or use the keys 1 to 7.': 'Ein Schlagzeug aus Lichtpunkten. Tippen Sie auf eine Trommel, um sie zu hören, oder nutzen Sie die Tasten 1 bis 7.',
   'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', '+ Add layer': '+ Spur hinzufügen', 'Notes': 'Noten', 'Start over': 'Neu beginnen', 'Undone.': 'Rückgängig gemacht.', 'Cleared. Undo brings it back.': 'Alles gelöscht. „Rückgängig“ holt es zurück.', 'Layer': 'Spur', 'Remove layer': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
   'Drums': 'Schlagzeug', 'Club': 'Club', 'Kitchen': 'Küche', 'Slow': 'Langsam', 'Medium': 'Mittel', 'Fast': 'Schnell',
   'Send me your beat': 'Beat an mich senden', 'Your beat is attached.': 'Ihr Beat ist angehängt.', 'Remove': 'Entfernen', 'Here’s a beat for you.': 'Hier ist ein Beat für Sie.',
-  'The beat, step by step': 'Der Beat, Schritt für Schritt', 'Where a note goes': 'Wohin eine Note kommt', 'Every bar': 'Jeder Takt', 'This bar': 'Dieser Takt', 'Skip a step': 'Pause', 'Bar': 'Takt', 'Back': 'Zurück', 'Forward': 'Weiter',
+  'The beat, step by step': 'Der Beat, Schritt für Schritt', 'More options': 'Mehr Optionen', 'Bars': 'Takte', 'All': 'Alle', 'Layers': 'Spuren', 'Turn on or off:': 'An oder aus:',
   'Milonga': 'Milonga', 'Crash': 'Crash', 'Hi-hat': 'Hi-Hat', 'High tom': 'Hohes Tom', 'Mid tom': 'Mittl. Tom', 'Snare': 'Snare', 'Floor tom': 'Stand-Tom', 'Kick': 'Bassdrum',
-  'Tap squares to place notes, or tap the drums to add them step by step.': 'Felder antippen, um Noten zu setzen, oder Schritt für Schritt trommeln.',
-  'Press play to hear it. Tap a square again to remove it.': 'Zum Anhören abspielen. Erneutes Antippen entfernt die Note.',
-  'Playing. You can keep changing the squares.': 'Läuft. Die Felder lassen sich weiter ändern.',
-  'New layer. Its notes play on top of the others.': 'Neue Spur. Ihre Noten kommen zu den anderen dazu.',
-  'New pattern added. Change it in the squares.': 'Neues Muster hinzugefügt. In den Feldern lässt es sich ändern.',
-  'Six layers is the limit. Remove one to add more.': 'Mehr als sechs Spuren gehen nicht. Bitte erst eine entfernen.',
+  'Tap a square to add a drum.': 'Tippen Sie auf ein Feld, um eine Trommel zu setzen.',
+  'Now press play to hear it.': 'Zum Anhören jetzt auf Abspielen tippen.',
+  'Playing. Change anything while it runs.': 'Läuft. Sie können dabei alles ändern.',
+  'New layer. It plays on top of the others.': 'Neue Spur. Sie läuft zusammen mit den anderen.',
+  'Change it, or tap again for another.': 'Ändern Sie ihn, oder tippen Sie noch einmal.',
   'Your beat stays here until you leave the page.': 'Ihr Beat bleibt, bis Sie die Seite verlassen.',
   'Somebody made this beat. Press play to hear it.': 'Diesen Beat hat jemand gemacht. Zum Anhören auf Abspielen tippen.',
   /* drawn or shown by the scripts */
@@ -193,7 +192,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
 {
   const root = document.documentElement, button = document.getElementById('lang'), plain = document.getElementById('simple'), texts = [], labels = [], tidy = s => s.replace(/[ \u00a0\n\t]+/g, ' ').trim();
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (tidy(n.data) && !p.closest('script,style,#lang,#simple,#pause,#beat,#tip,#layers,#grid,#where,#prev,#next,#said,.tongues [lang]')) texts.push([n, n.data, tidy(n.data)]); }
+  while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (tidy(n.data) && !p.closest('script,style,#lang,#simple,#pause,#beat,#tip,#layers,#grid,#said,.tongues [lang]')) texts.push([n, n.data, tidy(n.data)]); }
   for (const e of document.querySelectorAll('[aria-label],[alt]')) for (const a of ['aria-label', 'alt']) if (e.getAttribute(a) && e !== button) labels.push([e, a, e.getAttribute(a)]);
   const write = (de, easy) => {
     german = de; simple = easy; root.lang = de ? 'de' : 'en';
@@ -210,7 +209,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     if (!run.some(n => tidy(n.textContent || ''))) continue;
     const line = document.createElement('x-line'); line.style.display = 'block'; e.prepend(line); line.append(...run); blocks.add(line);
   }
-  const SNUG = 'nav a,button,#see>span,.opts span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
+  const SNUG = 'nav a,button,#see>span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
     ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Play the milonga', 'Stop', 'Milonga abspielen', 'Stopp']]];
   let wasEasy = null, wide = 0;
   const reserve = () => {

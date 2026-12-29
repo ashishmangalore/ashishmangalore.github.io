@@ -352,34 +352,35 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   };
   const light = (p, e = 1) => { glow[p] = e; if (!frame) { before = performance.now(); frame = requestAnimationFrame(animate); } };
   new ResizeObserver(() => { const d = Math.min(devicePixelRatio || 1, 2); kw = kit.clientWidth; kh = kit.clientHeight; if (!kw) return; kit.width = kw * d; kit.height = kh * d; k.setTransform(d, 0, 0, d, 0, 0); drawKit(); }).observe(kit);
-  /* The game: a beat written step by step, over the milonga. No timing is needed; play is only for listening.
+  /* The game: a beat written on squares, over the milonga. No timing is needed; play is only for listening.
      A loop is four bars of eight steps, the steps of the milonga, and each step has four ticks, so that notes can be 1/8 (a step), 1/16 or 1/32 (a tick).
-     The grid shows eight places at a time. A tap on a square sets or clears a note; a tap on a drum writes one at the marked place and moves on. */
-  const LOOP = 32, BAR = 32, TICKS = 128, SIDE = 8, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'];
+     The grid shows one bar, which stands for all four unless one is chosen under More options. */
+  const LOOP = 32, BAR = 32, TICKS = 128, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'];
   const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES);
-  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), where = find('where');
-  const START = 'Tap squares to place notes, or tap the drums to add them step by step.', HEAR = 'Press play to hear it. Tap a square again to remove it.', LIVE = 'Playing. You can keep changing the squares.', LIMIT = 'Six layers is the limit. Remove one to add more.';
-  let layers = [], sel = null, past = [], unit = 4, page = 0, cursor = 0, whole = true, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START;
+  const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel'), extra = find('extra');
+  const START = 'Tap a square to add a drum.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
+  let layers = [], sel = null, past = [], unit = 4, bar = -1, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START, names = [], heads = [], cells = [];
   const make = (tag, home, kind) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; if (kind) e.className = kind; home.append(e); return e; };
-  const at = c => (page * SIDE + c) * unit, has = (l, p, t) => l.hits.some(h => h[0] === t && h[1] === p), percent = t => t / TICKS * 100 + '%';
+  const at = c => Math.max(bar, 0) * BAR + c * unit, places = t => bar < 0 ? [0, 1, 2, 3].map(b => b * BAR + t % BAR) : [t], has = (l, p, t) => l.hits.some(h => h[0] === t && h[1] === p), percent = t => t / TICKS * 100 + '%';
   /* before every change the whole beat is remembered, so that undo can take back anything, even starting over */
-  const save = () => { past.push({ sel: layers.indexOf(sel), cursor, page, unit, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
-  const names = [make('span', grid, 'lock')], heads = [], cells = [];
-  for (let c = 0; c < SIDE; c++) { const h = make('b', grid, 'head'); h.setAttribute('aria-hidden', 'true'); heads.push(h); }   // the milonga: to look at, not to change
-  for (const p of ROWS) { names.push(make('span', grid)); for (let c = 0; c < SIDE; c++) { const e = make('button', grid); cells.push([e, p, c]); e.onclick = () => toggle(p, at(c)); } }
+  const save = () => { past.push({ sel: layers.indexOf(sel), unit, bar, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
+  const build = () => {
+    const wide = BAR / unit, group = c => c && c % (16 / unit) === 0 && unit < 4 ? ' four' : ''; grid.replaceChildren(); grid.style.setProperty('--n', wide); grid.classList.toggle('fine', unit < 4); names = [make('span', grid, 'lock')]; heads = []; cells = [];
+    for (let c = 0; c < wide; c++) { const h = make('b', grid, 'head'); h.setAttribute('aria-hidden', 'true'); heads.push(h); }   // the milonga: to look at, not to change
+    for (const p of ROWS) { names.push(make('span', grid)); for (let c = 0; c < wide; c++) { const e = make('button', grid); cells.push([e, p, c, group(c)]); e.onclick = () => toggle(p, at(c)); } }
+  };
+  const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>';
   const label = () => {
-    const parts = 4 / unit, bar = Math.floor(page / parts) + 1;
-    tip.textContent = T(hint); where.replaceChildren(T('Bar'), ` ${bar}${parts > 1 ? ` · ${page % parts + 1}/${parts}` : ''}`); find('prev').setAttribute('aria-label', T('Back')); find('next').setAttribute('aria-label', T('Forward'));
-    undo.disabled = !past.length; fresh.disabled = !layers.length; more.disabled = layers.length >= FULL; plus.disabled = layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
+    tip.textContent = T(hint); undo.disabled = !past.length; fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
     names.forEach((e, i) => { e.textContent = T(i ? NAMES[ROWS[i - 1]] : 'Milonga'); });
-    heads.forEach((e, c) => { const t = at(c), on = t % 4 === 0 && MILONGA.includes(t / 4 % 8); e.className = `head${on ? ' base' : ''}`; });
-    for (const [e, p, c] of cells) {
-      const t = at(c), on = !!sel && has(sel, p, t), part = !!sel && sel.hits.some(h => h[1] === p && h[0] > t && h[0] < t + unit), ghost = layers.some(l => l !== sel && l.on && has(l, p, t));
-      e.className = `${t === cursor ? 'cur ' : ''}${part ? 'part' : ghost ? 'ghost' : ''}`; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${T(NAMES[p])} ${c + 1}`);
+    heads.forEach((e, c) => { const t = at(c); e.className = `head${t % 4 === 0 && MILONGA.includes(t / 4 % 8) ? ' base' : ''}`; });
+    for (const [e, p, c, four] of cells) {
+      const all = places(at(c)), here = sel ? all.filter(t => has(sel, p, t)).length : 0, on = here === all.length, part = !on && (here > 0 || !!sel && sel.hits.some(h => h[1] === p && all.some(t => h[0] > t && h[0] < t + unit))), ghost = layers.some(l => l !== sel && l.on && all.some(t => has(l, p, t)));
+      e.className = (part ? 'part' : ghost ? 'ghost' : '') + four; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${T(NAMES[p])} ${c + 1}`);
     }
     layers.forEach((l, i) => {
-      const [m, track, x] = l.row.children; m.textContent = i + 1; m.setAttribute('aria-label', `${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); m.className = l.on ? 'on' : ''; l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`);
-      const line = track.firstChild; track.replaceChildren(line); if (l === sel) { const w = make('b', track); w.style.left = percent(page * SIDE * unit); w.style.width = percent(SIDE * unit); }
+      const [m, track, x] = l.row.children; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`);
+      const line = track.firstChild; track.replaceChildren(line); if (l === sel && bar >= 0) { const w = make('b', track); w.style.left = percent(bar * BAR); w.style.width = '25%'; }
       for (const [t, p] of l.hits) { const d = make('i', track, t % 4 ? 'fine' : ''); d.style.left = percent(t + 2); d.style.top = 12 + ROWS.indexOf(p) * 12.7 + '%'; }
     });
   };
@@ -387,47 +388,39 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const layer = (hits = []) => {
     const l = { hits: hits.map(h => [...h]), on: true }, row = l.row = make('li', list), m = make('button', row), track = make('div', row, 'track'), x = make('button', row, 'drop'); make('u', track); x.textContent = '×';
     m.onclick = () => { save(); l.on = !l.on; label(); }; x.onclick = () => { save(); l.row.remove(); layers = layers.filter(o => o !== l); if (sel === l) sel = layers.at(-1) || null; label(); };
-    /* the strip shows the whole loop: a tap opens that place in the grid */
-    track.onclick = e => { const r = track.getBoundingClientRect(); sel = l; fit(l); page = Math.min(TICKS / unit / SIDE - 1, Math.max(0, Math.floor((e.clientX - r.x) / r.width * TICKS / unit / SIDE))); cursor = at(0); label(); };
+    track.onclick = () => { sel = l; fit(l); label(); };
     layers.push(l); sel = l; return l;
   };
   const wipe = () => { layers = []; sel = null; list.replaceChildren(); };
-  const places = t => whole ? [0, 1, 2, 3].map(b => b * BAR + t % BAR) : [t];
   const add = (p, t) => { if (!sel) layer(); for (const q of places(t)) if (!has(sel, p, q)) sel.hits.push([q, p]); };
   const sample = p => { used = true; wake(); if (!timer) KIT[p].play(ac.currentTime + .01); light(p); };
   const toggle = (p, t) => {
-    save(); cursor = t; if (sel && has(sel, p, t)) { const gone = places(t); sel.hits = sel.hits.filter(h => h[1] !== p || !gone.includes(h[0])); } else { add(p, t); sample(p); } say(timer ? LIVE : HEAR);
+    save(); const all = places(t); if (sel && all.every(q => has(sel, p, q))) sel.hits = sel.hits.filter(h => h[1] !== p || !all.includes(h[0])); else { add(p, t); sample(p); } say(timer ? LIVE : layers.some(l => l.hits.length) ? HEAR : START);
   };
-  /* on by some places: round and round within the bar if every bar is alike, else through the whole loop */
-  const move = k => { const size = whole ? BAR : TICKS, from = whole ? cursor - cursor % BAR : 0; cursor = from + (cursor - from + k * unit + size) % size; page = Math.floor(cursor / unit / SIDE); };
-  const strike = p => { save(); add(p, cursor); sample(p); move(1); say(timer ? LIVE : HEAR); };
+  /* a drum struck on the kit is only heard, and shows its row */
+  const strike = p => { sample(p); if (timer) KIT[p].play(ac.currentTime + .01); const e = names[ROWS.indexOf(p) + 1]; e.classList.add('hit'); setTimeout(() => e.classList.remove('hit'), 500); };
   kit.onclick = e => {
     const r = kit.getBoundingClientRect(), [z, X, Y] = place(), x = (e.clientX - r.x - X) / z, y = (e.clientY - r.y - Y) / z; let best = null, near = 1.35;
     for (const p in KIT) { const [a, b, s] = KIT[p].at, d = Math.hypot(x - a, y - b) / s; if (d < near) { near = d; best = p; } }
     if (best) strike(best);
   };
-  band.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; const p = ORDER[e.key - 1], k = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (p) strike(p); else if (k && document.activeElement === kit) { e.preventDefault(); move(k); label(); }
-  });
-  find('skip').onclick = () => { move(1); label(); };
-  const turn = k => { const pages = TICKS / unit / SIDE; page = (page + k + pages) % pages; cursor = at(0); label(); };
-  find('prev').onclick = () => turn(-1); find('next').onclick = () => turn(1);
-  /* patterns that fit the milonga and each other, dealt like cards */
-  const every = (n, ...hits) => { const all = []; for (let i = 0; i < LOOP; i += n) for (const [s, p] of hits) all.push([i + s, p]); return all; };
-  const PATTERNS = [
-    every(16, [0, 'high'], [3, 'high'], [6, 'high'], [10, 'mid'], [12, 'mid']), every(8, [0, 'floor'], [3, 'floor'], [6, 'floor']), every(8, [2, 'snare'], [6, 'snare'], [7, 'snare']), every(4, [0, 'kick']),
-    [[0, 'crash'], ...every(16, [5, 'mid'], [7, 'high'], [13, 'mid'], [14, 'high'], [15, 'high'])], [[0, 'crash'], [24, 'high'], [25, 'high'], [26, 'mid'], [27, 'mid'], [28, 'floor'], [29, 'floor'], [30, 'kick'], [31, 'snare']], every(8, [1, 'mid'], [2, 'high'], [5, 'mid'], [7, 'floor'])
-  ];
-  const FINE = { 2: every(8, [1.5, 'high'], [3.5, 'mid'], [5.5, 'high'], [7, 'snare'], [7.5, 'snare']), 1: [...every(16, [14, 'high'], [14.25, 'high'], [14.5, 'high'], [14.75, 'high'], [15, 'mid'], [15.25, 'mid'], [15.5, 'mid'], [15.75, 'mid']), [0, 'crash'], [7.5, 'snare'], [7.75, 'snare'], [23.5, 'snare'], [23.75, 'snare']] };
+  band.addEventListener('keydown', e => { const p = ORDER[e.key - 1]; if (p && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) strike(p); });
+  /* whole beats that fit the milonga, each drum with its steps in a bar, dealt like cards */
+  const BEATS = [{ floor: [0, 3, 6], snare: [2, 6, 7] }, { kick: [0, 4], high: [3, 6], mid: [7] }, { crash: [0], kick: [0, 3, 6], snare: [4], high: [7] }, { mid: [1, 5], high: [2, 7], floor: [4] }, { high: [0, 3, 6], mid: [2, 5], kick: [4], snare: [7] }, { kick: [0, 3], hat: [2, 6], snare: [4], floor: [6, 7] }, { floor: [0, 4], mid: [3], high: [5, 6], crash: [7] }, { kick: [0, 2, 4, 6], snare: [3, 7], high: [1, 5] }];
   let cards = [];
-  more.onclick = () => { if (!cards.length) cards = [...PATTERNS].sort(() => Math.random() - .5); save(); for (const l of layers.filter(l => !l.hits.length)) { l.row.remove(); layers = layers.filter(o => o !== l); } fit(layer(cards.pop().map(([s, p]) => [s * 4, p]))); if (!timer) go(); say('New pattern added. Change it in the squares.'); };
-  plus.onclick = () => { save(); layer(); say('New layer. Its notes play on top of the others.'); };
-  undo.onclick = () => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; setNotes(Math.log2(4 / was.unit)); ({ page, cursor } = was); say('Undone.'); };
+  more.onclick = () => {
+    if (!cards.length) cards = [...BEATS].sort(() => Math.random() - .5); save(); if (!sel) layer(); const beat = cards.pop(), old = bar < 0 ? [] : sel.hits.filter(h => h[0] / BAR << 0 !== bar);
+    sel.hits = old; for (const p in beat) for (const s of beat[p]) add(p, at(0) + s * 4); if (!timer) go(); say('Change it, or tap again for another.');
+  };
+  plus.onclick = () => { save(); layer(); say('New layer. It plays on top of the others.'); };
+  undo.onclick = () => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (!panel.hidden) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); };
   fresh.onclick = () => { save(); wipe(); say('Cleared. Undo brings it back.'); };
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
   const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
-  const setNotes = choice('notes', i => { unit = 4 >> i; if (FINE[unit]) cards.push(FINE[unit]); cursor -= cursor % unit; page = Math.floor(cursor / unit / SIDE); label(); }); choice('bars', i => { whole = !i; });
+  const setNotes = choice('notes', i => { unit = 4 >> i; build(); label(); }), setBar = choice('bars', i => { bar = i - 1; label(); });
+  /* closed, the grid goes back to the simple view of one bar for all */
+  const options = on => { panel.hidden = !on; extra.setAttribute('aria-expanded', on); if (!on) { setNotes(0); setBar(0); } };
+  extra.onclick = () => options(panel.hidden); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
   /* A beat as a short code in a link: sound, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
@@ -438,8 +431,8 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     setSound(+code[0]); setSpeed(+code[1]);
     for (const part of code.slice(5).split('-')) fit(layer(part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })));
     /* older links could add steps to the milonga itself */
-    const extra = STEPS.map((p, i) => [i, p]).filter(([i]) => parseInt(code.slice(2, 4), 16) & ~GROUND & 1 << i); for (const [t, p] of every(8, ...extra)) if (!has(layers[0], p, t * 4)) layers[0].hits.push([t * 4, p]);
-    sel = layers[0]; page = cursor = 0; return true;
+    const added = STEPS.map((p, i) => [i, p]).filter(([i]) => parseInt(code.slice(2, 4), 16) & ~GROUND & 1 << i); for (const [t, p] of added) for (const b of [0, 1, 2, 3]) if (!has(layers[0], p, b * BAR + t * 4)) layers[0].hits.push([b * BAR + t * 4, p]);
+    sel = layers[0]; if (layers.length > 1 || unit < 4 || layers[0].hits.some(([t, p]) => [0, 1, 2, 3].some(b => !has(layers[0], p, b * BAR + t % BAR)))) options(true); return true;
   };
   post.onclick = () => {
     form.dataset.beat = `${document.querySelector('link[rel=canonical]').href}?beat=${write()}#drums`; tape.hidden = false; if (!form.message.value.trim()) form.message.value = T('Here’s a beat for you.');
@@ -452,7 +445,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const stop = () => { clearInterval(timer); timer = 0; hint = layers.length ? 'Your beat stays here until you leave the page.' : START; name(); if (ac) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, ac.currentTime, .015); } };
   /* what is seen at a step, when that step is heard */
   const show = (s, struck) => {
-    if (!timer) return; const t = s * 4 % TICKS; heads.forEach((e, c) => e.classList.toggle('now', at(c) <= t && t < at(c) + Math.max(unit, 1))); light('hat', .6); struck.forEach(p => light(p));
+    if (!timer) return; const t = s * 4 % TICKS; heads.forEach((e, c) => e.classList.toggle('now', places(at(c)).includes(t))); light('hat', .6); struck.forEach(p => light(p));
     for (const u of list.querySelectorAll('u')) u.style.left = percent(t);
   };
   const go = () => {
