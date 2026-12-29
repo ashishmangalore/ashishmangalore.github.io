@@ -112,17 +112,18 @@ const GERMAN = {
   'A solar-powered model plane and a drone, drawn in points of light, flying across a field of pixels that light up as it passes': 'Ein solarbetriebenes Modellflugzeug und eine Drohne aus Lichtpunkten fliegen über ein Feld von Pixeln, die dabei aufleuchten',
   'The solar plane on sandy ground, its long wing covered in solar cells': 'Das Solarflugzeug auf sandigem Boden, die lange Tragfläche mit Solarzellen bedeckt', 'A fixed-wing plane on a runway': 'Ein Starrflügelflugzeug auf einer Startbahn', 'A quadrotor at night, carrying a camera': 'Ein Quadrokopter mit Kamera bei Nacht',
   'Where I have worked and studied': 'Wo ich gearbeitet und studiert habe', 'German Aerospace Center (DLR)': 'Deutsches Zentrum für Luft- und Raumfahrt (DLR)', 'Max Planck Society': 'Max-Planck-Gesellschaft',
-  'Yantraalaya: a letter Y made of robot joints, under a roof': 'Yantraalaya: ein Y aus Robotergelenken unter einem Dach', 'Play the milonga': 'Milonga abspielen', 'Stop': 'Stopp', 'Step': 'Schritt', 'The rhythm, in eight steps': 'Der Rhythmus in acht Schritten',
-  'The milonga is always the base. Tap an empty dot to add to it.': 'Die Milonga ist immer die Basis. Tippen Sie auf einen leeren Punkt, um sie zu ergänzen.',
-  'A drum kit in points of light. Tap a drum to play it, or use the keys 1 to 7.': 'Ein Schlagzeug aus Lichtpunkten. Tippen Sie auf eine Trommel, um sie zu spielen, oder nutzen Sie die Tasten 1 bis 7.',
-  'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', '+ Add layer': '+ Spur hinzufügen', 'Notes': 'Noten', 'New layer ready. Tap the drums.': 'Neue Spur bereit. Jetzt trommeln.', 'Tap for one hit, or hold a drum for a roll.': 'Tippen für einen Schlag, gedrückt halten für einen Wirbel.', 'Start over': 'Neu beginnen', 'Undone.': 'Rückgängig gemacht.', 'Cleared. Undo brings it back.': 'Alles gelöscht. „Rückgängig“ holt es zurück.', 'Layer': 'Spur', 'Remove layer': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
+  'Yantraalaya: a letter Y made of robot joints, under a roof': 'Yantraalaya: ein Y aus Robotergelenken unter einem Dach', 'Play the milonga': 'Milonga abspielen', 'Stop': 'Stopp', 
+  'A drum kit in points of light. Tap a drum to write a note, or use the keys 1 to 7.': 'Ein Schlagzeug aus Lichtpunkten. Tippen Sie auf eine Trommel, um eine Note zu setzen, oder nutzen Sie die Tasten 1 bis 7.',
+  'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', '+ Add layer': '+ Spur hinzufügen', 'Notes': 'Noten', 'Start over': 'Neu beginnen', 'Undone.': 'Rückgängig gemacht.', 'Cleared. Undo brings it back.': 'Alles gelöscht. „Rückgängig“ holt es zurück.', 'Layer': 'Spur', 'Remove layer': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
   'Drums': 'Schlagzeug', 'Club': 'Club', 'Kitchen': 'Küche', 'Slow': 'Langsam', 'Medium': 'Mittel', 'Fast': 'Schnell',
   'Send me your beat': 'Beat an mich senden', 'Your beat is attached.': 'Ihr Beat ist angehängt.', 'Remove': 'Entfernen', 'Here’s a beat for you.': 'Hier ist ein Beat für Sie.',
-  'Tap any drum to start.': 'Tippen Sie auf eine Trommel, um zu starten.',
-  'Tap the drums. Every hit repeats by itself.': 'Trommeln Sie mit. Jeder Schlag wiederholt sich von selbst.',
-  'Keep tapping. It all comes back in a moment.': 'Weiter so. Gleich kommt alles wieder.',
-  'Your beat is looping. Add a layer, or tap a dot to remove it.': 'Ihr Beat läuft. Fügen Sie eine Spur hinzu, oder löschen Sie Punkte durch Antippen.',
-  'New pattern added. Play along.': 'Neues Muster hinzugefügt. Spielen Sie mit.',
+  'The beat, step by step': 'Der Beat, Schritt für Schritt', 'Where a note goes': 'Wohin eine Note kommt', 'Every bar': 'Jeder Takt', 'This bar': 'Dieser Takt', 'Skip a step': 'Pause', 'Bar': 'Takt', 'Back': 'Zurück', 'Forward': 'Weiter',
+  'Milonga': 'Milonga', 'Crash': 'Crash', 'Hi-hat': 'Hi-Hat', 'High tom': 'Hohes Tom', 'Mid tom': 'Mittl. Tom', 'Snare': 'Snare', 'Floor tom': 'Stand-Tom', 'Kick': 'Bassdrum',
+  'Tap squares to place notes, or tap the drums to add them step by step.': 'Felder antippen, um Noten zu setzen, oder Schritt für Schritt trommeln.',
+  'Press play to hear it. Tap a square again to remove it.': 'Zum Anhören abspielen. Erneutes Antippen entfernt die Note.',
+  'Playing. You can keep changing the squares.': 'Läuft. Die Felder lassen sich weiter ändern.',
+  'New layer. Its notes play on top of the others.': 'Neue Spur. Ihre Noten kommen zu den anderen dazu.',
+  'New pattern added. Change it in the squares.': 'Neues Muster hinzugefügt. In den Feldern lässt es sich ändern.',
   'Six layers is the limit. Remove one to add more.': 'Mehr als sechs Spuren gehen nicht. Bitte erst eine entfernen.',
   'Your beat stays here until you leave the page.': 'Ihr Beat bleibt, bis Sie die Seite verlassen.',
   'Somebody made this beat. Press play to hear it.': 'Diesen Beat hat jemand gemacht. Zum Anhören auf Abspielen tippen.',
@@ -192,7 +193,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
 {
   const root = document.documentElement, button = document.getElementById('lang'), plain = document.getElementById('simple'), texts = [], labels = [], tidy = s => s.replace(/[ \u00a0\n\t]+/g, ' ').trim();
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (tidy(n.data) && !p.closest('script,style,#lang,#simple,#pause,#beat,#tip,#layers,#said,.tongues [lang]')) texts.push([n, n.data, tidy(n.data)]); }
+  while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (tidy(n.data) && !p.closest('script,style,#lang,#simple,#pause,#beat,#tip,#layers,#grid,#where,#prev,#next,#said,.tongues [lang]')) texts.push([n, n.data, tidy(n.data)]); }
   for (const e of document.querySelectorAll('[aria-label],[alt]')) for (const a of ['aria-label', 'alt']) if (e.getAttribute(a) && e !== button) labels.push([e, a, e.getAttribute(a)]);
   const write = (de, easy) => {
     german = de; simple = easy; root.lang = de ? 'de' : 'en';

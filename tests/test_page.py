@@ -127,41 +127,55 @@ class Site(unittest.TestCase):
         self.chrome.js("(() => { const r = OscillatorNode.prototype.start; window.notes = 0; OscillatorNode.prototype.start = function (...a) { notes++; return r.apply(this, a); }; })()")
         self.chrome.call('Runtime.evaluate', expression="document.getElementById('beat').click()", userGesture=True)
         self.assertEqual(self.chrome.js("document.querySelector('#beat span').textContent"), 'Stop')
-        self.assertTrue(self.chrome.until("window.notes >= 8 && !!document.querySelector('.pads .on')"), 'no sound is played')
+        self.assertTrue(self.chrome.until("window.notes >= 8 && !!document.querySelector('#grid .now')"), 'no sound is played')
         self.click('#beat')
-        self.assertEqual(self.chrome.js("[document.querySelector('#beat span').textContent, document.querySelectorAll('.pads .on').length]"), ['Play the milonga', 0])
+        self.assertEqual(self.chrome.js("[document.querySelector('#beat span').textContent, document.querySelectorAll('#grid .now').length]"), ['Play the milonga', 0])
         self.chrome.js('window.notes = 0')
         time.sleep(.5)
         self.assertEqual(self.chrome.js('window.notes'), 0, 'still playing after Stop')
 
-    def test_one_tap_on_a_drum_starts_a_beat_that_repeats(self):
+    def test_notes_go_exactly_where_they_are_put(self):
+        cell = lambda row, col: self.click(f'#grid > :nth-child({row * 9 + col + 1})')   # row 0 is the milonga
+        notes = "[...document.querySelectorAll('#layers .live i')].map(i => Math.round(parseFloat(i.style.left) / 100 * 128 - 2)).sort((a, b) => a - b)"
         self.chrome.open(self.url, 390, 900)
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#grid button').length, Math.min(...[...document.querySelectorAll('#grid button')].map(b => b.getBoundingClientRect().width)) >= 26]"), [64, True])
+        cell(7, 3)
+        self.assertEqual(self.chrome.js(notes), [8, 40, 72, 104], 'one tap fills all four bars')
+        cell(7, 3)
+        self.assertEqual(self.chrome.js(notes), [], 'a second tap clears it')
+        self.click('#bars button:nth-child(2)')
+        self.click('#next')
+        cell(5, 1)
+        self.click('#notes :nth-child(4)')
+        cell(5, 2)
+        self.assertEqual(self.chrome.js(notes), [32, 33])
+        self.assertEqual(self.chrome.js("document.getElementById('where').textContent"), 'Bar 2 · 1/4')
+
+    def test_drums_write_one_note_at_a_time(self):
+        self.chrome.open(self.url, 390, 900)
+        notes = "[...document.querySelectorAll('#layers .live i')].map(i => Math.round(parseFloat(i.style.left) / 100 * 128 - 2)).sort((a, b) => a - b)"
+        self.click('#bars button:nth-child(2)')
+        tap = lambda: self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
         self.show('#kit')
-        tap = lambda x, y: self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); for (const t of ['pointerdown', 'pointerup', 'click']) k.dispatchEvent(new PointerEvent(t, {pointerId: 1, clientX: r.x + r.width * %s, clientY: r.y + r.height * %s, bubbles: true})); })()" % (x, y), userGesture=True)
-        rows = "[...document.querySelectorAll('#layers li')].map(l => l.querySelectorAll('i').length)"
-        tap(.5, .7)
-        self.assertEqual(self.chrome.js(rows), [1])
-        self.assertLess(self.chrome.js("parseFloat(document.querySelector('.track i').style.left)"), 3)
-        self.assertTrue(self.moves('kit'))
-        for _ in range(3):
-            time.sleep(.35)
-            tap(.5, .7)
-        self.assertEqual(self.chrome.js(rows), [4])
-        self.assertTrue(self.chrome.until("document.getElementById('tip').textContent.includes('looping')", 9), 'the round does not close')
-        self.click('#plus')
-        self.assertEqual(self.chrome.js(rows), [4, 0])
-        tap(.5, .7)
-        self.assertEqual(self.chrome.js(rows), [4, 1])
-        self.click('#undo')
-        self.click('#undo')
-        self.assertEqual(self.chrome.js(rows), [4])
+        self.chrome.js("window.before = " + PICTURE % 'kit')
+        tap()
+        self.assertTrue(self.chrome.until("window.before !== " + PICTURE % 'kit', 2), 'the drum does not light up')
+        time.sleep(.6)
+        tap()
+        self.click('#skip')
+        tap()
+        self.assertEqual(self.chrome.js(notes), [0, 4, 12], 'the pause between taps must not matter')
         for _ in range(5):
+            tap()
+        self.assertEqual(self.chrome.js("document.getElementById('where').textContent"), 'Bar 2')
+        self.click('#undo')
+        self.assertEqual(self.chrome.js(notes), [0, 4, 12, 16, 20, 24, 28])
+        self.click('#plus')
+        self.assertEqual(self.chrome.js(notes), [])
+        for _ in range(4):
             self.click('#more')
-        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.getElementById('more').disabled]"), [6, True])
-        self.click('#layers button')
-        self.assertEqual(self.chrome.js("document.querySelector('#layers button').getAttribute('aria-pressed')"), 'false')
-        self.click('#beat')
-        self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 6)
+        self.assertTrue(self.moves('kit'))
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.getElementById('more').disabled]"), [5, False])
 
     def test_german_lines_are_not_pulled_apart(self):
         self.chrome.open(self.url + '?lang=de', 1440, 950, calm=True)
@@ -177,46 +191,23 @@ class Site(unittest.TestCase):
             self.assertTrue(self.chrome.js('''(() => { const box = q => document.querySelector('.place ' + q).getBoundingClientRect(), within = (a, b) => a.left > b.left && a.right <= b.right + 1 && a.top > b.top && a.bottom <= b.bottom + 1;
                 return within(box('.mu'), box('.by')) && within(box('.by'), box('svg')) && box('svg').right <= innerWidth && box('.mu').width >= 5 && box('svg').height >= 150; })()'''), f'at {width}')
 
-    def test_holding_a_drum_rolls_in_the_chosen_notes(self):
-        self.chrome.open(self.url, 390, 900)
-        self.show('#kit')
-        self.chrome.call('Runtime.evaluate', expression="document.getElementById('beat').click()", userGesture=True)
-        ticks = "[...document.querySelectorAll('#layers li:last-child i')].map(i => Math.round(parseFloat(i.style.left) / 100 * 128 - 2)).sort((a, b) => a - b)"
-        for button, gap in ((2, 4), (3, 2), (4, 1)):
-            self.click(f'#notes :nth-child({button})')
-            if gap < 4:
-                self.click('#plus')
-            self.chrome.js("(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 5, clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()")
-            time.sleep(1.1)
-            self.chrome.js("dispatchEvent(new PointerEvent('pointerup', {pointerId: 5}))")
-            at = self.chrome.js(ticks)
-            self.assertGreater(len(at), 3)
-            steps = [(b - a) % 128 for a, b in zip(at, at[1:])]
-            self.assertGreaterEqual(steps.count(gap), len(steps) - 1, (gap, at))
-            self.assertTrue(all(t % gap == 0 for t in at))
-            time.sleep(.2)
-            self.assertEqual(self.chrome.js(ticks), at, 'the roll goes on after the finger is lifted')
-        self.click('#undo')
-        self.assertEqual(self.chrome.js(ticks), [], 'one undo takes back the whole roll')
-
     def test_every_change_to_a_beat_can_be_taken_back(self):
         self.chrome.open(self.url + '?beat=00d9-00v3-85', 390, 900)
-        look = "[...document.querySelectorAll('#layers li')].map(l => [...l.querySelectorAll('i')].map(i => i.style.left + i.style.top).sort().join()).join('/') + [...document.querySelectorAll('.pads button, #layers li button:first-child')].map(b => b.getAttribute('aria-pressed')).join()"
+        look = "[...document.querySelectorAll('#layers li')].map(l => [...l.querySelectorAll('i')].map(i => i.style.left + i.style.top).sort().join()).join('/') + [...document.querySelectorAll('#layers li button:first-child')].map(b => b.getAttribute('aria-pressed')).join()"
         seen = [self.chrome.js(look)]
-        steps = ["const i = document.querySelector('#layers i'), r = i.getBoundingClientRect(); i.parentElement.dispatchEvent(new MouseEvent('click', {clientX: r.x + 3, clientY: r.y + 3}))",
-                 "document.querySelector('#layers button').click()", "document.querySelector('.pads button:nth-child(2)').click()", "document.querySelector('#layers .drop').click()", "document.getElementById('more').click()", "document.getElementById('fresh').click()"]
+        steps = ["document.querySelector('#grid > :nth-child(20)').click()", "document.querySelector('#layers button').click()", "document.querySelector('#layers .drop').click()", "document.getElementById('more').click()", "document.getElementById('fresh').click()"]
         for step in steps:
             self.chrome.js('{%s}' % step)
             seen.append(self.chrome.js(look))
             self.assertNotEqual(*seen[-2:], step)
-        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.querySelectorAll('.pads [aria-pressed=true]').length, document.getElementById('fresh').disabled]"), [0, 4, True])
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.getElementById('fresh').disabled]"), [0, True])
         for was in reversed(seen[:-1]):
             self.click('#undo')
             self.assertEqual(self.chrome.js(look), was)
         self.assertTrue(self.chrome.js("document.getElementById('undo').disabled"))
 
     def test_a_beat_travels_with_the_message_and_plays_from_its_link(self):
-        self.chrome.open(self.url + '?beat=20d9-00v3-85-7a7h7o#drums', 390, 900)
+        self.chrome.open(self.url + '?beat=2059-00v3-85-7a7h7o#drums', 390, 900)
         look = "[...document.querySelectorAll('#layers i')].map(i => i.style.left + i.style.top).join() + [...document.querySelectorAll('.band [aria-pressed]')].map(b => +(b.getAttribute('aria-pressed') === 'true')).join('')"
         before = self.chrome.js(look)
         self.assertEqual(self.chrome.js("[...document.querySelectorAll('#layers li')].map(l => l.querySelectorAll('i').length)"), [2, 1, 3])
@@ -225,7 +216,7 @@ class Site(unittest.TestCase):
         self.chrome.js("window.fetch = async (u, o) => { window.sent = JSON.parse(o.body); return {ok: true, json: async () => ({success: true})}; }; const f = document.getElementById('form'); f.elements.name.value = 'A'; f.email.value = 'a@example.com'; f.dispatchEvent(new Event('input')); const now = Date.now; Date.now = () => now() + 9000; f.requestSubmit()")
         self.assertTrue(self.chrome.until("!!window.sent", 3))
         link = self.chrome.js('sent.beat')
-        self.assertEqual(link, 'https://ashishmangalore.github.io/?beat=20d9-00v3-85-7a7h7o#drums')
+        self.assertEqual(link, 'https://ashishmangalore.github.io/?beat=2059-00v3-85-7a7h7o#drums')
         self.assertTrue(self.chrome.until("document.getElementById('tape').hidden", 3))
         self.chrome.open(self.url + link.split('.io/')[1], 390, 900)
         self.assertEqual(self.chrome.js(look), before)
@@ -234,15 +225,14 @@ class Site(unittest.TestCase):
             self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0)
 
     def test_the_milonga_is_always_the_base(self):
-        beats = "[...document.querySelectorAll('.pads button')].map((d, i) => d.getAttribute('aria-pressed') === 'true' ? i + 1 : 0).filter(Boolean)"
-        self.chrome.open(self.url)
-        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
-        self.chrome.js("document.querySelectorAll('.pads button').forEach(d => d.click())")
-        self.assertEqual(self.chrome.js(beats), [1, 2, 3, 4, 5, 6, 7, 8])
-        self.chrome.js("document.querySelectorAll('.pads button').forEach(d => d.click())")
-        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
-        self.chrome.open(self.url + '?beat=0000-00')
-        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
+        beats = "[...document.querySelectorAll('#grid .head')].map((d, i) => d.classList.contains('base') ? i + 1 : 0).filter(Boolean)"
+        for query in ('', '?beat=0000-00'):
+            self.chrome.open(self.url + query)
+            self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
+            self.chrome.js("document.querySelectorAll('#grid button').forEach(d => d.click())")
+            self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
+        self.chrome.open(self.url + '?beat=00db-00')
+        self.assertEqual(self.chrome.js("document.querySelectorAll('#layers i').length"), 9, 'a step added to the milonga in an older link is lost')
 
     def test_captions_sit_under_their_drawings(self):
         for width in (390, 820, 1280):
@@ -276,7 +266,7 @@ class Site(unittest.TestCase):
                 self.chrome.open(self.url + query, width, 800, calm=True)
                 hidden = self.chrome.js("[...document.querySelectorAll('[role=tab]')].filter(t => { const r = t.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 44; }).map(t => t.textContent)")
                 self.assertEqual(hidden, [], f'{query} at {width}')
-                off = self.chrome.js('''['.dream svg', '.dream h2', '.build', '.foot h2', '#kit', '#beat', '.pads', '#form [type=submit]'].filter(q => {
+                off = self.chrome.js('''['.dream svg', '.dream h2', '.build', '.foot h2', '#kit', '#beat', '#grid', '#form [type=submit]'].filter(q => {
                     const r = document.querySelector(q).getBoundingClientRect(); return Math.abs(r.left + r.right - document.documentElement.clientWidth) > 4; })''')
                 self.assertEqual(off, [], f'not centred: {query} at {width}')
 
