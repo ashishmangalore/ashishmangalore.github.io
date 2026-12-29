@@ -243,6 +243,13 @@ class Site(unittest.TestCase):
             self.assertEqual(seen['Depth'][-1][0], 0, f'light still on the finished hand at {width}')
             self.assertEqual(seen['Events'][0][1], [['projector', True], ['event camera', True]])
 
+    def test_language_button_shows_both_flags(self):
+        for width in (1280, 390, 320):
+            self.chrome.open(self.url, width, 900, calm=True)
+            flags = self.chrome.js('''[...document.querySelectorAll('.slide b')].map(b => { const f = b.querySelector('svg').getBoundingClientRect(), o = b.getBoundingClientRect();
+                return [b.textContent, f.width >= 14 && f.height === f.width && f.left >= o.left && f.right < o.right && b.scrollWidth <= Math.ceil(o.width)]; })''')
+            self.assertEqual(flags, [['EN', True], ['DE', True]], f'at {width}')
+
     def test_sections_open_with_a_real_button(self):
         for query in ('', '?lang=de'):
             for width in (1280, 390):

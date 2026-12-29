@@ -26,7 +26,8 @@ nav a:hover{text-decoration:underline}
 #lang:hover{background:#131214;color:#e9e6e3}
 .slide{position:relative;display:flex;border-radius:99px;background:rgb(19 18 20/.1);transition:background .2s}#lang:hover .slide{background:rgb(233 230 227/.18)}
 .slide::before{content:"";position:absolute;inset:0 50% 0 0;border-radius:99px;background:#1a2be0;transition:transform .3s cubic-bezier(.3,.8,.3,1)}html[lang=de] .slide::before{transform:translateX(100%)}
-.slide b{position:relative;width:40px;line-height:34px;text-align:center;font-size:14px;font-weight:500}html[lang=en] .slide b:first-child,html[lang=de] .slide b:last-child{color:#fff}
+.slide b{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:64px;height:34px;font-size:14px;font-weight:500}html[lang=en] .slide b:first-child,html[lang=de] .slide b:last-child{color:#fff}
+.slide svg{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgb(255 255 255/.55)}
 @media (prefers-reduced-motion:reduce){#lang,.slide,.slide::before{transition:none}}
 .intro{grid-area:2/1;align-self:center;padding-block:12px 44px;z-index:2}
 h1{font-size:clamp(40px,4.7vw,72px);line-height:1;letter-spacing:-.042em}
@@ -178,7 +179,8 @@ form button:hover{background:var(--ink);color:#fff}
 @media print{.research,footer{background:none;color:#000}button,.stage,.lab,form,.portrait canvas{display:none}[role=tabpanel][hidden]{display:block!important}}
 /* no room beside the menu: the two switches get the row above it */
 @media(max-width:900px){.switches{order:-1;width:100%;justify-content:flex-end}}
-@media(max-width:480px){.switches{justify-content:space-between;gap:8px}#simple,#lang{font-size:14px}#simple{padding:0 14px}#lang{padding-left:14px;gap:8px}.slide b{width:32px;font-size:13px}}
+@media(max-width:480px){.switches{justify-content:space-between;gap:8px}#simple,#lang{font-size:14px}#simple{padding:0 14px}#lang{padding-left:14px;gap:8px}.slide b{width:54px;gap:5px;font-size:13px}.slide svg{width:16px;height:16px}}
+@media(max-width:389px){#lang>span:first-child{display:none}#lang{padding-left:5px}}
 @media(min-width:1001px) and (max-width:1180px){#flight,#waves{height:92px}}
 /* the drawing goes above its title when they cannot share a row */
 @media(max-width:1000px){
