@@ -371,7 +371,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   };
   const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>';
   const label = () => {
-    tip.textContent = T(hint); undo.disabled = !past.length; fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
+    tip.textContent = T(hint); undo.disabled = !past.length; more.disabled = layers.length >= FULL && layers.every(l => l.hits.length); fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
     names.forEach((e, i) => { e.textContent = T(i ? NAMES[ROWS[i - 1]] : 'Milonga'); });
     heads.forEach((e, c) => { const t = at(c); e.className = `head${t % 4 === 0 && MILONGA.includes(t / 4 % 8) ? ' base' : ''}`; });
     for (const [e, p, c, four] of cells) {
@@ -379,7 +379,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
       e.className = (part ? 'part' : ghost ? 'ghost' : '') + four; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${T(NAMES[p])} ${c + 1}`);
     }
     layers.forEach((l, i) => {
-      const [m, track, x] = l.row.children; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`);
+      const [m, track, x] = l.row.children; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Track')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove track')} ${i + 1}`);
       const line = track.firstChild; track.replaceChildren(line); if (l === sel && bar >= 0) { const w = make('b', track); w.style.left = percent(bar * BAR); w.style.width = '25%'; }
       for (const [t, p] of l.hits) { const d = make('i', track, t % 4 ? 'fine' : ''); d.style.left = percent(t + 2); d.style.top = 12 + ROWS.indexOf(p) * 12.7 + '%'; }
     });
@@ -405,20 +405,24 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     if (best) strike(best);
   };
   band.addEventListener('keydown', e => { const p = ORDER[e.key - 1]; if (p && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) strike(p); });
-  /* whole beats that fit the milonga, each drum with its steps in a bar, dealt like cards */
-  const BEATS = [{ floor: [0, 3, 6], snare: [2, 6, 7] }, { kick: [0, 4], high: [3, 6], mid: [7] }, { crash: [0], kick: [0, 3, 6], snare: [4], high: [7] }, { mid: [1, 5], high: [2, 7], floor: [4] }, { high: [0, 3, 6], mid: [2, 5], kick: [4], snare: [7] }, { kick: [0, 3], hat: [2, 6], snare: [4], floor: [6, 7] }, { floor: [0, 4], mid: [3], high: [5, 6], crash: [7] }, { kick: [0, 2, 4, 6], snare: [3, 7], high: [1, 5] }];
+  /* tracks that fit the milonga and each other, each drum with its steps in a bar, dealt like cards: two to begin with, then one at a time */
+  const CARDS = [{ floor: [0, 3, 6] }, { snare: [2, 6, 7] }, { high: [3, 6], mid: [7] }, { kick: [0, 4] }, { mid: [1, 5], high: [2] }, { crash: [0], hat: [2, 6] }, { high: [0, 3, 6] }, { snare: [4], floor: [6, 7] }];
   let cards = [];
   more.onclick = () => {
-    if (!cards.length) cards = [...BEATS].sort(() => Math.random() - .5); save(); if (!sel) layer(); const beat = cards.pop(), old = bar < 0 ? [] : sel.hits.filter(h => h[0] / BAR << 0 !== bar);
-    sel.hits = old; for (const p in beat) for (const s of beat[p]) add(p, at(0) + s * 4); if (!timer) go(); say('Change it, or tap again for another.');
+    save();
+    for (let k = layers.some(l => l.hits.length) ? 1 : 2; k--;) {
+      if (!cards.length) cards = [...CARDS].sort(() => Math.random() - .5); const free = layers.find(l => !l.hits.length), card = cards.pop(); if (free) sel = free; else layer();
+      for (const p in card) for (const s of card[p]) add(p, at(0) + s * 4);
+    }
+    if (!timer) go(); say(layers.length < FULL ? 'Surprise! Tap again to add another track.' : 'Six tracks, all full. Undo or remove one to add more.');
   };
-  plus.onclick = () => { save(); layer(); say('New layer. It plays on top of the others.'); };
+  plus.onclick = () => { save(); layer(); say('New track. It plays on top of the others.'); };
   undo.onclick = () => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (!panel.hidden) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); };
   fresh.onclick = () => { save(); wipe(); say('Cleared. Undo brings it back.'); };
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
   const setSound = choice('sound', i => { sound = i; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { unit = 4 >> i; build(); label(); }), setBar = choice('bars', i => { bar = i - 1; label(); });
-  /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes, single bars and layers. The beat stays as it is. */
+  /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => { panel.hidden = !i; if (!i) { setNotes(0); setBar(0); } else layers.forEach(fit); }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };

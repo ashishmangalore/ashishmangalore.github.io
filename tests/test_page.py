@@ -151,17 +151,58 @@ class Site(unittest.TestCase):
         self.assertEqual(self.chrome.js(notes), [32, 33])
         self.assertTrue(self.chrome.js("document.documentElement.scrollWidth <= innerWidth"), 'the fine grid must scroll inside itself')
 
+    def test_the_game_is_the_same_in_every_version(self):
+        """One session, played in both languages, plain and simple, on a phone and a PC, must end in the same beat."""
+        state = """(() => { const q = s => [...document.querySelectorAll(s)]; return JSON.stringify([q('#layers li').map(l => [l.className, ...[...l.querySelectorAll('i')].map(i => i.style.left + i.style.top).sort()]),
+            q('#grid button').map(b => +(b.getAttribute('aria-pressed') === 'true') + b.className.trim()), q('.band [role=group] [aria-pressed]:not(#grid *)').map(b => b.getAttribute('aria-pressed')), q('.band button').map(b => b.disabled), document.getElementById('panel').hidden, document.querySelector('.head') && q('.head').map(h => h.classList.contains('base'))]); })()"""
+        cell = lambda row, col, wide=8: self.click(f'#grid > :nth-child({row * (wide + 1) + col + 1})')
+        def session():
+            yield cell(7, 2)
+            yield self.click('#plus')
+            yield cell(3, 5)
+            yield self.click('#sound :nth-child(2)')
+            yield self.click('#layers li:first-child .track')
+            yield cell(7, 2)
+            yield self.click('#undo')
+            yield self.click('#layers li:last-child button')
+            yield self.click('#mode :nth-child(2)')
+            yield self.click('#bars :nth-child(4)')
+            yield self.click('#notes :nth-child(2)')
+            yield cell(5, 4, 16)
+            yield self.click('#mode :nth-child(1)')
+            yield self.click('#post')
+        seen = {}
+        for query in ('?lang=en', '?lang=de', '?lang=en&simple=1', '?lang=de&simple=1'):
+            for width in (390, 1280):
+                with self.subTest(version=query, width=width):
+                    self.chrome.open(self.url + query, width, 900)
+                    self.chrome.js("window.random = Math.random; Math.random = () => .5")
+                    self.chrome.js("window.errors = []; addEventListener('error', e => errors.push(e.message))")
+                    self.assertEqual(self.chrome.js("document.documentElement.lang + (simple === true)"), query[6:8] + ('true' if 'simple' in query else 'false'))
+                    steps = [self.chrome.js(state) for _ in session()] + [self.chrome.js("document.getElementById('form').dataset.beat")]
+                    self.click('#more')
+                    steps.append(self.chrome.js("[document.querySelectorAll('#layers li').length, document.querySelector('#beat').classList.contains('playing')]"))
+                    before = self.chrome.js(state)
+                    self.click('#lang')
+                    self.assertEqual(self.chrome.js(state), before, 'changing the language changes the beat')
+                    self.assertEqual(self.chrome.js('errors'), [])
+                    self.assertEqual(steps, seen.setdefault('steps', steps))
+                    self.assertTrue(self.chrome.js("document.documentElement.scrollWidth <= innerWidth"), 'the page scrolls sideways')
+
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)
-        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', 'Drums', 'Club', 'Kitchen', 'Slow', 'Medium', 'Fast', 'Send me your beat'])
+        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Drums', 'Club', 'Kitchen', 'Slow', 'Medium', 'Fast', 'Send me your beat'])
         self.show('#kit')
         self.chrome.js("window.before = " + PICTURE % 'kit')
         self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
         self.assertTrue(self.chrome.until("window.before !== " + PICTURE % 'kit', 2), 'the drum does not light up')
         self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0, 'striking a drum must only be heard')
         self.click('#more')
-        self.assertGreater(self.chrome.js("document.querySelectorAll('#grid [aria-pressed=true]').length"), 3, 'the surprise cannot be seen')
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.querySelectorAll('#grid [aria-pressed=true]').length > 1, document.querySelectorAll('#grid .ghost').length > 0, document.querySelector('#layers').getClientRects().length]"), [2, True, True, 1], 'a surprise is two tracks, all to be seen')
+        for _ in range(4):
+            self.click('#more')
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.getElementById('more').disabled]"), [6, True])
         self.assertTrue(self.moves('kit'))
         self.click('#mode :nth-child(2)')
         self.assertGreater(len(self.chrome.js(shown)), 18)
