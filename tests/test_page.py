@@ -251,6 +251,15 @@ class Site(unittest.TestCase):
         self.click('#simple')
         self.assertEqual(self.chrome.js(moving), 0)
 
+    def test_camera_button_looks_pressable_and_blinks_until_used(self):
+        moving = "document.getElementById('see').getAnimations({subtree: true}).filter(a => a.animationName).length"
+        for query in ('', '?lang=de'):
+            self.chrome.open(self.url + query, 390, 900)
+            self.assertEqual(self.chrome.js(moving), 12)
+            self.assertTrue(self.chrome.js("(() => { const b = document.getElementById('see'), r = b.getBoundingClientRect(); return r.height >= 44 && getComputedStyle(b).boxShadow !== 'none' && b.scrollWidth <= Math.ceil(r.width) && r.right <= innerWidth; })()"))
+            self.click('#see')
+            self.assertEqual(self.chrome.js(moving), 0)
+
     def test_nothing_moves_when_the_language_changes(self):
         boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && e.getClientRects().length).map(e => {
             const r = e.getBoundingClientRect(); return [e.tagName + ' ' + e.textContent.trim().slice(0, 30), r.left, r.top + scrollY, r.width, r.height]; }).filter(b => b[1] > -900)'''

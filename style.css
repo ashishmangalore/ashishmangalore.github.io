@@ -43,7 +43,11 @@ h1{font-size:clamp(40px,4.7vw,72px);line-height:1;letter-spacing:-.042em}
 @keyframes ring{0%,3%,18%,22%,40%,100%{transform:none;opacity:1}12%,32%{transform:scale(1.5);opacity:0}13%,33%{transform:scale(.6);opacity:0}}
 .wave{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
 .plain{display:none}.easy .list .plain{display:block;color:var(--ink)}
-#see:hover,#see[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+/* pressable like the button above, but quieter: light, raised, with a camera whose pixels blink one by one until it is used */
+#see{display:inline-flex;align-items:center;gap:10px;padding:0 20px 0 14px;min-height:46px;border:0;background:#f3f0ed;font-size:16px;font-weight:500;box-shadow:0 3px 0 #97918b,0 6px 12px rgb(19 18 20/.14);transition:transform .1s,box-shadow .1s,background .2s,color .2s}
+#see:hover{background:#fff}#see:active,#see[aria-pressed=true]{transform:translateY(3px);box-shadow:0 0 0 #97918b,0 2px 4px rgb(19 18 20/.2)}#see[aria-pressed=true]{background:var(--ink);color:#fff}
+#see span{text-align:center}#see svg{flex:none;width:28px;height:26px}#see .body{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}#see rect{fill:var(--blue)}#see[aria-pressed=true] rect{fill:var(--sky)}
+@media(prefers-reduced-motion:no-preference){#see:not(.known) rect{animation:event 2.4s var(--d) infinite}}@keyframes event{0%,30%,100%{opacity:.18}8%{opacity:1}}
 .portrait{grid-area:2/2;align-self:end;position:relative;aspect-ratio:1254/1057;width:min(100%,82svh,680px);justify-self:end;margin-top:8px;touch-action:pan-y}
 .portrait img,.portrait canvas{position:absolute;inset:0;width:100%;height:100%}
 .portrait canvas{image-rendering:pixelated;pointer-events:none}

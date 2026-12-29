@@ -44,7 +44,7 @@ const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   };
   const wake = () => raf ||= requestAnimationFrame(frame);
   btn.setAttribute('aria-pressed', false);
-  btn.onclick = () => { until = until > performance.now() ? 0 : performance.now() + 6000; wake(); };
+  btn.onclick = () => { btn.classList.add('known'); until = until > performance.now() ? 0 : performance.now() + 6000; wake(); };
   fig.addEventListener('pointermove', e => {
     if (calm.matches) return;
     if (last) {
