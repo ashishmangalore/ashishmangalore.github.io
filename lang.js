@@ -218,15 +218,18 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
   let wasEasy = null, wide = 0;
   const reserve = () => {
     const now = [german, simple], all = [...blocks].filter(e => e.isConnected), size = () => all.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
-    for (const e of all) e.style.minWidth = e.style.minHeight = '';
+    const flows = [...document.querySelectorAll('.story')]; for (const e of [...all, ...flows]) e.style.minWidth = e.style.minHeight = '';
     for (const [q, words] of WORDS) { const e = document.querySelector(q); if (!e) continue; const word = e.textContent; e.style.minWidth = ''; e.style.display = 'inline-block'; let most = 0;
       for (const s of words) { e.textContent = s; most = Math.max(most, e.getBoundingClientRect().width); } e.textContent = word; e.style.display = ''; if (most) e.style.minWidth = Math.ceil(most) + 'px'; }
     const snug = all.map(e => e.matches(SNUG));
     write(false, now[1]); const en = size(); write(true, now[1]); const de = size();
     all.forEach((e, i) => { if (snug[i] && en[i][0]) e.style.minWidth = Math.ceil(Math.max(en[i][0], de[i][0])) + 'px'; });
     /* widths first, since they decide where lines break */
-    const de2 = size(); write(false, now[1]); const en2 = size();
-    all.forEach((e, i) => { if (en2[i][1]) e.style.minHeight = Math.max(en2[i][1], de2[i][1]) + 'px'; });
+    const tall = () => flows.map(e => e.getBoundingClientRect().height);
+    const de2 = size(), deep = tall(); write(false, now[1]); const en2 = size(), high = tall();
+    all.forEach((e, i) => { if (en2[i][1] && !e.matches('.story p')) e.style.minHeight = Math.max(en2[i][1], de2[i][1]) + 'px'; });
+    /* running text keeps one gap between its paragraphs: the section as a whole keeps the room, not each paragraph */
+    flows.forEach((e, i) => { if (high[i]) e.style.minHeight = Math.max(high[i], deep[i]) + 'px'; });
     write(...now);
   };
   const set = (de, easy) => {

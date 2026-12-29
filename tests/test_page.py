@@ -314,6 +314,40 @@ class Site(unittest.TestCase):
                 data = bytes(self.chrome.js('files[0]'))
                 self.assertEqual((struct.unpack('>H', data[10:12])[0], data.count(b'MTrk')), (3, 3))
 
+    def test_the_switches_fill_the_space_below_the_drums(self):
+        box = "(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })('%s')"
+        for width, query in ((1280, ''), (1280, '?lang=de'), (800, '?lang=de'), (390, ''), (360, '?lang=de')):
+            for mode in (1, 2):
+                with self.subTest(width=width, query=query, mode=mode):
+                    self.chrome.open(self.url + query, width, 900, calm=True)
+                    self.click('#mode :nth-child(%d)' % mode)
+                    for tracks in range(6):
+                        stand, desk, mix, out = (self.chrome.js(box % q) for q in ('.stand', '.desk', '.mix', '.out'))
+                        self.assertGreaterEqual(mix[1], stand[3])
+                        self.assertGreaterEqual(out[1], desk[3])
+                        if width > 760:
+                            self.assertLess(mix[2], desk[0], 'the switches belong beside the grid')
+                            self.assertLess(mix[1] - stand[3], 40)
+                        else:
+                            self.assertGreaterEqual(mix[1], desk[3])
+                            self.assertGreaterEqual(out[1], mix[3])
+                        self.assertEqual(self.chrome.js("[...document.querySelectorAll('.mix [role=group]')].filter(g => g.scrollWidth > g.clientWidth || g.getBoundingClientRect().right > g.closest('.mix').getBoundingClientRect().right + 1).length"), 0)
+                        self.click('#more')
+
+    def test_brain_section_is_evenly_spaced(self):
+        gaps = """(() => { const all = [...document.querySelectorAll('#mind .story :is(p,figure)')], apart = list => { const b = list.map(e => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), o = e.getBoundingClientRect(); return e.matches('p') ? [o.top, o.top + Math.max(0, Math.round(t.height)), o.bottom] : [o.top, o.bottom, o.bottom]; }).sort((a, b) => a[0] - b[0]); return b.slice(1).map((x, i) => Math.round(x[0] - b[i][2])).concat(b.map(x => Math.round(x[2] - x[1]) > 8 ? 999 : 0).filter(Boolean)); };
+            return innerWidth > 1000 ? ['.words', '.sights'].map(q => apart(all.filter(e => e.closest(q)))) : [apart(all)]; })()"""
+        for query in ('', '?lang=de', '?simple=1', '?lang=de&simple=1'):
+            for width in (1920, 1440, 1280, 1010, 800, 390):
+                self.chrome.open(self.url + query, width, 900, calm=True)
+                self.chrome.js("document.getElementById('mind').open = true")
+                time.sleep(.15)
+                for column in self.chrome.js(gaps):
+                    with self.subTest(query=query, width=width, gaps=column):
+                        self.assertLessEqual(max(column) - min(column), 2)
+                        self.assertGreaterEqual(min(column), 20)
+                        self.assertLessEqual(max(column), 80)
+
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
         for query, plain, real in (('', 'Boom', 'Kick'), ('?lang=de', 'Bumm', 'Bassdrum')):
@@ -432,7 +466,7 @@ class Site(unittest.TestCase):
         rows = self.chrome.js('''[...document.querySelectorAll('#mind .story')].map(s => {
             const all = s.getBoundingClientRect(), r = [...s.children].map(e => e.getBoundingClientRect());
             return [r.some(x => x.left - all.left < 1 && x.top - all.top < 1), r.some(x => x.left - all.left > 300 && x.top - all.top < 1 && all.right - x.right < 100)]; })''')
-        self.assertEqual(rows, [[True, True]] * 2)
+        self.assertEqual(rows, [[True, True]])
 
     def test_circuit_has_room_for_its_labels(self):
         for width in (390, 1010, 1130, 1280):
@@ -470,7 +504,7 @@ class Site(unittest.TestCase):
         for width in (1100, 1280, 1600):
             self.chrome.open(self.url, width, 900, calm=True)
             self.chrome.js("document.querySelectorAll('details').forEach(d => d.open = true)")
-            edges = self.chrome.js('''['.top p', '#chip', '.scan h2', '#waves', '#mind .first > p:nth-child(3)', '#vibe', '#circuit', '#flight', '#vyoma > p', '.list li:nth-child(2)', '.dream h2', '#form'].map(q => {
+            edges = self.chrome.js('''['.top p', '#chip', '.scan h2', '#waves', '#mind .under', '#vibe', '#circuit', '#flight', '#vyoma > p', '.list li:nth-child(2)', '.dream h2', '#form'].map(q => {
                 const r = document.querySelector(q).getBoundingClientRect(); return [q, Math.round(r.left), Math.round(r.right)]; })''')
             self.assertTrue(self.chrome.js('''(() => { const box = q => document.querySelector(q).getBoundingClientRect(), p = box('.testbed p');
                 return Math.abs(p.left - box('.top h2').left) < 1 && Math.abs(p.right - box('#cloud').right) < 1 && box('#die').left > p.right; })()'''), f'testbed text is not the left column at {width}')
@@ -525,7 +559,7 @@ class Site(unittest.TestCase):
             self.assertEqual(self.chrome.js("getComputedStyle(document.querySelector('.seen')).visibility"), 'visible')
 
     def test_nothing_moves_when_the_language_changes(self):
-        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && e.getClientRects().length).map(e => {
+        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && !e.parentElement?.closest('.story') && e.getClientRects().length).map(e => {
             const r = e.getBoundingClientRect(); return [e.tagName + ' ' + e.textContent.trim().slice(0, 30), r.left, r.top + scrollY, r.width, r.height]; }).filter(b => b[1] > -900)'''
         for query in ('', '?simple=1'):
             for width in (1440, 1100, 390, 360):
