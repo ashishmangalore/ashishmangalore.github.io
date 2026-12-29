@@ -368,7 +368,18 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     kick: t => { hit(t, 52, .16, .6); noise(t, 'highpass', 3500, .02, .16); riff(t, 82.41, .11, .055); }, snare: t => { hit(t, 210, .1, .3); noise(t, 'bandpass', 2400, .2, .42); noise(t, 'highpass', 5000, .12, .15); },
     high: chord(123.47), mid: chord(98), floor: chord(82.41), hat: t => noise(t, 'highpass', 9000, .04, .15), crash: t => { noise(t, 'highpass', 4200, .9, .17); noise(t, 'bandpass', 6500, .5, .12); }
   });
-  let sound = 0; for (const p in KIT) KIT[p].play = t => SOUNDS[sound][p](t);
+  /* The milonga can be played by others too. Its four beats stay where they are; a string plays them as root, fifth, octave, fifth.
+     A plucked string is a burst of noise that goes round and round a short delay and loses its edge (Karplus and Strong). */
+  const strings = {}, pluck = (t, f, d, soft, v) => {
+    const key = f + '/' + soft; if (!strings[key]) {
+      const RATE = 44100, buffer = strings[key] = ac.createBuffer(1, Math.ceil(d * RATE), RATE), wave = buffer.getChannelData(0), period = Math.round(RATE / f); let last = 0, top = 0;
+      for (let i = 0; i < period; i++) wave[i] = last += (Math.random() * 2 - 1 - last) * soft; for (let i = period; i < wave.length; i++) wave[i] = .996 * (wave[i - period] + wave[Math.max(0, i - period - 1)]) / 2;
+      for (const x of wave) top = Math.max(top, Math.abs(x)); for (let i = 0; i < wave.length; i++) wave[i] *= Math.min(1, (wave.length - i) / 2000) / top;
+    }
+    const o = ac.createBufferSource(), g = ac.createGain(); o.buffer = strings[key]; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out); o.start(t);   // short notes, so that the gaps between the beats are heard
+  };
+  const LINE = { 0: 1, 3: 1.4983, 4: 2, 6: 1.4983 }, PLAYERS = [(t, i) => SOUNDS[0][STEPS[i]](t), (t, i) => { pluck(t, 146.83 * LINE[i], .6, .75, .5); if (i === 4) for (const f of [349.23, 440]) pluck(t, f, .5, .75, .22); }, (t, i) => pluck(t, 73.42 * LINE[i], .42, .3, .75), (t, i) => { riff(t, 73.42 * LINE[i], .26, .085); hit(t, 55, .16, .3); }];
+  let style = 0, sound = 0; for (const p in KIT) KIT[p].play = t => SOUNDS[sound][p](t);
   /* which drum each step strikes. The milonga is 3-1-2-2: steps 1, 4, 5 and 7. The hi-hat keeps time. */
   /* these four are the base of everything: they cannot be switched off, and keep the sound of the kit whatever is played on top */
   const MILONGA = [0, 3, 4, 6];
@@ -412,7 +423,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const save = () => { past.push({ sel: layers.indexOf(sel), unit, bar, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
   /* when tracks come or go, what is below glides to its new place and new tracks fade in */
   const glides = new WeakMap(), settled = change => (...a) => {
-    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('sound').parentElement, find('speed').parentElement, panel, post.parentElement]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
+    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('style').parentElement, find('sound').parentElement, find('speed').parentElement, panel, post.parentElement]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
     const before = new Map(parts().map((e, i) => [key(e, i, rows), e.getBoundingClientRect().top])); parts().forEach(e => glides.get(e)?.cancel()); change(...a);
     const n = list.children.length, all = parts(), now = all.map(e => e.getBoundingClientRect().top);
     all.forEach((e, i) => { const was = before.get(key(e, i, n)), how = { duration: 360, easing: EASE }; if (was === undefined) glides.set(e, e.animate({ opacity: [0, 1], transform: ['translateY(-10px)', 'none'] }, how)); else if (Math.abs(was - now[i]) > .5) glides.set(e, e.animate({ transform: [`translateY(${was - now[i]}px)`, 'none'] }, how)); });
@@ -474,7 +485,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   undo.onclick = settled(() => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (expert) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); });
   fresh.onclick = settled(() => { save(); wipe(); say('Cleared. Undo brings it back.'); });
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
-  const setSound = choice('sound', i => { sound = i; cards = []; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
+  const setStyle = choice('style', i => { style = i; }), setSound = choice('sound', i => { sound = i; cards = []; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => {
@@ -482,12 +493,12 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   }); build();
   /* fine enough to show every note of a layer */
   const fit = l => { const need = l.hits.some(h => h[0] % 2) ? 1 : l.hits.some(h => h[0] % 4) ? 2 : 4; if (need < unit) setNotes(Math.log2(4 / need)); };
-  /* A beat as a short code in a link: sound, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
+  /* A beat as a short code in a link: who plays the milonga and the sound in one digit, speed, the milonga, then each layer as pairs: the step, and the drum plus seven for every tick after it. */
   const GROUND = MILONGA.reduce((m, i) => m | 1 << i, 0);
-  const write = () => `${sound}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + l.hits.map(([t, p]) => (t >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (t & 3)).toString(LOOP)).join('')).join('');
+  const write = () => `${(style * 4 + sound).toString(16)}${speed}${GROUND.toString(16)}` + layers.filter(l => l.on && l.hits.length).map(l => '-' + l.hits.map(([t, p]) => (t >> 2).toString(LOOP) + (ORDER.indexOf(p) + 7 * (t & 3)).toString(LOOP)).join('')).join('');
   const read = code => {
-    if (!/^[0-3][0-2][0-9a-f]{2}(-([0-9a-v][0-9a-r]){1,896}){1,6}$/.test(code)) return false;
-    setSound(+code[0]); setSpeed(+code[1]);
+    if (!/^[0-9a-f][0-2][0-9a-f]{2}(-([0-9a-v][0-9a-r]){1,896}){1,6}$/.test(code)) return false;
+    const first = parseInt(code[0], 16); setStyle(first >> 2); setSound(first & 3); setSpeed(+code[1]);
     for (const part of code.slice(5).split('-')) fit(layer(part.match(/../g).map(h => { const k = parseInt(h[1], LOOP); return [parseInt(h[0], LOOP) * 4 + (k / 7 | 0), ORDER[k % 7]]; })));
     /* older links could add steps to the milonga itself */
     const added = STEPS.map((p, i) => [i, p]).filter(([i]) => parseInt(code.slice(2, 4), 16) & ~GROUND & 1 << i); for (const [t, p] of added) for (const b of [0, 1, 2, 3]) if (!has(layers[0], p, b * BAR + t * 4)) layers[0].hits.push([b * BAR + t * 4, p]);
@@ -508,9 +519,9 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
     for (const u of list.querySelectorAll('u')) u.style.left = percent(t);
   };
   const perform = (s, time) => {
-    const notes = [new Set(), new Set(), new Set(), new Set()], ground = MILONGA.includes(s % 8) ? STEPS[s % 8] : null; SOUNDS[0].hat(time); if (ground) SOUNDS[0][ground](time);
+    const notes = [new Set(), new Set(), new Set(), new Set()], ground = MILONGA.includes(s % 8) ? STEPS[s % 8] : null; SOUNDS[0].hat(time); if (ground) PLAYERS[style](time, s % 8);
     for (const l of layers) if (l.on) for (const [t, p] of l.hits) if (t >> 2 === s % LOOP) notes[t & 3].add(p);
-    if (!sound) notes[0].delete(ground); notes.forEach((all, q) => all.forEach(p => KIT[p].play(time + q * STEP / 4))); if (ground) notes[0].add(ground); return notes;
+    if (!sound && !style) notes[0].delete(ground); notes.forEach((all, q) => all.forEach(p => KIT[p].play(time + q * STEP / 4))); if (ground) notes[0].add(ground); return notes;
   };
   /* Files to take away, made here in the browser. Phones offer to share them, everything else downloads them. */
   const give = async (blob, name) => {
@@ -533,12 +544,12 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const score = () => {
     const KEYS = { kick: 36, snare: 38, high: 50, mid: 47, floor: 43, hat: 42, crash: 49 }, big = (v, n) => Array.from({ length: n }, (_, i) => v >> 8 * (n - 1 - i) & 255), text = s => [...s].map(c => c.charCodeAt(0)), wait = v => v < 128 ? [v] : [...wait(v >> 7).map(b => b | 128), v & 127];
     const chunk = body => [...text('MTrk'), ...big(body.length, 4), ...body], end = [0, 255, 47, 0], title = s => [0, 255, 3, s.length, ...text(s)];
-    const track = (name, hits) => {
-      const events = hits.flatMap(([t, p]) => [[t * 60, 1, KEYS[p]], [t * 60 + 50, 0, KEYS[p]]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), body = title(name); let now = 0;
-      for (const [t, on, key] of events) { body.push(...wait(t - now), on ? 0x99 : 0x89, key, on ? 100 : 0); now = t; } return chunk([...body, ...wait(TICKS * 60 - now), ...end.slice(1)]);
+    const track = (name, hits, player) => {   // player: a General MIDI instrument, or none for the drums
+      const events = hits.flatMap(([t, p]) => [[t * 60, 1, KEYS[p] || p], [t * 60 + 50, 0, KEYS[p] || p]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), body = [...title(name), ...player ? [0, 0xC0, player] : []]; let now = 0;
+      for (const [t, on, key] of events) { body.push(...wait(t - now), (on ? 0x90 : 0x80) + (player ? 0 : 9), key, on ? 100 : 0); now = t; } return chunk([...body, ...wait(TICKS * 60 - now), ...end.slice(1)]);
     };
-    const mine = layers.filter(l => l.on && l.hits.length), ground = []; for (let s = 0; s < LOOP; s++) { ground.push([s * 4, 'hat']); if (MILONGA.includes(s % 8)) ground.push([s * 4, STEPS[s % 8]]); }
-    return new Blob([new Uint8Array([...text('MThd'), ...big(6, 4), 0, 1, ...big(mine.length + 2, 2), ...big(480, 2), ...chunk([0, 255, 81, 3, ...big(Math.round(STEP * 2e6), 3), 0, 255, 88, 4, 4, 2, 24, 8, ...end]), ...track('Milonga', ground), ...mine.flatMap((l, i) => track(`Track ${i + 1}`, l.hits))])], { type: 'audio/midi' });
+    const mine = layers.filter(l => l.on && l.hits.length), ground = [], line = []; for (let s = 0; s < LOOP; s++) { ground.push([s * 4, 'hat']); if (MILONGA.includes(s % 8)) (style ? line : ground).push([s * 4, style ? [0, 50, 38, 38][style] + { 0: 0, 3: 7, 4: 12, 6: 7 }[s % 8] : STEPS[s % 8]]); }
+    return new Blob([new Uint8Array([...text('MThd'), ...big(6, 4), 0, 1, ...big(mine.length + (style ? 3 : 2), 2), ...big(480, 2), ...chunk([0, 255, 81, 3, ...big(Math.round(STEP * 2e6), 3), 0, 255, 88, 4, 4, 2, 24, 8, ...end]), ...track('Milonga', ground), ...style ? track('Milonga line', line, [0, 24, 32, 30][style]) : [], ...mine.flatMap((l, i) => track(`Track ${i + 1}`, l.hits))])], { type: 'audio/midi' });
   };
   audio.onclick = async () => { audio.disabled = true; try { await give(await render(), 'milonga-beat.wav'); say('Saved as a loop. It repeats without a gap.'); } finally { label(); } };
   midi.onclick = async () => { await give(score(), 'milonga-beat.mid'); say('Saved. Open it in any music program.'); };

@@ -115,7 +115,7 @@ const GERMAN = {
   'Yantraalaya: a letter Y made of robot joints, under a roof': 'Yantraalaya: ein Y aus Robotergelenken unter einem Dach', 'Play the milonga': 'Milonga abspielen', 'Stop': 'Stopp', 
   'A drum kit in points of light. Tap a drum to hear it, or use the keys 1 to 7.': 'Ein Schlagzeug aus Lichtpunkten. Tippen Sie auf eine Trommel, um sie zu hören, oder nutzen Sie die Tasten 1 bis 7.',
   'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', '+ Add track': '+ Spur hinzufügen', 'Notes': 'Noten', 'Start over': 'Neu beginnen', 'Undone.': 'Rückgängig gemacht.', 'Cleared. Undo brings it back.': 'Alles gelöscht. „Rückgängig“ holt es zurück.', 'Track': 'Spur', 'Remove track': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
-  'Drums': 'Drums', 'Club': 'Club', 'Kitchen': 'Küche', 'Metal': 'Metal', 'Slow': 'Langsam', 'Medium': 'Mittel', 'Fast': 'Schnell',
+  'Drums': 'Drums', 'Club': 'Club', 'Kitchen': 'Küche', 'Metal': 'Metal', 'Guitar': 'Gitarre', 'Bass': 'Bass', 'Who plays the milonga': 'Wer die Milonga spielt', 'Slow': 'Langsam', 'Medium': 'Mittel', 'Fast': 'Schnell',
   'Send me your beat': 'Beat an mich senden', 'Your beat is attached.': 'Ihr Beat ist angehängt.', 'Remove': 'Entfernen', 'Here’s a beat for you.': 'Hier ist ein Beat für Sie.',
   'The beat here is a milonga, the faster cousin of the tango.': 'Der Rhythmus hier ist eine Milonga, die schnellere Verwandte des Tangos.',
   'The beat, step by step': 'Der Beat, Schritt für Schritt', 'Mode': 'Modus', 'Beginner': 'Anfänger', 'Expert': 'Profi', 'Bars': 'Takte', 'All': 'Alle', 'Tracks': 'Spuren', 'Turn on or off:': 'An oder aus:',

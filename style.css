@@ -280,5 +280,5 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
   nav{justify-content:center}.more figcaption,.lab figure:first-child figcaption{justify-content:center}
   .lamps{justify-content:center}form label{text-align:center}
 }
-@media(max-width:480px){#sound button{padding:0 9px}}
-@media(max-width:380px){.set [role=group] button{padding:0 7px}#sound button{padding:0 5px;font-size:14px}}
+@media(max-width:480px){:is(#sound,#style) button{padding:0 9px}}
+@media(max-width:380px){.set [role=group] button{padding:0 7px}:is(#sound,#style) button{padding:0 5px;font-size:14px}}

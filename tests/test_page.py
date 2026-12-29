@@ -165,6 +165,7 @@ class Site(unittest.TestCase):
             yield self.click('#plus')
             yield cell(3, 5)
             yield self.click('#sound :nth-child(2)')
+            yield self.click('#style :nth-child(3)')
             yield self.click('#layers li:first-child .track')
             yield cell(7, 2)
             yield self.click('#undo')
@@ -202,7 +203,7 @@ class Site(unittest.TestCase):
                     self.chrome.open(self.url + query, width, 900)
                     self.assertTrue(self.chrome.until(off + ' === 0', 2), 'a mark is not on its button at the start')
                     self.assertEqual(self.chrome.js("[...document.querySelectorAll('.set [role=group]')].filter(g => g.scrollWidth > g.clientWidth).map(g => g.id)"), [], 'the buttons do not fit')
-                    self.assertEqual(self.chrome.js("document.querySelectorAll('.mark').length"), 7)
+                    self.assertEqual(self.chrome.js("document.querySelectorAll('.mark').length"), 8)
                     self.chrome.js("""(() => { const m = document.querySelector('#speed .mark'); window.path = []; document.querySelector('#speed button').click();
                         const look = () => { path.push(Math.round(m.getBoundingClientRect().x)); if (path.length < 200 && performance.now() - t < 600) requestAnimationFrame(look); }, t = performance.now(); look(); })()""")
                     self.assertTrue(self.chrome.until("new Set(path).size > 3", 2), 'it jumps')
@@ -299,6 +300,20 @@ class Site(unittest.TestCase):
         self.chrome.call('Runtime.evaluate', expression="document.querySelector('#beat').click()", userGesture=True)
         self.assertTrue(self.chrome.until("!!document.querySelector('#grid .now')", 4), 'after saving it must still play')
 
+    def test_the_milonga_changes_its_player_not_its_beat(self):
+        beats = "[...document.querySelectorAll('#grid .head')].map((d, i) => d.classList.contains('base') ? i + 1 : 0).filter(Boolean)"
+        for style in range(4):
+            with self.subTest(style=style):
+                self.chrome.open(self.url + '?beat=%x159-00v3' % (style * 4 + 1))
+                self.assertEqual(self.chrome.js("['style', 'sound'].map(i => [...document.querySelectorAll('#' + i + ' button')].findIndex(b => b.getAttribute('aria-pressed') === 'true'))"), [style, 1])
+                self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
+                self.click('#post')
+                self.assertIn('?beat=%x159-00v3#' % (style * 4 + 1), self.chrome.js("document.getElementById('form').dataset.beat"))
+                self.chrome.js("window.files = []; HTMLAnchorElement.prototype.click = function () { fetch(this.href).then(r => r.arrayBuffer()).then(b => files.push([...new Uint8Array(b)])); }; document.querySelector('#midi').click()")
+                self.assertTrue(self.chrome.until('files.length', 5))
+                data = bytes(self.chrome.js('files[0]'))
+                self.assertEqual((struct.unpack('>H', data[10:12])[0], data.count(b'MTrk')), (4, 4) if style else (3, 3))
+
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
         for query, plain, real in (('', 'Boom', 'Kick'), ('?lang=de', 'Bumm', 'Bassdrum')):
@@ -318,7 +333,7 @@ class Site(unittest.TestCase):
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)
-        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Drums', 'Club', 'Kitchen', 'Metal', 'Slow', 'Medium', 'Fast', 'Send me your beat', 'Save as audio'])
+        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Drums', 'Guitar', 'Bass', 'Metal', 'Drums', 'Club', 'Kitchen', 'Metal', 'Slow', 'Medium', 'Fast', 'Send me your beat', 'Save as audio'])
         self.show('#kit')
         self.chrome.js("window.before = " + PICTURE % 'kit')
         self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
