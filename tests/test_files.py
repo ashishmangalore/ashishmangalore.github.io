@@ -96,7 +96,7 @@ class Files(unittest.TestCase):
         tag = lambda name: re.search(r'<meta (?:property|name)="%s" content="([^"]+)"' % name, page).group(1)
         image, home = tag('og:image'), tag('og:url')
         self.assertTrue(image.startswith(home) and home.startswith('https://'), 'previews need full addresses')
-        path = os.path.join(ROOT, image[len(home):])
+        path = os.path.join(ROOT, image[len(home):].split('?')[0])
         self.assertLess(os.path.getsize(path), 300_000, 'some apps skip larger pictures')
         with open(path, 'rb') as f:
             data = f.read()
