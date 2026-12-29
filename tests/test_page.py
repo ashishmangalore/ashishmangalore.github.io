@@ -216,19 +216,32 @@ class Site(unittest.TestCase):
                 if name not in ('#waves', '#flight', '.dream h2', '.scan h2'):
                     self.assertAlmostEqual(right, edges[0][2], delta=1, msg=f'{name} ends elsewhere at {width}')
 
-    def test_projector_and_event_camera_scan_the_hand(self):
-        # with motion off the light rests half way: orange on the hand, and white events in the air by the camera
+    def test_hand_goes_from_events_to_phase_to_depth(self):
+        # fringes first, the point cloud only after processing: several orange lines at once, then none
         for width in (1280, 390):
-            self.chrome.open(self.url, width, 900, calm=True)
-            orange, events, names = self.chrome.js('''(() => {
-                const cv = document.getElementById('cloud'), g = cv.getContext('2d'), said = [], fill = g.fillText;
-                g.fillText = (t, x) => said.push([t, x >= 0 && x + g.measureText(t).width <= cv.width]);
-                document.dispatchEvent(new Event('language')); g.fillText = fill;
-                const count = (x, y, a, b, f) => { const d = g.getImageData(cv.width * x, cv.height * y, cv.width * a, cv.height * b).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += f(d[i], d[i + 1], d[i + 2], d[i + 3]); return n; };
-                return [count(0, .3, 1, .7, (r, g, b, a) => a > 200 && r > 240 && g > 140 && g < 175 && b < 80), count(.6, .22, .25, .2, (r, g, b, a) => a > 60 && r > 220 && b > 220), said]; })()''')
-            self.assertGreater(orange, 100, f'no line of light at {width}')
-            self.assertGreater(events, 5, f'no events reach the camera at {width}')
-            self.assertEqual(names, [['projector', True], ['event camera', True]])
+            self.chrome.open(self.url, width, 900)
+            self.chrome.js("document.getElementById('start').scrollIntoView({behavior: 'instant'}); document.getElementById('replay').click()")
+            seen = {}
+            until = time.time() + 14
+            while time.time() < until and 'Depth' not in seen:
+                step, lines, names, sensor = self.chrome.js('''(() => {
+                    const cv = document.getElementById('cloud'), g = cv.getContext('2d'), said = [], fill = g.fillText;
+                    g.fillText = (t, x) => said.push([t, x >= 0 && x + g.measureText(t).width <= cv.width]);
+                    document.dispatchEvent(new Event('language')); g.fillText = fill;
+                    const d = g.getImageData(0, 0, cv.width, cv.height).data, rows = [];
+                    for (let y = cv.height * .25 | 0; y < cv.height; y++) { let n = 0; for (let x = 0; x < cv.width; x++) { const i = (y * cv.width + x) * 4; n += d[i] > 200 && d[i + 2] < 120 && d[i + 3] > 200; } rows.push(n > 8); }
+                    // the opened camera, right of the middle: share of it that is lit
+                    const e = Math.min(cv.width / 360, cv.height / 270), box = g.getImageData(cv.width / 2 + 46 * e, cv.height / 2 - 34 * e, 121 * e, 90 * e).data;
+                    let lit = 0; for (let i = 0; i < box.length; i += 4) lit += box[i] > 90 && box[i + 3] > 90; const sensor = lit * 4 / box.length;
+                    return [document.querySelector('.steps .now').textContent, rows.filter((r, i) => r && !rows.slice(Math.max(0, i - 4), i).some(Boolean)).length, said, sensor]; })()''')
+                seen.setdefault(step, []).append((lines, names, sensor))
+                time.sleep(.25)
+            self.assertEqual(list(seen), ['Events', 'Phase', 'Depth'], f'at {width}')
+            self.assertGreaterEqual(max(l for l, *_ in seen['Events']), 3, f'only one line of light at {width}')
+            lit = [s for *_, s in seen['Events'][1:]]
+            self.assertTrue(0 < max(lit) < .25, f'the sensor is not sparse at {width}: {lit}')
+            self.assertEqual(seen['Depth'][-1][0], 0, f'light still on the finished hand at {width}')
+            self.assertEqual(seen['Events'][0][1], [['projector', True], ['event camera', True]])
 
     def test_sections_open_with_a_real_button(self):
         for query in ('', '?lang=de'):

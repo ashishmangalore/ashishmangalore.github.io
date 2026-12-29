@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=78">
+<link rel="stylesheet" href="style.css?v=82">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ashish Rao Mangalore","jobTitle":"AI Research Scientist","knowsAbout":["Hardware-software co-design","Compilers","Optimization","Neuromorphic computing","Robotics"],"worksFor":{"@type":"Organization","name":"Intel"},"affiliation":{"@type":"CollegeOrUniversity","name":"Technical University of Munich"},"sameAs":["https://scholar.google.com/citations?user=fqh_92EAAAAJ","https://github.com/ashishrao7","https://www.linkedin.com/in/ashish-rao-mangalore-4a888a26/"]}
 </script>
@@ -95,14 +95,15 @@
     <div class="testbed"><canvas id="die" role="img" aria-label="A small drawing of a chip in points of light, a few of its cores lighting up"></canvas><p>My testbed is Loihi&nbsp;2, Intel’s neuromorphic research chip. The questions reach further. Where should memory live, what is worth sending, and when is it better to stay silent? They matter for any machine that has to think on little energy.</p></div>
     <div class="scan" id="start">
       <div class="stage">
-        <canvas id="cloud" tabindex="0" role="img" aria-label="Three-dimensional point cloud of a hand with two fingers raised, recorded by an event camera. A projector sweeps a line of light down the hand, and the camera receives an event from every point it touches. Use the left and right arrow keys to turn it."></canvas>
+        <canvas id="cloud" tabindex="0" role="img" aria-label="A projector moves bent fringes of light over an open hand, an event camera records the changes, and their timing becomes a three-dimensional point cloud of the hand. Use the left and right arrow keys to turn it."></canvas>
         <button id="replay" type="button">Replay the scan</button>
+        <ol class="steps"><li>Events</li><li>Phase</li><li>Depth</li></ol>
       </div>
       <div class="about">
         <h2>Where it started</h2>
         <p>My early research, in 2018 and 2019, was on event cameras. They have no frames: each pixel speaks only when the light on it changes. I have since moved from the sensor to the processor, but the idea stayed with me. Compute only when something changes.</p>
-        <p>This hand is one of my recordings from then. A line of light sweeps down it for three seconds, and each point marks the moment it lit up. The depth is entirely in the timing. The work became <a href="https://doi.org/10.1109/LSP.2020.3016251">Neuromorphic fringe projection profilometry</a>, published in 2020.</p>
-        <p class="hint">The hand is a real recording; the projector and the camera are drawn in. Drag to turn it. Depth is shown uncalibrated.</p>
+        <p>Here, moving fringes of light bend over a hand. Only the pixels that see a change speak, and their timing alone reveals its shape. The work became <a href="https://doi.org/10.1109/LSP.2020.3016251">Neuromorphic fringe projection profilometry</a>, published in 2020.</p>
+        <p class="hint">A real recording, with the instruments drawn in and depth uncalibrated. Drag to turn it.</p>
       </div>
     </div>
     <details class="vyoma" id="mind">
@@ -200,7 +201,7 @@
     </svg>
     <div>
       <h2>Where it’s going</h2>
-      <p><b>Yantraalaya</b> is Sanskrit for a house of machines. My dream is a workshop where anyone can draw a machine and watch it come to life: designed, simulated, taught to move and built, all under one roof. Motors, circuits and chips included, because making those should be open to everyone too.</p>
+      <p><b>Yantraalaya</b> is Sanskrit for a house of machines. My dream is a workshop where anyone can draw a machine and watch it come to life: designed, simulated, taught to move and built. With AI, anyone could design and prototype its parts too, from motors to circuits and chips. Specialized fabs would make what a workshop cannot.</p>
       <p>I want to build it with curious people from every field, and have a lot of fun along the way. If that sounds like you, come and join me.</p>
       <p><a class="build" href="#contact">Build with me</a></p>
       <!-- When the site exists, replace the next line with: <p><a href="https://...">Visit Yantraalaya</a></p> -->
@@ -243,11 +244,11 @@
   </div>
   <p class="wrap place">Munich, Germany</p>
 </footer>
-<script src="lang.js?v=78" defer></script>
-<script src="data.js?v=78" defer></script>
-<script src="main.js?v=78" defer></script>
-<script src="robots-data.js?v=78" defer></script>
-<script src="robots.js?v=78" defer></script>
-<script src="chip.js?v=78" defer></script>
+<script src="lang.js?v=82" defer></script>
+<script src="data.js?v=82" defer></script>
+<script src="main.js?v=82" defer></script>
+<script src="robots-data.js?v=82" defer></script>
+<script src="robots.js?v=82" defer></script>
+<script src="chip.js?v=82" defer></script>
 </body>
 </html>

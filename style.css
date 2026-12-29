@@ -66,6 +66,8 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 #cloud{display:block;width:100%;aspect-ratio:4/3;cursor:grab;touch-action:pan-y}
 #cloud:active{cursor:grabbing}
 #replay{position:absolute;left:0;bottom:0;border-color:#5b585a}
+.steps{position:absolute;right:0;bottom:0;display:flex;gap:22px;min-height:44px;align-items:center;margin:0;padding:0;list-style:none;font-size:15px;color:#8a868a}
+.steps li{transition:color .3s}.steps li+li::before{content:"→";margin-right:22px;color:#5b585a}.steps .now{color:var(--pale)}
 #replay:hover{background:var(--pale);color:var(--ink)}
 .about p{margin-top:14px;color:#cfcbc9;max-width:34em}
 .about .hint{color:var(--dim)}
@@ -169,7 +171,7 @@ form button:hover{background:var(--ink);color:#fff}
   html[lang=de] nav{gap:4px 11px}html[lang=de] nav a{font-size:14px}
   .dream .wrap{grid-template-columns:minmax(0,1fr);gap:26px}.dream svg{width:130px;justify-self:start}
   .logos{gap:20px 30px;justify-content:flex-start}.logos img{height:calc(var(--h)*.74px)}
-  #replay{position:static;margin-top:6px}
+  #replay{position:static;margin-top:6px}.steps{position:static;justify-content:center}
   #q-background li{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
