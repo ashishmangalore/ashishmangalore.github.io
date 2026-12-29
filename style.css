@@ -176,7 +176,8 @@ footer h2{font-size:clamp(32px,3.9vw,56px);letter-spacing:-.035em}
 #grid{display:grid;grid-template-columns:80px repeat(8,minmax(0,1fr));gap:3px;margin-bottom:12px;text-align:left}#grid span{align-self:center;font-size:14px;line-height:1.1;color:#d5d9ff}
 #grid button{position:relative;min-width:0;min-height:36px;padding:0;border:0;border-radius:6px;background:#1322b8;touch-action:manipulation}#grid button:hover{background:#2f40ee}#grid .cur{box-shadow:inset 0 0 0 1.5px var(--sky)}
 #grid button::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border-radius:50%;background:#fff}#grid .ghost::after{width:6px;height:6px;background:#8f99ff}#grid .part::after{width:6px;height:6px}#grid [aria-pressed=true]{background:#fff}#grid [aria-pressed=true]::after{width:0}
-#grid .head{background:none;min-height:32px}#grid .head::after{width:5px;height:5px;background:#7682ff}#grid .base::after{width:14px;height:14px;background:#fff}#grid .now::after{width:12px;height:12px;background:#ff9d2e}
+#grid .lock::after{content:"";display:inline-block;width:10px;height:12px;margin-left:5px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M2.5 5V3.5a2.5 2.5 0 0 1 5 0V5' fill='none' stroke='%23d5d9ff' stroke-width='1.3'/%3E%3Crect y='5' width='10' height='7' rx='1.5' fill='%23d5d9ff'/%3E%3C/svg%3E") center/contain no-repeat}
+#grid .head{position:relative;min-height:30px}#grid .head::after{content:"";position:absolute;inset:0;margin:auto;border-radius:50%;width:5px;height:5px;background:#7682ff}#grid .base::after{width:14px;height:14px;background:#fff}#grid .now::after{width:12px;height:12px;background:#ff9d2e}
 .track b{position:absolute;inset:0 auto;background:rgb(255 255 255/.13)}.stand .opts{justify-content:center}
 form{display:grid;gap:6px}
 label{font-size:15px}

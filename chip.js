@@ -364,15 +364,15 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const at = c => (page * SIDE + c) * unit, has = (l, p, t) => l.hits.some(h => h[0] === t && h[1] === p), percent = t => t / TICKS * 100 + '%';
   /* before every change the whole beat is remembered, so that undo can take back anything, even starting over */
   const save = () => { past.push({ sel: layers.indexOf(sel), cursor, page, unit, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
-  const names = [make('span', grid)], heads = [], cells = [];
-  for (let c = 0; c < SIDE; c++) { const h = make('button', grid, 'head'); heads.push(h); h.onclick = () => { cursor = at(c); label(); }; }
+  const names = [make('span', grid, 'lock')], heads = [], cells = [];
+  for (let c = 0; c < SIDE; c++) { const h = make('b', grid, 'head'); h.setAttribute('aria-hidden', 'true'); heads.push(h); }   // the milonga: to look at, not to change
   for (const p of ROWS) { names.push(make('span', grid)); for (let c = 0; c < SIDE; c++) { const e = make('button', grid); cells.push([e, p, c]); e.onclick = () => toggle(p, at(c)); } }
   const label = () => {
     const parts = 4 / unit, bar = Math.floor(page / parts) + 1;
     tip.textContent = T(hint); where.replaceChildren(T('Bar'), ` ${bar}${parts > 1 ? ` · ${page % parts + 1}/${parts}` : ''}`); find('prev').setAttribute('aria-label', T('Back')); find('next').setAttribute('aria-label', T('Forward'));
     undo.disabled = !past.length; fresh.disabled = !layers.length; more.disabled = layers.length >= FULL; plus.disabled = layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
     names.forEach((e, i) => { e.textContent = T(i ? NAMES[ROWS[i - 1]] : 'Milonga'); });
-    heads.forEach((e, c) => { const t = at(c), on = t % 4 === 0 && MILONGA.includes(t / 4 % 8); e.className = `head${on ? ' base' : ''}${t === cursor ? ' cur' : ''}`; e.setAttribute('aria-label', `Milonga ${c + 1}`); });
+    heads.forEach((e, c) => { const t = at(c), on = t % 4 === 0 && MILONGA.includes(t / 4 % 8); e.className = `head${on ? ' base' : ''}`; });
     for (const [e, p, c] of cells) {
       const t = at(c), on = !!sel && has(sel, p, t), part = !!sel && sel.hits.some(h => h[1] === p && h[0] > t && h[0] < t + unit), ghost = layers.some(l => l !== sel && l.on && has(l, p, t));
       e.className = `${t === cursor ? 'cur ' : ''}${part ? 'part' : ghost ? 'ghost' : ''}`; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${T(NAMES[p])} ${c + 1}`);

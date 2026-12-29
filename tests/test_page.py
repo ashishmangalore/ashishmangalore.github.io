@@ -138,7 +138,7 @@ class Site(unittest.TestCase):
         cell = lambda row, col: self.click(f'#grid > :nth-child({row * 9 + col + 1})')   # row 0 is the milonga
         notes = "[...document.querySelectorAll('#layers .live i')].map(i => Math.round(parseFloat(i.style.left) / 100 * 128 - 2)).sort((a, b) => a - b)"
         self.chrome.open(self.url, 390, 900)
-        self.assertEqual(self.chrome.js("[document.querySelectorAll('#grid button').length, Math.min(...[...document.querySelectorAll('#grid button')].map(b => b.getBoundingClientRect().width)) >= 26]"), [64, True])
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#grid button').length, Math.min(...[...document.querySelectorAll('#grid button')].map(b => b.getBoundingClientRect().width)) >= 26]"), [56, True])
         cell(7, 3)
         self.assertEqual(self.chrome.js(notes), [8, 40, 72, 104], 'one tap fills all four bars')
         cell(7, 3)
@@ -229,7 +229,8 @@ class Site(unittest.TestCase):
         for query in ('', '?beat=0000-00'):
             self.chrome.open(self.url + query)
             self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
-            self.chrome.js("document.querySelectorAll('#grid button').forEach(d => d.click())")
+            self.assertEqual(self.chrome.js("document.querySelectorAll('#grid button.head').length"), 0, 'the milonga looks like something to press')
+            self.chrome.js("document.querySelectorAll('#grid button, #grid .head').forEach(d => d.click())")
             self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
         self.chrome.open(self.url + '?beat=00db-00')
         self.assertEqual(self.chrome.js("document.querySelectorAll('#layers i').length"), 9, 'a step added to the milonga in an older link is lost')
