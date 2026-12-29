@@ -150,24 +150,27 @@ footer h2{font-size:clamp(32px,3.9vw,56px);letter-spacing:-.035em}
 /* the drum game: words and controls on the left, the kit on the right, large enough for thumbs */
 .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"say stand" "desk stand";grid-template-rows:auto 1fr;gap:22px 4vw;margin-top:clamp(36px,4vw,60px);padding-top:clamp(28px,3vw,44px);border-top:1px solid #5b68f0}
 .band>p{grid-area:say;width:100%}.stand{grid-area:stand;position:relative}.desk{grid-area:desk}
-#kit{display:block;width:100%;max-width:470px;height:clamp(220px,21vw,300px);margin-inline:auto;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.taking #kit{touch-action:none}
-#count{position:absolute;inset:0 0 auto;height:clamp(220px,21vw,300px);display:grid;place-items:center;font-size:120px;font-weight:500;letter-spacing:-.04em;color:#ff9d2e;pointer-events:none;text-shadow:0 0 24px var(--blue),0 0 24px var(--blue)}
+#kit{display:block;width:100%;max-width:470px;height:clamp(220px,21vw,300px);margin-inline:auto;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.jamming #kit{touch-action:none}
 .off #tip{min-height:3.2em;margin-top:12px;text-align:center;font-size:15.5px;text-wrap:balance}
 .keys{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
 #layers{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 #layers li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
 #layers button{width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:1.5px solid #fff;font-weight:500}#layers .on{background:#fff;color:var(--blue)}#layers .drop{border-color:transparent;font-size:24px;font-weight:400;line-height:1}#layers .drop:hover{border-color:#fff}
-.track{position:relative;height:44px;border-radius:8px;background:repeating-linear-gradient(90deg,#4856ee 0 1px,transparent 1px 25%),#1322b8;overflow:hidden}.track i{position:absolute;width:6px;height:6px;margin:-3px 0 0 -1px;border-radius:50%;background:#fff}.track u{position:absolute;inset:0 auto 0 0;width:2px;background:#ff9d2e;opacity:0}.playing-now .track u{opacity:1}
+.track{position:relative;height:44px;border-radius:8px;background:repeating-linear-gradient(90deg,#4856ee 0 1px,transparent 1px 25%),#1322b8;overflow:hidden}.track i{position:absolute;width:6px;height:6px;margin:-3px 0 0 -1px;border-radius:50%;background:#fff}.track u{position:absolute;inset:0 auto 0 0;width:2px;background:#ff9d2e;opacity:0}.jamming .track u{opacity:1}
 #layers .mute-on .track{opacity:.35}
-#layers .live .track{outline:1.5px solid #ff9d2e}
+#layers .live .track{outline:1.5px solid var(--sky)}
+.keys button,.opts button,#post{border-color:#fff}.keys button:disabled,#post:disabled{opacity:.45;cursor:default}
+#more,#undo,#post{min-height:48px;padding:0 20px;font-size:16px;font-weight:500}#undo{padding-inline:14px;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+#more:hover,#post:not(:disabled):hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.opts div{display:flex;padding:3px;border-radius:26px;background:#1322b8}.opts button{border:0;min-height:44px;padding:0 13px;font-size:15px;color:#d5d9ff}.opts [aria-pressed=true]{background:#fff;color:var(--blue)}
+#post{margin:14px 0 10px;background:#fff;color:var(--blue)}#post:disabled{background:none;color:#fff}
+#tape{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:4px 6px 4px 14px;border-radius:8px;background:#1322b8;font-size:16px}#tape span{display:flex;align-items:center}#tape[hidden]{display:none}#tape button{margin-left:auto;min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:4px}
 .off p{font-size:15.5px;max-width:27em}
 .tongues{font-size:19px;margin-top:16px}.tongues :lang(hi){font-family:"Host Grotesk","Noto Sans Devanagari","Kohinoor Devanagari","Nirmala UI",sans-serif}.tongues :lang(kn){font-family:"Host Grotesk","Noto Sans Kannada","Kannada Sangam MN","Nirmala UI",sans-serif}
-#beat,#rec{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px 0 18px;border-color:#fff;font-size:16px;font-weight:500;transition:background .2s,color .2s}
+#beat{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px 0 18px;border-color:#fff;font-size:16px;font-weight:500;transition:background .2s,color .2s}
 #beat:hover,#beat.playing{background:#fff;color:var(--blue)}
 #beat b{width:0;height:0;border-left:12px solid;border-block:7.5px solid transparent}#beat.playing b{width:12px;height:12px;border:0;background:currentColor;border-radius:2px}
 #beat span{min-width:7.7em;text-align:left}
-#rec b{width:14px;height:14px;border-radius:50%;background:#ff9d2e}#rec:hover{background:#fff;color:var(--blue)}#rec[aria-pressed=true]{background:#ff9d2e;border-color:#ff9d2e;color:#17163a}#rec[aria-pressed=true] b{background:#17163a;border-radius:3px}#rec:disabled{opacity:.45;cursor:default}
-@media(prefers-reduced-motion:no-preference){#rec[aria-pressed=true] b{animation:blink 1.24s infinite}}@keyframes blink{50%{opacity:.25}}
 .pads{display:flex;margin-left:-9px}.pads button{display:grid;place-items:center;width:34px;min-height:48px;padding:0;border:0;border-radius:10px}
 .pads button::before{content:"";width:15px;height:15px;border-radius:50%;border:1.5px solid #9aa4ff;transition:transform .09s,background .15s,box-shadow .25s}
 .pads button[aria-pressed=true]::before{background:#fff;border-color:#fff}.pads button:hover::before{border-color:#fff;transform:scale(1.2)}
@@ -250,7 +253,7 @@ form button:hover{background:var(--ink);color:#fff}
   .logos li{display:grid;place-items:center;min-height:50px;width:100%}.logos img{max-width:100%;object-fit:contain}
   .dream .wrap{justify-items:center;text-align:center}.dream svg{justify-self:center;width:150px}.dream p{margin-inline:auto;text-wrap:pretty}
   .foot,.place{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
-  .off p{margin-inline:auto}.band{grid-template:"say" "stand" "desk"/minmax(0,1fr);gap:16px}.keys,.pads{justify-content:center}.pads{margin-left:0}
+  .off p{margin-inline:auto}.band{grid-template:"say" "stand" "desk"/minmax(0,1fr);gap:16px}.keys,.opts,.pads{justify-content:center}.pads{margin-left:0}
   form label{text-align:left}form button{justify-self:center;margin-top:8px}.privacy{margin-inline:auto}
   /* and all text is centred */
   .intro,main,footer{text-align:center}.intro p,main p,.off p,.privacy,.story figcaption{margin-inline:auto;text-wrap:pretty}

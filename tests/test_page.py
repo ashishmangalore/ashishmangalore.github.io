@@ -134,23 +134,60 @@ class Site(unittest.TestCase):
         time.sleep(.5)
         self.assertEqual(self.chrome.js('window.notes'), 0, 'still playing after Stop')
 
-    def test_drum_kit_plays_along_and_can_be_struck(self):
-        self.chrome.open(self.url)
+    def test_one_tap_on_a_drum_starts_a_beat_that_repeats(self):
+        self.chrome.open(self.url, 390, 900)
         self.show('#kit')
-        self.chrome.js("window.before = " + PICTURE % 'kit')
-        self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new PointerEvent('pointerdown', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
-        self.assertTrue(self.chrome.until("window.before !== " + PICTURE % 'kit', 2), 'the drum does not light up')
-        self.assertTrue(self.chrome.until("window.before === " + PICTURE % 'kit', 4), 'the kit does not come to rest')
-        self.click('#beat')
+        tap = lambda x, y: self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); for (const t of ['pointerdown', 'click']) k.dispatchEvent(new PointerEvent(t, {clientX: r.x + r.width * %s, clientY: r.y + r.height * %s, bubbles: true})); })()" % (x, y), userGesture=True)
+        rows = "[...document.querySelectorAll('#layers li')].map(l => l.querySelectorAll('i').length)"
+        tap(.5, .7)
+        self.assertEqual(self.chrome.js(rows), [1])
+        self.assertLess(self.chrome.js("parseFloat(document.querySelector('.track i').style.left)"), 3)
         self.assertTrue(self.moves('kit'))
+        for _ in range(3):
+            time.sleep(.35)
+            tap(.5, .7)
+        self.assertEqual(self.chrome.js(rows), [4])
+        self.assertTrue(self.chrome.until("!document.querySelector('#layers .live') && document.getElementById('tip').textContent.includes('looping')", 9), 'the round does not close')
+        tap(.5, .7)
+        self.assertEqual(self.chrome.js(rows), [4, 1])
+        self.click('#undo')
+        self.assertEqual(self.chrome.js(rows), [4])
+        for _ in range(5):
+            self.click('#more')
+        self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.getElementById('more').disabled]"), [6, True])
+        self.click('#layers button')
+        self.assertEqual(self.chrome.js("document.querySelector('#layers button').getAttribute('aria-pressed')"), 'false')
+        self.click('#beat')
+        self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 6)
 
-    def test_rhythm_can_be_changed(self):
-        self.chrome.open(self.url)
+    def test_a_beat_travels_with_the_message_and_plays_from_its_link(self):
+        self.chrome.open(self.url + '?beat=20d9-00v3-85#drums', 390, 900)
+        look = "[...document.querySelectorAll('#layers i')].map(i => i.style.left + i.style.top).join() + [...document.querySelectorAll('.band [aria-pressed]')].map(b => +(b.getAttribute('aria-pressed') === 'true')).join('')"
+        before = self.chrome.js(look)
+        self.assertEqual(self.chrome.js("[...document.querySelectorAll('#layers li')].map(l => l.querySelectorAll('i').length)"), [2, 1])
+        self.click('#post')
+        self.assertFalse(self.chrome.js("document.getElementById('tape').hidden"))
+        self.chrome.js("window.fetch = async (u, o) => { window.sent = JSON.parse(o.body); return {ok: true, json: async () => ({success: true})}; }; const f = document.getElementById('form'); f.elements.name.value = 'A'; f.email.value = 'a@example.com'; f.dispatchEvent(new Event('input')); const now = Date.now; Date.now = () => now() + 9000; f.requestSubmit()")
+        self.assertTrue(self.chrome.until("!!window.sent", 3))
+        link = self.chrome.js('sent.beat')
+        self.assertEqual(link, 'https://ashishmangalore.github.io/?beat=20d9-00v3-85#drums')
+        self.assertTrue(self.chrome.until("document.getElementById('tape').hidden", 3))
+        self.chrome.open(self.url + link.split('.io/')[1], 390, 900)
+        self.assertEqual(self.chrome.js(look), before)
+        for bad in ('<img>', '9999-00', '2091-zz', '2091' + '-00' * 9):
+            self.chrome.open(self.url + '?beat=' + bad, 390, 900)
+            self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0)
+
+    def test_the_milonga_is_always_the_base(self):
         beats = "[...document.querySelectorAll('.pads button')].map((d, i) => d.getAttribute('aria-pressed') === 'true' ? i + 1 : 0).filter(Boolean)"
-        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7], 'a milonga is 3-1-2-2')
-        self.click('.pads button:nth-child(5)')
-        self.click('.pads button:nth-child(8)')
-        self.assertEqual(self.chrome.js(beats), [1, 4, 7, 8])
+        self.chrome.open(self.url)
+        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
+        self.chrome.js("document.querySelectorAll('.pads button').forEach(d => d.click())")
+        self.assertEqual(self.chrome.js(beats), [1, 2, 3, 4, 5, 6, 7, 8])
+        self.chrome.js("document.querySelectorAll('.pads button').forEach(d => d.click())")
+        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
+        self.chrome.open(self.url + '?beat=0000-00')
+        self.assertEqual(self.chrome.js(beats), [1, 4, 5, 7])
 
     def test_captions_sit_under_their_drawings(self):
         for width in (390, 820, 1280):
@@ -294,27 +331,6 @@ class Site(unittest.TestCase):
                 self.assertEqual(len(sizes), 4)
                 for w, h, line, is_open in sizes:
                     self.assertTrue(w >= 140 and h >= 44 and line >= 1 and is_open, f'{(w, h, line, is_open)} at {width}{query}')
-
-    def test_beats_are_recorded_in_layers(self):
-        self.chrome.open(self.url, 390, 900)
-        self.show('#kit')
-        rows = "[...document.querySelectorAll('#layers li')].map(l => l.querySelectorAll('i').length)"
-        self.chrome.call('Runtime.evaluate', expression="document.getElementById('rec').click()", userGesture=True)   # sound needs a real tap
-        self.assertTrue(self.chrome.until("document.getElementById('count').textContent === '4'", 2), 'no count-in')
-        self.assertTrue(self.chrome.until("!!document.querySelector('#layers .live')", 5), 'recording does not begin')
-        for key in '1432':
-            self.chrome.js(f"document.body.dispatchEvent(new KeyboardEvent('keydown', {{key: '{key}', bubbles: true}}))")
-            time.sleep(.35)
-        self.assertEqual(self.chrome.js(rows), [4])
-        self.assertLess(self.chrome.js("parseFloat(document.querySelector('.track i').style.left)"), 40, 'the first take does not begin at the left')
-        self.assertTrue(self.chrome.until("document.querySelectorAll('#layers li:not(.live)').length === 1", 6), 'the take is not kept')
-        self.assertEqual(self.chrome.js("document.querySelector('#rec span').textContent"), 'Record your beat')
-        self.assertTrue(self.moves('kit'))
-        self.click('#layers button')
-        self.assertEqual(self.chrome.js("document.querySelector('#layers button').getAttribute('aria-pressed')"), 'false')
-        self.click('#layers .drop')
-        self.assertEqual(self.chrome.js(rows), [])
-        self.click('#beat')
 
     def test_sound_asks_to_play_on_a_silent_phone(self):
         self.chrome.open(self.url)

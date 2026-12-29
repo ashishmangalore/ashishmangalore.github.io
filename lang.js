@@ -31,11 +31,11 @@ const GERMAN = {
   'with OpenVINO and StableHLO, for the Loihi SDK. Lowers AI models from the framework to individual cores.': 'mit OpenVINO und StableHLO, für das Loihi SDK. Übersetzt KI-Modelle vom Framework bis auf einzelne Kerne.',
   'Simplified illustrations, not recordings of a chip.': 'Vereinfachte Darstellungen, keine Aufzeichnungen eines Chips.',
   'Replay the scan': 'Scan wiederholen',
-  'Event-based vision': 'Ereignisbasiertes Sehen',
+  'Where it started': 'Wo es begann',
   'From 2018 to 2019 I worked on event cameras. They record no frames; each pixel independently reports changes in brightness. The processors I work on now use the same principle.': 'Von 2018 bis 2019 arbeitete ich an Eventkameras. Sie nehmen keine Einzelbilder auf; jedes Pixel meldet unabhängig Helligkeitsänderungen. Die Prozessoren, an denen ich heute arbeite, nutzen dasselbe Prinzip.',
   'Fringes of light are projected onto a hand. The timing of the events gives the phase, and the phase gives depth. Published in 2020 as': 'Lichtstreifen werden auf eine Hand projiziert. Aus dem Timing der Events folgt die Phase, aus der Phase die Tiefe. Veröffentlicht 2020 als',
   'Recorded data; instruments drawn in, depth uncalibrated. Drag to rotate.': 'Echte Messdaten; Geräte eingezeichnet, Tiefe unkalibriert. Zum Drehen ziehen.', 'event camera': 'Eventkamera', 'projector': 'Projektor', 'Events': 'Events', 'Phase': 'Phase', 'Depth': 'Tiefe',
-  'Aircraft and drones': 'Flugzeuge und Drohnen', 'Project Vyoma, my college aerodesign team': 'Project Vyoma, mein Flugzeugbau-Team an der Hochschule', 'See photos': 'Fotos ansehen',
+  'Even earlier, planes and drones': 'Noch früher: Flugzeuge und Drohnen', 'Project Vyoma, my college aerodesign team': 'Project Vyoma, mein Flugzeugbau-Team an der Hochschule', 'See photos': 'Fotos ansehen',
   'From 2013 to 2016 we built drones and planes and worked on autonomous flight. I later led the avionics and worked on the feasibility study and early design of the solar plane.': 'Von 2013 bis 2016 bauten wir Drohnen und Flugzeuge und arbeiteten am autonomen Flug. Später leitete ich die Avionik und arbeitete an der Machbarkeitsstudie und am frühen Entwurf des Solarflugzeugs.',
   'The solar plane': 'Das Solarflugzeug', 'A fixed-wing on the runway': 'Ein Starrflügler auf der Startbahn', 'A camera quadrotor': 'Ein Quadrokopter mit Kamera',
   'Patents': 'Patente', 'Speaking': 'Vorträge', 'Background': 'Werdegang',
@@ -50,7 +50,7 @@ const GERMAN = {
   'Researcher, event-based 3D vision': 'Forschung, ereignisbasiertes 3D-Sehen', 'Indian Institute of Science, Bengaluru, with Prof. Chandra Sekhar Seelamantula, Department of Electrical Engineering': 'Indian Institute of Science, Bengaluru, bei Prof. Chandra Sekhar Seelamantula, Department of Electrical Engineering',
   'Associate software engineer': 'Softwareentwicklung', 'Avionics lead, Project Vyoma': 'Leitung Avionik, Project Vyoma', 'Student aerodesign team, R.V. College of Engineering.': 'Studentisches Flugzeugbau-Team, R.V. College of Engineering.', 'See the planes': 'Zu den Flugzeugen',
   'BE Electrical and Electronics Engineering': 'BE Elektrotechnik und Elektronik', 'Deutschlandstipendium, TU Munich': 'Deutschlandstipendium, TU München', 'First place, IEEE Brain prize, BR41N.IO brain-computer interface hackathon': 'Erster Platz, IEEE-Brain-Preis, BR41N.IO-Hackathon für Gehirn-Computer-Schnittstellen',
-  'What I want to build': 'Was ich aufbauen möchte',
+  'Where it’s going': 'Wohin es geht',
   'is Sanskrit for a house of machines: a workshop where anyone can take a machine from a drawing to simulation, training and a working build. Parts can be designed and prototyped there too, from motors to circuits and chips. Specialized fabs would make the rest.': 'ist Sanskrit für ein Haus der Maschinen: eine Werkstatt, in der jeder Mensch eine Maschine von der Zeichnung über Simulation und Training bis zum fertigen Bau bringen kann. Auch Teile lassen sich dort entwerfen und als Prototyp bauen, von Motoren über Schaltungen bis zu Chips. Den Rest würden spezialisierte Fabriken fertigen.',
   'I want to build it with curious people from every field, and have fun doing it.': 'Ich möchte sie mit neugierigen Menschen aus allen Fachrichtungen aufbauen und Spaß dabei haben.',
   'Build with me': 'Mitbauen',
@@ -60,7 +60,7 @@ const GERMAN = {
   'Write to me in English,': 'Schreiben Sie mir auf Englisch,', 'or': 'oder',
   'Outside work: tango, poetry and drums.': 'Außerhalb der Arbeit: Tango, Lyrik und Schlagzeug.',
   'Name': 'Name', 'Your email': 'Ihre E-Mail', 'Message': 'Nachricht', 'Leave empty': 'Leer lassen',
-  'Your name, email address and message reach me through the form service Web3Forms. I use them only to reply.': 'Ihr Name, Ihre E-Mail-Adresse und Ihre Nachricht erreichen mich über den Formulardienst Web3Forms. Ich verwende sie nur, um zu antworten.',
+  'Your name, email address, message and any attached beat reach me through the form service Web3Forms. I use them only to reply.': 'Ihr Name, Ihre E-Mail-Adresse, Ihre Nachricht und ein angehängter Beat erreichen mich über den Formulardienst Web3Forms. Ich verwende sie nur, um zu antworten.',
   'Send message': 'Nachricht senden', 'Munich, Germany': 'München, Deutschland',
   'Testbed: Loihi 2, Intel’s neuromorphic research chip. The underlying questions, memory placement and sparse communication, apply to any low-power accelerator.': 'Testplattform: Loihi 2, Intels neuromorpher Forschungschip. Die Grundfragen, Speicherplatzierung und sparsame Kommunikation, stellen sich bei jedem energieeffizienten Beschleuniger.',
   'A small drawing of a chip in points of light, a few of its cores lighting up': 'Eine kleine Zeichnung eines Chips aus Lichtpunkten, einige seiner Kerne leuchten auf',
@@ -83,8 +83,8 @@ const GERMAN = {
   'A desk lamp glowing blue beside a screen of live EEG signals': 'Eine blau leuchtende Schreibtischlampe neben einem Bildschirm mit EEG-Signalen in Echtzeit',
   'The same lamp glowing white': 'Dieselbe Lampe, weiß leuchtend',
   'The same lamp glowing purple': 'Dieselbe Lampe, violett leuchtend',
-  'Neuroengineering': 'Neuroengineering',
-  'Brain-computer interfaces and neural circuits': 'Gehirn-Computer-Schnittstellen und neuronale Schaltkreise',
+  'Then, the brain itself': 'Dann das Gehirn selbst',
+  'Neuroengineering and brain-computer interfaces': 'Neuroengineering und Gehirn-Computer-Schnittstellen',
   'Read more': 'Mehr lesen',
   'See the brain work': 'Zur Arbeit am Gehirn',
   'Technical University of Munich. Thesis: Quadratic Programming on Neuromorphic Systems.': 'Technische Universität München. Masterarbeit: Quadratic Programming on Neuromorphic Systems.',
@@ -112,14 +112,19 @@ const GERMAN = {
   'The solar plane on sandy ground, its long wing covered in solar cells': 'Das Solarflugzeug auf sandigem Boden, die lange Tragfläche mit Solarzellen bedeckt', 'A fixed-wing plane on a runway': 'Ein Starrflügelflugzeug auf einer Startbahn', 'A quadrotor at night, carrying a camera': 'Ein Quadrokopter mit Kamera bei Nacht',
   'Where I have worked and studied': 'Wo ich gearbeitet und studiert habe', 'German Aerospace Center (DLR)': 'Deutsches Zentrum für Luft- und Raumfahrt (DLR)', 'Max Planck Society': 'Max-Planck-Gesellschaft',
   'Yantraalaya: a letter Y made of robot joints, under a roof': 'Yantraalaya: ein Y aus Robotergelenken unter einem Dach', 'Play the milonga': 'Milonga abspielen', 'Stop': 'Stopp', 'Step': 'Schritt', 'The rhythm, in eight steps': 'Der Rhythmus in acht Schritten',
-  'The milonga in eight steps. Tap a dot to add or remove a beat.': 'Die Milonga in acht Schritten. Tippen Sie auf einen Punkt, um einen Schlag hinzuzufügen oder zu entfernen.',
+  'The milonga is always the base. Tap an empty dot to add to it.': 'Die Milonga ist immer die Basis. Tippen Sie auf einen leeren Punkt, um sie zu ergänzen.',
   'A drum kit in points of light. Tap a drum to play it, or use the keys 1 to 7.': 'Ein Schlagzeug aus Lichtpunkten. Tippen Sie auf eine Trommel, um sie zu spielen, oder nutzen Sie die Tasten 1 bis 7.',
-  'Record your beat': 'Beat aufnehmen', 'Finish': 'Fertig', 'Layer': 'Spur', 'Remove layer': 'Spur entfernen',
-  'Press record, wait for the count, then tap the drums.': 'Aufnahme starten, Einzählen abwarten, dann trommeln.',
-  'Get ready.': 'Gleich geht es los.', 'Recording four bars. Tap the drums.': 'Vier Takte werden aufgenommen. Jetzt trommeln.',
-  'No beats recorded. Tap the drums after the count.': 'Nichts aufgenommen. Bitte nach dem Einzählen trommeln.',
-  'Layer added. Record another, or tap its number to mute it.': 'Spur hinzugefügt. Weitere aufnehmen oder per Nummer stumm schalten.',
-  'Five layers is the limit. Remove one to record another.': 'Mehr als fünf Spuren gehen nicht. Bitte erst eine entfernen.',
+  'Surprise me': 'Überrasch mich', 'Undo': 'Rückgängig', 'Layer': 'Spur', 'Remove layer': 'Spur entfernen', 'Sound': 'Klang', 'Speed': 'Tempo',
+  'Drums': 'Schlagzeug', 'Club': 'Club', 'Kitchen': 'Küche', 'Slow': 'Langsam', 'Medium': 'Mittel', 'Fast': 'Schnell',
+  'Send me your beat': 'Beat an mich senden', 'Your beat is attached.': 'Ihr Beat ist angehängt.', 'Remove': 'Entfernen', 'Here’s a beat for you.': 'Hier ist ein Beat für Sie.',
+  'Tap any drum to start.': 'Tippen Sie auf eine Trommel, um zu starten.',
+  'Tap the drums. Every hit repeats by itself.': 'Trommeln Sie mit. Jeder Schlag wiederholt sich von selbst.',
+  'Keep tapping. It all comes back in a moment.': 'Weiter so. Gleich kommt alles wieder.',
+  'Your beat is looping. Add more on top, or change the sound.': 'Ihr Beat läuft in Schleife. Spielen Sie mehr dazu, oder ändern Sie den Klang.',
+  'New pattern added. Play along.': 'Neues Muster hinzugefügt. Spielen Sie mit.',
+  'Six layers is the limit. Remove one to add more.': 'Mehr als sechs Spuren gehen nicht. Bitte erst eine entfernen.',
+  'Your beat stays here until you leave the page.': 'Ihr Beat bleibt, bis Sie die Seite verlassen.',
+  'Somebody made this beat. Press play to hear it.': 'Diesen Beat hat jemand gemacht. Zum Anhören auf Abspielen tippen.',
   /* drawn or shown by the scripts */
   'target': 'Soll', 'plan': 'Plan', 'limit': 'Grenze', 'conflicts, falling': 'Konflikte, sinkend',
   'That email address looks incomplete.': 'Diese E-Mail-Adresse sieht unvollständig aus.', 'Please fill in all three fields.': 'Bitte füllen Sie alle drei Felder aus.', 'Thank you.': 'Danke.', 'Sending…': 'Wird gesendet …',
@@ -131,8 +136,6 @@ const GERMAN = {
 /* The simple version, in both languages: [English, German]. Keys are again the English texts as they appear on the page. Anything not listed stays as it is. */
 const SIMPLE = {
   'Illustration. The arrow is the command; when the exoskeleton moves against it (orange), the EEG shows an error-related potential.': ['The arrow is the command. When the exoskeleton moves the other way (orange), the brain notices and the waves swing. A drawing, not a recording.', 'Der Pfeil ist der Befehl. Bewegt sich das Exoskelett in die andere Richtung (orange), bemerkt das Gehirn es, und die Wellen schlagen aus. Eine Zeichnung, keine Aufzeichnung.'],
-  'Neuroengineering': ['The brain', 'Das Gehirn'],
-  'Event-based vision': ['A camera that sees change', 'Eine Kamera, die Veränderung sieht'],
   'I co-design algorithms, compilers and event-driven chips for physical AI: real-time planning, optimization and control at low energy.': ['I help robots think fast without using much energy. To do that, I design the chip and the software that runs on it together, so each suits the other.', 'Ich helfe Robotern, schnell zu denken und dabei wenig Energie zu verbrauchen. Dafür entwickle ich den Chip und seine Software gemeinsam, damit beide zueinander passen.'],
   'Show only the pixels that change': ['Show only what changes', 'Nur Veränderungen zeigen'],
   'Event-driven computing for physical AI': ['Brain-inspired chips for robots', 'Chips nach dem Vorbild des Gehirns, für Roboter'],
@@ -161,7 +164,7 @@ const SIMPLE = {
   'Events': ['Flashes', 'Blitze'], 'Phase': ['Timing', 'Zeitpunkt'], 'Depth': ['Shape', 'Form'],
   'Recorded data; instruments drawn in, depth uncalibrated. Drag to rotate.': ['A real recording, with the projector and the camera drawn in. Drag to turn it.', 'Eine echte Aufnahme, Projektor und Kamera sind dazugezeichnet. Zum Drehen ziehen.'],
   'event camera': ['special camera', 'Spezialkamera'],
-  'Brain-computer interfaces and neural circuits': ['Connecting brains and machines', 'Gehirn und Maschine verbinden'],
+  'Neuroengineering and brain-computer interfaces': ['Connecting brains and machines', 'Gehirn und Maschine verbinden'],
   'With colleagues I studied how the brain responds when an exoskeleton moves the wrong way. A mobile EEG headset detected the response in people watching the exoskeleton; results while wearing it were inconclusive. Published in 2021 as': ['My own work was on ways for brains and machines to understand each other. When something goes wrong, the brain reacts within a fraction of a second. With colleagues I found that a light headset can pick up that reaction when someone watches a robotic arm brace move the wrong way. A machine could use it to correct itself. Published in 2021 as', 'Ich selbst arbeitete daran, dass Gehirn und Maschine einander verstehen. Wenn etwas schiefgeht, reagiert das Gehirn im Bruchteil einer Sekunde. Gemeinsam mit anderen fand ich heraus, dass ein leichtes Headset diese Reaktion erfassen kann, wenn jemand zusieht, wie sich eine Roboterschiene für den Arm falsch bewegt. Eine Maschine könnte sich damit selbst korrigieren. Veröffentlicht 2021 als'],
   'At the Max Planck Institute for Brain Research I modelled how a small cortical circuit learns its connections while staying stable and suppressing noise. I also joined a TU Munich lab project for the Cybathlon, a competition for people with disabilities using assistive technology.': ['At the Max Planck Institute for Brain Research I used computer models to ask how a small piece of the brain can teach itself without getting out of control. I also joined a project for the Cybathlon, where people with disabilities compete using assistive technology.', 'Am Max-Planck-Institut für Hirnforschung ging ich mit Computermodellen der Frage nach, wie ein kleines Stück Gehirn sich selbst etwas beibringen kann, ohne außer Kontrolle zu geraten. Außerdem arbeitete ich an einem Projekt für den Cybathlon mit, bei dem Menschen mit Behinderungen mit technischen Hilfsmitteln antreten.'],
   'My 2020 report for Max Planck proposed implementing such circuits on neuromorphic chips. My master’s thesis, Quadratic Programming on Neuromorphic Systems, was the start of my work on that hardware.': ['In 2020 I suggested building chips that work like these brain circuits. For my master’s thesis I worked on such a chip, and I have worked on them since.', '2020 schlug ich vor, Chips zu bauen, die wie diese Schaltkreise im Gehirn arbeiten. In meiner Masterarbeit forschte ich an einem solchen Chip, und das tue ich bis heute.'],
@@ -185,7 +188,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
 {
   const root = document.documentElement, button = document.getElementById('lang'), plain = document.getElementById('simple'), texts = [], labels = [], tidy = s => s.replace(/[ \u00a0\n\t]+/g, ' ').trim();
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (tidy(n.data) && !p.closest('script,style,#lang,#simple,#pause,#beat,#rec,#tip,#count,#layers,#said,.tongues [lang]')) texts.push([n, n.data, tidy(n.data)]); }
+  while (walk.nextNode()) { const n = walk.currentNode, p = n.parentElement; if (tidy(n.data) && !p.closest('script,style,#lang,#simple,#pause,#beat,#tip,#layers,#said,.tongues [lang]')) texts.push([n, n.data, tidy(n.data)]); }
   for (const e of document.querySelectorAll('[aria-label],[alt]')) for (const a of ['aria-label', 'alt']) if (e.getAttribute(a) && e !== button) labels.push([e, a, e.getAttribute(a)]);
   const write = (de, easy) => {
     german = de; simple = easy; root.lang = de ? 'de' : 'en';
@@ -203,7 +206,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     const line = document.createElement('x-line'); line.style.display = 'block'; e.prepend(line); line.append(...run); blocks.add(line);
   }
   const SNUG = 'nav a,button,#see>span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
-    ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Play the milonga', 'Stop', 'Milonga abspielen', 'Stopp']], ['#rec>span', ['Record your beat', 'Finish', 'Beat aufnehmen', 'Fertig']]];
+    ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Play the milonga', 'Stop', 'Milonga abspielen', 'Stopp']]];
   let wasEasy = null, wide = 0;
   const reserve = () => {
     const now = [german, simple], all = [...blocks].filter(e => e.isConnected), size = () => all.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });

@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=89">
+<link rel="stylesheet" href="style.css?v=90">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ashish Rao Mangalore","jobTitle":"AI Research Scientist","knowsAbout":["Hardware-software co-design","Compilers","Optimization","Neuromorphic computing","Robotics"],"worksFor":{"@type":"Organization","name":"Intel"},"affiliation":{"@type":"CollegeOrUniversity","name":"Technical University of Munich"},"sameAs":["https://scholar.google.com/citations?user=fqh_92EAAAAJ","https://github.com/ashishrao7","https://www.linkedin.com/in/ashish-rao-mangalore-4a888a26/"]}
 </script>
@@ -101,7 +101,7 @@
         <ol class="steps"><li>Events</li><li>Phase</li><li>Depth</li></ol>
       </div>
       <div class="about">
-        <h2>Event-based vision</h2>
+        <h2>Where it started</h2>
         <p>From 2018 to 2019 I worked on event cameras. They record no frames; each pixel independently reports changes in brightness. The processors I work on now use the same principle.</p>
         <p>Fringes of light are projected onto a hand. The timing of the events gives the phase, and the phase gives depth. Published in 2020 as <a href="https://doi.org/10.1109/LSP.2020.3016251">Neuromorphic fringe projection profilometry</a>.</p>
         <p class="hint">Recorded data; instruments drawn in, depth uncalibrated. Drag to rotate.</p>
@@ -109,7 +109,7 @@
     </div>
     <details class="vyoma" id="mind">
       <summary>
-        <span><b>Neuroengineering</b><br>Brain-computer interfaces and neural circuits</span>
+        <span><b>Then, the brain itself</b><br>Neuroengineering and brain-computer interfaces</span>
         <canvas id="waves" role="img" aria-label="An elbow exoskeleton, a head seen from above and its brain waves, drawn in points of light. When the exoskeleton moves against its command, the waves swing."></canvas>
         <i>Read more</i>
       </summary>
@@ -129,7 +129,7 @@
     </details>
     <details class="vyoma" id="vyoma">
       <summary>
-        <span><b>Aircraft and drones</b><br>Project Vyoma, my college aerodesign team</span>
+        <span><b>Even earlier, planes and drones</b><br>Project Vyoma, my college aerodesign team</span>
         <canvas id="flight" role="img" aria-label="A solar-powered model plane and a drone, drawn in points of light, flying across a field of pixels that light up as it passes"></canvas>
         <i>See photos</i>
       </summary>
@@ -201,7 +201,7 @@
       <circle class="hub" cx="256" cy="332" r="42"/><circle cx="256" cy="332" r="21"/>
     </svg>
     <div>
-      <h2>What I want to build</h2>
+      <h2>Where it’s going</h2>
       <p><b>Yantraalaya</b> is Sanskrit for a house of machines: a workshop where anyone can take a machine from a drawing to simulation, training and a working build. Parts can be designed and prototyped there too, from motors to circuits and chips. Specialized fabs would make the rest.</p>
       <p>I want to build it with curious people from every field, and have fun doing it.</p>
       <p><a class="build" href="#contact">Build with me</a></p>
@@ -225,36 +225,38 @@
     </div>
     <!-- The access key from web3forms.com is made to be public; the email address stays with them. -->
     <form id="form" data-endpoint="https://api.web3forms.com/submit" data-key="82b18abe-1cd1-4b5b-8b0f-5898375e3f7a" novalidate>
+      <div id="tape" hidden><span>Your beat is attached.</span><button type="button">Remove</button></div>
       <label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required maxlength="100">
       <label for="f-mail">Your email</label><input id="f-mail" name="email" type="email" autocomplete="email" required maxlength="200">
       <label for="f-text">Message</label><textarea id="f-text" name="message" rows="4" required maxlength="4000"></textarea>
       <div class="trap" aria-hidden="true"><label for="f-site">Leave empty</label><input id="f-site" name="_gotcha" tabindex="-1" autocomplete="off"></div>
       <button type="submit">Send message</button>
       <p id="said" role="status"></p>
-      <p class="privacy">Your name, email address and message reach me through the form service Web3Forms. I use them only to reply.</p>
+      <p class="privacy">Your name, email address, message and any attached beat reach me through the form service Web3Forms. I use them only to reply.</p>
     </form>
   </div>
-  <div class="wrap"><div class="off band">
+  <div class="wrap"><div class="off band" id="drums">
     <p>Outside work: tango, poetry and drums.</p>
     <div class="stand">
       <canvas id="kit" tabindex="0" role="img" aria-label="A drum kit in points of light. Tap a drum to play it, or use the keys 1 to 7."></canvas>
-      <b id="count" aria-hidden="true"></b>
       <p id="tip" role="status"></p>
     </div>
     <div class="desk">
-      <div class="keys"><button id="beat" type="button"><b aria-hidden="true"></b><span>Play the milonga</span></button><button id="rec" type="button"><b aria-hidden="true"></b><span>Record your beat</span></button></div>
-      <div class="pads" role="group" aria-label="The rhythm, in eight steps"><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
-      <p class="how">The milonga in eight steps. Tap a dot to add or remove a beat.</p>
+      <div class="keys"><button id="beat" type="button"><b aria-hidden="true"></b><span>Play the milonga</span></button><button id="more" type="button">Surprise me</button><button id="undo" type="button" disabled>Undo</button></div>
+      <div class="opts"><div role="group" aria-label="Sound" id="sound"><button type="button" aria-pressed="true">Drums</button><button type="button" aria-pressed="false">Club</button><button type="button" aria-pressed="false">Kitchen</button></div><div role="group" aria-label="Speed" id="speed"><button type="button" aria-pressed="false">Slow</button><button type="button" aria-pressed="true">Medium</button><button type="button" aria-pressed="false">Fast</button></div></div>
       <ol id="layers"></ol>
+      <button id="post" type="button" disabled>Send me your beat</button>
+      <div class="pads" role="group" aria-label="The rhythm, in eight steps"><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
+      <p class="how">The milonga is always the base. Tap an empty dot to add to it.</p>
     </div>
   </div></div>
   <p class="wrap place">Munich, Germany</p>
 </footer>
-<script src="lang.js?v=89" defer></script>
-<script src="data.js?v=89" defer></script>
-<script src="main.js?v=89" defer></script>
-<script src="robots-data.js?v=89" defer></script>
-<script src="robots.js?v=89" defer></script>
-<script src="chip.js?v=89" defer></script>
+<script src="lang.js?v=90" defer></script>
+<script src="data.js?v=90" defer></script>
+<script src="main.js?v=90" defer></script>
+<script src="robots-data.js?v=90" defer></script>
+<script src="robots.js?v=90" defer></script>
+<script src="chip.js?v=90" defer></script>
 </body>
 </html>
