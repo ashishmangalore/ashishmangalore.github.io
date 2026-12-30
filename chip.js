@@ -401,7 +401,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>';
   const label = () => {
     if (sel && sel.kit !== sound) setSound(sel.kit);   // the one control for sound belongs to the layer at hand
-    find('whose').hidden = !!sel; find('which').hidden = !sel; find('which').textContent = sel ? `${T('Track')} ${layers.indexOf(sel) + 1}` : '';
+    find('whose').hidden = !!sel; find('which').hidden = !sel; find('which').textContent = sel ? `${T('Layer')} ${layers.indexOf(sel) + 1}` : '';
     /* nothing to undo, keep or send yet: a beginner sees only the drums and the squares */
     for (const e of [undo.parentElement, list.parentElement.parentElement, post.parentElement]) e.hidden = !past.length && !layers.length;
     tip.textContent = T(hint); undo.disabled = !past.length; more.disabled = layers.length >= FULL && layers.every(l => l.hits.length); fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = audio.disabled = midi.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
@@ -412,7 +412,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
       e.className = (part ? 'part' : ghost ? 'ghost' : '') + four; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${called(p)} ${c + 1}`);
     }
     layers.forEach((l, i) => {
-      const [m, track, x, kit] = l.row.children; kit.textContent = `${i + 1} · ${T(KITS[l.kit])}`; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Track')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove track')} ${i + 1}`);
+      const [m, track, x, kit] = l.row.children; kit.textContent = `${i + 1} · ${T(KITS[l.kit])}`; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Layer')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove layer')} ${i + 1}`);
       const line = track.firstChild; track.replaceChildren(line); if (l === sel && bar >= 0) { const w = make('b', track); w.style.left = percent(bar * BAR); w.style.width = '25%'; }
       for (const [t, p] of l.hits) { const d = make('i', track, t % 4 ? 'fine' : ''); d.style.left = percent(t + 2); d.style.top = 12 + ROWS.indexOf(p) * 12.7 + '%'; }
     });
@@ -449,9 +449,9 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
       if (!cards.length) cards = [...(sound === 3 ? HEAVY : CARDS)].sort(() => Math.random() - .5); const free = layers.find(l => !l.hits.length), card = cards.pop(); if (free) sel = free; else layer();
       for (const p in card) for (const s of card[p]) add(p, at(0) + s * 4);
     }
-    if (!timer) go(); say(layers.length < FULL ? 'Surprise! Tap again to add another track.' : 'Six tracks, all full. Undo or remove one to add more.');
+    if (!timer) go(); say(layers.length < FULL ? 'Surprise! Tap again to add another layer.' : 'Six layers, all full. Undo or remove one to add more.');
   });
-  plus.onclick = settled(() => { save(); layer(); say('New track. It plays on top of the others.'); });
+  plus.onclick = settled(() => { save(); layer(); say('New layer. It plays on top of the others.'); });
   undo.onclick = settled(() => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits, o.kit).on = o.on; sel = layers[was.sel] || null; if (expert) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); });
   fresh.onclick = settled(() => { save(); wipe(); say('Cleared. Undo brings it back.'); });
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
@@ -562,7 +562,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
       for (const [t, on, key] of events) { body.push(...wait(t - now), on ? 0x99 : 0x89, key, on ? 100 : 0); now = t; } return chunk([...body, ...wait(TICKS * 60 - now), ...end.slice(1)]);
     };
     const mine = layers.filter(l => l.on && l.hits.length), ground = []; for (let s = 0; s < LOOP; s++) { ground.push([s * 4, 'hat']); if (MILONGA.includes(s % 8)) ground.push([s * 4, STEPS[s % 8]]); }
-    return new Blob([new Uint8Array([...text('MThd'), ...big(6, 4), 0, 1, ...big(mine.length + 2, 2), ...big(480, 2), ...chunk([0, 255, 81, 3, ...big(Math.round(STEP * 2e6), 3), 0, 255, 88, 4, 4, 2, 24, 8, ...end]), ...track('Milonga', ground), ...mine.flatMap((l, i) => track(`Track ${i + 1}`, l.hits))])], { type: 'audio/midi' });
+    return new Blob([new Uint8Array([...text('MThd'), ...big(6, 4), 0, 1, ...big(mine.length + 2, 2), ...big(480, 2), ...chunk([0, 255, 81, 3, ...big(Math.round(STEP * 2e6), 3), 0, 255, 88, 4, 4, 2, 24, 8, ...end]), ...track('Milonga', ground), ...mine.flatMap((l, i) => track(`Layer ${i + 1}`, l.hits))])], { type: 'audio/midi' });
   };
   audio.onclick = async () => { audio.disabled = true; try { await give(await render(), 'milonga-beat.wav'); say('Saved as a loop. It repeats without a gap.'); } catch { say(LOST); } finally { label(); } };
   midi.onclick = async () => { await give(score(), 'milonga-beat.mid'); say('Saved. Open it in any music program.'); };
