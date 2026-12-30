@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=123">
+<link rel="stylesheet" href="style.css?v=124">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfilePage","url":"https://ashishmangalore.github.io/","name":"Ashish Rao Mangalore","inLanguage":["en","de"],"mainEntity":{"@type":"Person","@id":"https://ashishmangalore.github.io/#me","name":"Ashish Rao Mangalore","alternateName":"Ashish Mangalore","url":"https://ashishmangalore.github.io/","image":"https://ashishmangalore.github.io/assets/portrait-1254.webp","jobTitle":"AI Research Scientist","knowsAbout":["Hardware-software co-design","Compilers","Optimization","Neuromorphic computing","Robotics"],"worksFor":{"@type":"Organization","name":"Intel"},"affiliation":{"@type":"CollegeOrUniversity","name":"Technical University of Munich"},"sameAs":["https://scholar.google.com/citations?user=fqh_92EAAAAJ","https://github.com/ashishrao7","https://www.linkedin.com/in/ashish-rao-mangalore-4a888a26/"]}}
 </script>
@@ -61,13 +61,14 @@
       <h2>Event-driven computing for physical AI</h2>
       <p>The target is a spatial dataflow architecture: many small cores with local memory that compute only when a message arrives. I work on the algorithms and the compiler, and help design the hardware.</p>
     </div>
-    <!-- only in the simple version: the whole story in four short parts -->
+    <!-- only in the simple version: the whole story in short parts -->
     <div class="gist">
       <div><h3>What is hard</h3><p>A robot has to think while it moves, hundreds of times a second. An ordinary computer needs a lot of power for that, and a robot has only its battery.</p></div>
       <div><h3>The idea</h3><p>Your brain needs only about as much power as the lamp in your fridge. One reason is that most of its cells rest until there is something to do. A computer can be built like that too.</p></div>
       <div><h3>My part</h3><p>I work out how a robot’s problems can be split into small tasks for many such cells, and write the instructions. I also help design the tiny computers.</p></div>
-      <div><h3>What it is good for</h3><p>Robots that react faster and run longer before they have to be charged. Further down are five things I work on for that.</p></div>
+      <div><h3>What it is good for</h3><p>Robots that react faster and run longer before they have to be charged.</p></div>
       <div><h3>Do these robots have a will of their own?</h3><p>The ones I work with do not. People set the goal and the limits, and the robot works out how to get there, much as a calculator works out a sum. Whether that will ever be different, nobody can say for sure. What we use robots for is up to us.</p></div>
+      <div><h3>Why these five puzzles</h3><p>A robot has to move, reach, find its way and choose, and someone has to translate all that for the tiny computer. These puzzles are made of many small decisions that depend on each other. That suits a computer made of many small cells.</p></div>
     </div>
     <div class="tabs" role="tablist" aria-label="Problems" id="problems">
       <button role="tab" type="button" id="t-control" aria-controls="p-control" aria-selected="true">Control</button>
@@ -82,23 +83,23 @@
     </div>
     <div class="panels">
       <div role="tabpanel" id="p-control" aria-labelledby="t-control">
-        <div><h3>Model predictive control</h3><p>A quadratic program over a receding horizon, re-solved every few milliseconds under hard constraints. Each column of cores holds one time step and sends only when its variables change. Applied to humanoids, quadrupeds and quadrotors.</p><p class="role"><b>My role</b> Project lead and main developer, from concept to implementation.</p></div>
+        <div><h3>Model predictive control</h3><p>A quadratic program over a receding horizon, re-solved every few milliseconds under hard constraints. Each column of cores holds one time step and sends only when its variables change. Applied to humanoids, quadrupeds and quadrotors.</p><p class="why"><b>Why it is hard</b> Every step changes all the steps after it, and the robot must not ask too much of its motors. And it has to decide while it is already moving.</p><p class="why"><b>Why it matters</b> A robot that plans too slowly stumbles. One that plans fast can catch itself when it gets a push.</p><p class="role"><b>My role</b> Project lead and main developer, from concept to implementation.</p></div>
         <div class="proof"><b>&gt;100×</b><p>lower energy-delay product than OSQP on laptop and embedded CPUs and a desktop GPU, solving in under 10&nbsp;ms on Loihi&nbsp;2. <a href="https://arxiv.org/abs/2401.14885">Paper</a>. Next: closing the loop on a physical robot. More soon.</p></div>
       </div>
       <div role="tabpanel" id="p-motion" aria-labelledby="t-motion" hidden>
-        <div><h3>Motion planning</h3><p>Fast, collision-free motion in tight, cluttered spaces. Current focus: AIMM, a mobile manipulator, at a workbench.</p><p class="role"><b>My role</b> Project lead and main developer, from concept to implementation.</p></div>
+        <div><h3>Motion planning</h3><p>Fast, collision-free motion in tight, cluttered spaces. Current focus: AIMM, a mobile manipulator, at a workbench.</p><p class="why"><b>Why it is hard</b> The arm can reach the cup in countless ways, and many of them knock something over. The robot has to find a good one quickly, because things on the table move.</p><p class="why"><b>Why it matters</b> Only a robot that moves safely can work close to people, in a kitchen or a workshop.</p><p class="role"><b>My role</b> Project lead and main developer, from concept to implementation.</p></div>
         <div class="proof"><p>Work in progress. More soon.</p></div>
       </div>
       <div role="tabpanel" id="p-graph" aria-labelledby="t-graph" hidden>
-        <div><h3>Graph search</h3><p>Shortest paths in large graphs, recomputed when the graph changes. Used in navigation, logistics and robot planning.</p><p class="role"><b>My role</b> Project lead and main developer, from concept to implementation.</p></div>
+        <div><h3>Graph search</h3><p>Shortest paths in large graphs, recomputed when the graph changes. Used in navigation, logistics and robot planning.</p><p class="why"><b>Why it is hard</b> With every crossing there are many more possible routes. And when one road closes, a lot of the work has to be done again.</p><p class="why"><b>Why it matters</b> Good routes save time and fuel. And a robot that knows the way can fetch and carry things for us.</p><p class="role"><b>My role</b> Project lead and main developer, from concept to implementation.</p></div>
         <div class="proof"><b>2</b><p>patent applications on shortest-path and graph search for event-driven hardware. <a href="#record" data-open="patents">See patents</a>. More soon.</p></div>
       </div>
       <div role="tabpanel" id="p-opt" aria-labelledby="t-opt" hidden>
-        <div><h3>Combinatorial optimization</h3><p>QUBO solved by parallel simulated annealing. Each binary variable updates from its neighbours’ states, and only flips are communicated.</p><p class="role"><b>My role</b> Contributor.</p></div>
+        <div><h3>Combinatorial optimization</h3><p>QUBO solved by parallel simulated annealing. Each binary variable updates from its neighbours’ states, and only flips are communicated.</p><p class="why"><b>Why it is hard</b> Moving one guest can upset three others. And there are more ways to seat a hundred people than anyone could ever try.</p><p class="why"><b>Why it matters</b> The same puzzle hides in timetables, delivery rounds and work schedules.</p><p class="role"><b>My role</b> Contributor.</p></div>
         <div class="proof"><b>37×</b><p>more energy efficient, at best, than two CPU solvers, with feasible solutions in as little as 1&nbsp;ms. Preliminary. <a href="https://arxiv.org/abs/2408.03076">Paper</a></p></div>
       </div>
       <div role="tabpanel" id="p-comp" aria-labelledby="t-comp" hidden>
-        <div><h3>Compilers for AI accelerators</h3><p>Moving data costs more energy than computing on it. The compiler tiles a model across the cores and places communicating tiles close together.</p><p class="role"><b>My role</b> Co-developer: backend dialect development, profiling, and integrating robotics kernels into the compiler’s library, with input on its organization and on automatic optimization.</p></div>
+        <div><h3>Compilers for AI accelerators</h3><p>Moving data costs more energy than computing on it. The compiler tiles a model across the cores and places communicating tiles close together.</p><p class="why"><b>Why it is hard</b> There are a great many cells, and each has room for only a little. If one piece is put in the wrong place, others have to wait.</p><p class="why"><b>Why it matters</b> Without a translator, only a few experts could use such a computer. With a good one, many more people can.</p><p class="role"><b>My role</b> Co-developer: backend dialect development, profiling, and integrating robotics kernels into the compiler’s library, with input on its organization and on automatic optimization.</p></div>
         <div class="proof"><b>MLIR</b><p>with OpenVINO and StableHLO, for the Loihi SDK. Lowers AI models from the framework to individual cores.</p></div>
       </div>
     </div>
@@ -282,11 +283,11 @@
       <div class="out"><button id="post" type="button" disabled>Send me your beat</button><div class="tools"><button id="audio" type="button" disabled>Save as audio</button><button id="midi" type="button" disabled hidden>Save as MIDI</button></div></div>
   </div></div>
 </footer>
-<script src="lang.js?v=123" defer></script>
-<script src="data.js?v=123" defer></script>
-<script src="main.js?v=123" defer></script>
-<script src="robots-data.js?v=123" defer></script>
-<script src="robots.js?v=123" defer></script>
-<script src="chip.js?v=123" defer></script>
+<script src="lang.js?v=124" defer></script>
+<script src="data.js?v=124" defer></script>
+<script src="main.js?v=124" defer></script>
+<script src="robots-data.js?v=124" defer></script>
+<script src="robots.js?v=124" defer></script>
+<script src="chip.js?v=124" defer></script>
 </body>
 </html>
