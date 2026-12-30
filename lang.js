@@ -28,6 +28,7 @@ const GERMAN = {
   'Without a translator, only a few experts could use such a computer. With a good one, many more people can.': 'Ohne Übersetzer könnten nur wenige Fachleute so einen Computer benutzen. Mit einem guten können es viel mehr Menschen.',
   'Why these five puzzles': 'Warum gerade diese fünf Rätsel',
   'A robot has to move, reach, find its way and choose, and someone has to translate all that for the tiny computer. These puzzles are made of many small decisions that depend on each other. That suits a computer made of many small cells.': 'Ein Roboter muss sich bewegen, greifen, seinen Weg finden und wählen, und jemand muss das alles für den winzigen Computer übersetzen. Diese Rätsel bestehen aus vielen kleinen Entscheidungen, die voneinander abhängen. Das passt zu einem Computer aus vielen kleinen Zellen.',
+  'Choose a problem to see how it works:': 'Wählen Sie ein Problem aus:',
   'Experience': 'Erfahrung', 'Education': 'Ausbildung',
   'Dance': 'Zur', 'to a': 'Milonga', 'milonga': 'tanzen',   // one word each, since they dance one by one
   'Show only the pixels that change': 'Nur Pixel zeigen, die sich ändern',
@@ -129,7 +130,7 @@ const GERMAN = {
   'How to work out in advance how warm a solar panel will get.': 'Wie man vorab ausrechnet, wie warm ein Solarmodul wird.',
   'Finding the best answer when there are strict rules to follow.': 'Die beste Lösung finden, wenn strenge Regeln gelten.',
   'Finding the best route when some roads cost more than others.': 'Den besten Weg finden, wenn manche Straßen mehr kosten als andere.',
-  'Choosing the best of countless combinations, with many little helpers that rarely need to talk.': 'Die beste aus unzähligen Kombinationen wählen, mit vielen kleinen Helfern, die selten miteinander sprechen müssen.',
+  'Choosing the best of countless combinations, with many little cells that rarely need to talk.': 'Die beste aus unzähligen Kombinationen wählen, mit vielen kleinen Zellen, die selten miteinander sprechen müssen.',
   'Finding the way through a maze of connections.': 'Den Weg durch ein Gewirr von Verbindungen finden.',
   /* read aloud by screen readers */
   'Main': 'Hauptmenü', 'Problems': 'Probleme', 'Record': 'Laufbahn', 'Portrait of Ashish Rao Mangalore, smiling, in a black sweater': 'Porträt von Ashish Rao Mangalore, lächelnd, in schwarzem Pullover',
@@ -171,6 +172,7 @@ const GERMAN = {
 };
 /* The simple version, in both languages: [English, German]. Keys are again the English texts as they appear on the page. Anything not listed stays as it is. */
 const SIMPLE = {
+  'Choose a problem to see how it works:': ['Choose a puzzle to see more:', 'Wählen Sie ein Rätsel aus:'],
   'Illustration. The arrow is the command; when the exoskeleton moves against it (orange), the EEG shows an error-related potential.': ['The arrow shows where the arm should go. When the robot sleeve moves it the other way (orange), the brain notices, and the waves jump. This is a drawing.', 'Der Pfeil zeigt, wohin der Arm soll. Bewegt ihn der Roboterärmel in die andere Richtung (orange), bemerkt das Gehirn es, und die Wellen schlagen aus. Dies ist eine Zeichnung.'],
   'I work on algorithms and compilers for physical AI and help design the event-driven chips they run on, for real-time planning, optimization and control at low energy.': ['I work on a little brain for robots: a tiny computer that thinks fast and needs very little power.', 'Ich arbeite an einem kleinen Gehirn für Roboter: einem winzigen Computer, der schnell denkt und sehr wenig Strom braucht.'],
   'Show only the pixels that change': ['Show only what changes', 'Nur Veränderungen zeigen'],

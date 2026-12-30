@@ -710,6 +710,28 @@ class Site(unittest.TestCase):
 
     # ---- finding your way
 
+    def test_topic_buttons_look_like_buttons_and_stay_readable_under_a_pointer(self):
+        """A real pointer presses each one and stays there, as a phone does after a tap: the text must stand out from what is behind it."""
+        contrast = """(() => { const b = document.getElementById('%s'), c = s => s.match(/[\\d.]+/g).map(Number), light = s => { const v = c(s).slice(0, 3).map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+            const own = getComputedStyle(b), clear = c(own.backgroundColor)[3] === 0, back = clear ? getComputedStyle(b.parentNode.querySelector('.mark')).backgroundColor : own.backgroundColor, [x, y] = [light(own.color), light(back)].sort((p, q) => q - p); return (x + .05) / (y + .05); })()"""
+        for query, width in (('', 1280), ('', 390), ('?simple=1&lang=de', 1280), ('?simple=1&lang=de', 390)):
+            self.chrome.open(self.url + query, width, 900, calm=True)
+            for prefix, names in (('t-', PROBLEMS), ('r-', RECORD)):
+                for name in names:
+                    with self.subTest(query=query, width=width, button=prefix + name):
+                        self.chrome.js("document.documentElement.style.scrollBehavior = 'auto'")
+                        self.show('#' + prefix + name)
+                        self.chrome.js("window.drawn = 0; requestAnimationFrame(() => requestAnimationFrame(() => { drawn = 1; }))")
+                        self.assertTrue(self.chrome.until('drawn === 1', 2))   # a pointer only meets what has been drawn
+                        self.assertGreater(self.chrome.js(contrast % (prefix + name)), 4.5, 'before')
+                        x, y = self.chrome.js("(() => { const r = document.getElementById('%s').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()" % (prefix + name))
+                        for kind in ('mouseMoved', 'mousePressed', 'mouseReleased'):
+                            self.chrome.call('Input.dispatchMouseEvent', type=kind, x=x, y=y, button='none' if kind == 'mouseMoved' else 'left', clickCount=0 if kind == 'mouseMoved' else 1)
+                        self.assertTrue(self.chrome.until("document.getElementById('%s').matches('[aria-selected=true]:hover')" % (prefix + name), 2), 'the press did not arrive')
+                        self.assertTrue(self.chrome.until(contrast % (prefix + name) + ' > 4.5', 1), 'its text cannot be read once chosen')
+                        self.assertLess(abs(self.chrome.js("(() => { const r = document.getElementById('%s').getBoundingClientRect(); return r.y + r.height / 2; })()" % (prefix + name)) - y), 1, 'it jumps away from the finger')
+                        self.assertGreater(self.chrome.js("parseFloat(getComputedStyle(document.querySelector('#%s').parentNode.querySelector('[aria-selected=false]')).borderTopWidth)" % (prefix + name)), 0, 'no outline')
+
     def test_tabs_work_with_the_keyboard(self):
         self.chrome.open(self.url)
         for prefix, names in (('t-', PROBLEMS), ('r-', RECORD)):

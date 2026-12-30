@@ -2,7 +2,8 @@
 /* The ground is the backdrop of the portrait; the black is the sweater. */
 :root{color-scheme:light;--ground:#c9c5c0;--ink:#131214;--soft:#474442;--line:#aaa5a0;--blue:#1a2be0;--sky:#9aa7ff;--pale:#e9e6e3;--dim:#a9a5a3}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* no scroll anchoring: lang.js measures the texts again and puts them back, and the browser would scroll by the difference */
+html{scroll-behavior:smooth;overflow-anchor:none;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
 h1,h2,h3{font-weight:500;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
@@ -68,12 +69,14 @@ h3{font-size:22px;letter-spacing:-.015em}
 .role{font-size:15px;line-height:1.45}.panels .role{color:var(--dim);margin-top:12px;max-width:none;text-wrap:pretty}.panels+.hint{margin-top:22px}.role b{font-weight:500;color:var(--pale);margin-right:6px}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 4vw;align-items:end}
 .top p{color:#cfcbc9;max-width:36em}
-.tabs{display:flex;gap:0 28px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #3a3739;margin-top:26px}
-.tabs button{flex:none;border:0;border-radius:0;padding:0;min-height:48px;font-size:18px;color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button:hover{color:inherit}@media(min-width:761px){.tabs button{text-align:left}}
-.tabs [aria-selected=true]{color:var(--pale)}
-.gliding{position:relative}.gliding button{position:relative;z-index:1;background:none;transition:color .28s,border-color .28s}
-.mark{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none;will-change:transform;transition:transform .38s cubic-bezier(.3,.8,.3,1),width .38s cubic-bezier(.3,.8,.3,1),height .38s cubic-bezier(.3,.8,.3,1)}.tabs .mark{border-bottom:2px solid var(--sky);border-radius:0}.set .mark{background:#fff}
+/* the topics are buttons and look like it on every screen; the chosen one is filled, and a finger or mouse on it never changes its text colour */
+.pick{margin-top:30px;font-size:16px;font-weight:500;color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tabs button{flex:none;min-height:46px;padding:0 20px;border:1px solid #77737b;border-radius:99px;background:#29272e;color:#fff;font-size:17px;transition:color .28s,background .2s,border-color .2s}
+@media(hover:hover){.tabs button:not([aria-selected=true]):hover{background:#403d47;border-color:#fff}.record .tabs button:not([aria-selected=true]):hover{background:#fff;border-color:var(--ink)}}.tabs button:active{transform:scale(.97)}
+.tabs [aria-selected=true]{color:var(--ink);background:none;border-color:transparent}
+.gliding{position:relative}.gliding button{position:relative;z-index:1;transition:color .28s,border-color .28s,background .2s}
+.mark{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none;will-change:transform;transition:transform .38s cubic-bezier(.3,.8,.3,1),width .38s cubic-bezier(.3,.8,.3,1),height .38s cubic-bezier(.3,.8,.3,1)}.tabs .mark{background:var(--pale)}.set .mark{background:#fff}
 .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;margin-top:22px}
 .lab canvas{display:block;width:100%;aspect-ratio:16/10}
 figcaption{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--dim)}
@@ -124,9 +127,9 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 .logos{list-style:none;margin:0 0 clamp(20px,3vw,40px);padding:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:22px 36px}
 .logos img{height:calc(var(--h)*1px);width:auto}
 .logos img:not([src*=mpg]){filter:brightness(0) opacity(.92)}
-.record .tabs{border-color:var(--line);margin-top:0}
-.record .tabs button{font-size:clamp(20px,2vw,27px);letter-spacing:-.02em;min-height:60px;color:var(--soft)}
-.record .tabs [aria-selected=true]{color:var(--ink)}.record .mark{border-color:var(--blue)}
+.record .tabs{margin-top:0;margin-bottom:10px}
+.record .tabs button{background:#dedbd7;border-color:#77716c;color:var(--ink)}
+.record .tabs [aria-selected=true]{color:#fff;background:none;border-color:transparent}.record .tabs .mark{background:var(--ink)}
 .list{list-style:none}
 .list:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 5vw}
 .list li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:0 16px;padding-block:15px;border-bottom:1px solid var(--line)}
@@ -259,11 +262,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
 #panel:not([hidden]){display:flow-root}
 /* phones: every tab in view, logos on a grid, and the last two sections centred */
 @media(max-width:760px){
-  .tabs{flex-wrap:wrap;gap:8px;overflow:visible;border:0;margin-top:22px}
-  .tabs button,.record .tabs button{min-height:44px;margin:0;padding:0 16px;border:1px solid #4b474b;border-radius:99px;font-size:16px;letter-spacing:0}
-  .tabs [aria-selected=true]{border-color:transparent;color:var(--ink)}.tabs .mark{border:0;border-radius:99px;background:var(--pale)}
-  .record .tabs{margin-bottom:10px}.record .tabs button{border-color:#8f8a86;color:var(--ink)}
-  .record .tabs [aria-selected=true]{border-color:transparent;color:#fff}.record .tabs .mark{background:var(--ink)}
+  .tabs{gap:8px}.tabs button{min-height:44px;padding:0 16px;font-size:16px}
   .lab{margin-top:14px}.lab canvas.control{aspect-ratio:1}
   .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;justify-items:center;margin-block:4px 34px}
   .logos li{display:grid;place-items:center;min-height:50px;width:100%}.logos img{max-width:100%;object-fit:contain}
