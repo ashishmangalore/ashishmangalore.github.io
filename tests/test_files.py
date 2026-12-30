@@ -95,6 +95,7 @@ class Files(unittest.TestCase):
     def test_search_engines_find_the_page(self):
         home = next(a['href'] for a in self.page.all('link') if a.get('rel') == 'canonical')
         self.assertNotIn('noindex', self.html)
+        self.assertIn('google-site-verification', self.html, 'without it Search Console loses access')
         self.assertNotIn('Disallow', read('robots.txt'))
         self.assertIn('Sitemap: %ssitemap.xml' % home, read('robots.txt'))
         self.assertEqual(re.findall('<loc>(.*?)</loc>', read('sitemap.xml')), [home])

@@ -174,7 +174,7 @@ footer h2{font-size:clamp(32px,3.9vw,56px);letter-spacing:-.035em}
 .set [role=group] [aria-pressed=true]{color:var(--ink)}
 .out{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:16px}.out .tools{margin:0}#post{color:#fff}#midi[hidden]{display:none}
 #tape{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:4px 6px 4px 14px;border-radius:8px;background:#1322b8;font-size:16px}#tape span{display:flex;align-items:center}#tape[hidden]{display:none}#tape button{margin-left:auto;min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:4px}
-.off p{font-size:15.5px;max-width:27em}.off .what{color:#cfcbc9;margin-top:4px}
+.off p{font-size:15.5px;max-width:27em}.off .what{color:#cfcbc9;margin-top:4px}.off .how{margin-top:12px}
 .tongues{font-size:19px;margin-top:16px}.tongues :lang(hi){font-family:"Host Grotesk","Noto Sans Devanagari","Kohinoor Devanagari","Nirmala UI",sans-serif}.tongues :lang(kn){font-family:"Host Grotesk","Noto Sans Kannada","Kannada Sangam MN","Nirmala UI",sans-serif}
 #beat{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px 0 18px;border-color:#fff;font-size:16px;font-weight:500;transition:background .2s,color .2s}
 #beat,#beat:hover{background:#fff;color:var(--ink)}
@@ -263,7 +263,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
   .logos li{display:grid;place-items:center;min-height:50px;width:100%}.logos img{max-width:100%;object-fit:contain}
   .dream .wrap{justify-items:center;text-align:center}.dream svg{justify-self:center;width:150px}.dream p{margin-inline:auto;text-wrap:pretty}
   .place svg{margin-inline:auto}.intro p,main p,.off p,.privacy,.story figcaption{-webkit-hyphens:none;hyphens:none}.foot{text-align:center}.foot h2{text-wrap:balance}.links{justify-content:center}
-  .off p{margin-inline:auto}.off .what{text-wrap:balance}.band{grid-template:"say" "stand" "desk" "mix" "out"/minmax(0,1fr);gap:16px}.mix{max-width:none;margin-top:-16px}.tools,.out{justify-content:center}.tools button{text-align:center}.keys{flex-wrap:nowrap;gap:8px}.keys button{padding-inline:14px!important;font-size:15px!important;white-space:nowrap}
+  .off p{margin-inline:auto}.top h2{width:100%}.off :is(.what,.how){text-wrap:balance}.band{grid-template:"say" "stand" "desk" "mix" "out"/minmax(0,1fr);gap:16px}.mix{max-width:none;margin-top:-16px}.tools,.out{justify-content:center}.tools button{text-align:center}.keys{flex-wrap:nowrap;gap:8px}.keys button{padding-inline:14px!important;font-size:15px!important;white-space:nowrap}
   form label{text-align:left}form button{justify-self:center;margin-top:8px}.privacy{margin-inline:auto}
   /* and all text is centred */
   .intro,main,footer{text-align:center}.intro p,main p,.off p,.privacy,.story figcaption{margin-inline:auto;text-wrap:pretty}

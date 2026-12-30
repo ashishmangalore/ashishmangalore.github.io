@@ -706,6 +706,17 @@ class Site(unittest.TestCase):
         self.click('#simple')
         self.assertEqual(self.chrome.js("[document.documentElement.classList.contains('easy'), !!document.querySelector('.wave')]"), [True, False])
 
+    def test_simple_version_has_no_technical_words(self):
+        """Titles of papers, patents, talks and the thesis are official names and stay."""
+        for lang, words in (('en', r"chips?|drones?|quadrotors?|fixed-wing|compilers?|exoskeletons?|algorithms?|neuromorphic|prototyp\w*|circuits?|EEG|avionics|pixels?|autonomous|AI|simulat\w*"),
+                            ('de', r"Chips?|Drohnen?|Quadrokopter\w*|Starrfl\w*|Compilern?|Exoskelett\w*|Algorithm\w*|neuromorph\w*|Prototyp\w*|Schaltkreis\w*|EEG|Avionik|Pixel|autonom\w*|KI|Simulation\w*")):
+            self.chrome.open(self.url + '?simple=1&lang=' + lang)
+            shown = self.chrome.js("""[...document.querySelectorAll('header, .intro, .research, #mind, #vyoma, #yantraalaya, #contact, .game, #q-background')].flatMap(e => { const out = [], w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+                while (w.nextNode()) { const n = w.currentNode, p = n.parentElement; if (!p.closest('script,style,a[href^="https://doi"]')) out.push(n.data.replace(/\\u00ad/g, '').replace(/\\s+/g, ' ').trim()); } return out; }).filter(Boolean)""")
+            self.assertGreater(len(shown), 80)
+            hard = [x for x in shown if re.search(r'\b(%s)\b' % words, x) and 'Neuromorphic Systems' not in x]
+            self.assertEqual(hard, [], lang)
+
     def test_simple_version_is_complete_in_both_languages(self):
         self.chrome.open(self.url)
         self.assertEqual(self.chrome.js("Object.entries(SIMPLE).filter(([, v]) => v.length !== 2 || !v[0].trim() || !v[1].trim()).map(([k]) => k)"), [])
