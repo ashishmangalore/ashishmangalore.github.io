@@ -207,7 +207,7 @@ const SIMPLE = {
   'Recorded on real drums and a Roland TR-808': ['Recordings of real instruments', 'Aufnahmen echter Instrumente'],
   'There are no wrong notes.': ['You can’t do anything wrong.', 'Sie können nichts falsch machen.'],
   'Now press play to hear it.': ['Now tap the white button to hear it.', 'Tippen Sie jetzt auf den weißen Knopf, um es zu hören.'],
-  'Tracks': ['Layers', 'Schichten'],
+  'Tracks': ['Layers', 'Schichten'], 'Track': ['Layer', 'Schicht'],
   '+ Add track': ['+ Add a layer', '+ Schicht hinzufügen'],
   'New track. It plays on top of the others.': ['A new layer. It plays together with the others.', 'Eine neue Schicht. Sie spielt mit den anderen zusammen.'],
   'Surprise! Tap again to add another track.': ['Surprise! Tap again and even more drums join in.', 'Überraschung! Noch einmal tippen, und es trommelt noch mehr mit.'],

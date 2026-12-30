@@ -266,6 +266,38 @@ class Site(unittest.TestCase):
         self.chrome.open(self.url + '?beat=3159-0033', 390, 900)
         self.assertEqual(self.chrome.js("document.querySelector('#sound [aria-pressed=true]').textContent"), 'Metal', 'a metal beat must travel in a link')
 
+    def test_each_layer_keeps_its_own_sound(self):
+        look = "[[...document.querySelectorAll('#whose, #which')].find(e => e.getClientRects().length).textContent, document.querySelector('#sound [aria-pressed=true]').textContent, document.querySelector('#style [aria-pressed=true]').textContent]"
+        pick, tap = lambda n: self.click('#sound :nth-child(%d)' % n), lambda n: self.click('#layers li:nth-child(%d) .track' % n)
+        self.chrome.open(self.url, 390, 900)
+        self.assertEqual(self.chrome.js(look), ['Your beat', 'Studio', 'Studio'])
+        pick(3)
+        self.click('#grid > :nth-child(11)')
+        self.assertEqual(self.chrome.js(look), ['Track 1', 'Jazz', 'Studio'], 'the first layer takes the sound already chosen')
+        self.click('#plus')
+        self.click('#grid > :nth-child(20)')
+        pick(4)
+        self.assertEqual(self.chrome.js(look), ['Track 2', 'Metal', 'Studio'])
+        tap(1)
+        self.assertEqual(self.chrome.js(look), ['Track 1', 'Jazz', 'Studio'], 'a new sound for one layer changes another')
+        pick(2)
+        self.click('#undo')
+        self.assertEqual(self.chrome.js(look), ['Track 1', 'Jazz', 'Studio'], 'undo must bring the sound back')
+        self.click('#post')
+        link = self.chrome.js("document.getElementById('form').dataset.beat")
+        self.assertRegex(link, r'beat=2159-\w+-P\w+#')
+        self.chrome.open(self.url + link.split('.io/')[1], 390, 900)
+        self.assertEqual(self.chrome.js(look), ['Track 1', 'Jazz', 'Studio'])
+        tap(2)
+        self.assertEqual(self.chrome.js(look), ['Track 2', 'Metal', 'Studio'])
+        self.click('#lang')
+        self.assertEqual(self.chrome.js(look), ['Spur 2', 'Metal', 'Studio'])
+        # what is heard: which kit is played at which place in its file
+        self.assertTrue(self.chrome.until("(document.getElementById('drums').dataset.kits || '') === '0 2 3'", 5))
+        self.chrome.js("(() => { window.heard = new Set(); const start = AudioBufferSourceNode.prototype.start, ids = new Map(); AudioBufferSourceNode.prototype.start = function (t, at, d) { if (!ids.has(this.buffer)) ids.set(this.buffer, ids.size); heard.add(ids.get(this.buffer) + ':' + at.toFixed(1)); return start.call(this, t, at, d); }; })()")
+        self.chrome.call('Runtime.evaluate', expression="document.getElementById('beat').click()", userGesture=True)
+        self.assertTrue(self.chrome.until("new Set([...heard].map(x => x[0])).size === 3", 5), 'three kits must sound together')
+
     def test_a_missing_recording_is_said_not_hidden(self):
         self.chrome.open(self.url, 1280, 900)
         self.chrome.js("window.fetch = () => Promise.reject(new Error('offline'))")
@@ -487,7 +519,7 @@ class Site(unittest.TestCase):
         self.assertTrue(self.chrome.until("document.getElementById('tape').hidden", 3))
         self.chrome.open(self.url + link.split('.io/')[1], 390, 900)
         self.assertEqual(self.chrome.js(look), before)
-        for bad in ('<img>', '9999-00', '2091-zz', '2091' + '-00' * 9, '0159-A', '0159-Av3', '0159-D00', '0159-D12k', '0159-D12ka00a', '0159-Zv', '0159-M00', '0159-A00C00B', '0159-00-D'):
+        for bad in ('<img>', '9999-00', '2091-zz', '2091' + '-00' * 9, '0159-A', '0159-Av3', '0159-D00', '0159-D12k', '0159-D12ka00a', '0159-Zv', '0159-Q00', '0159-M', '0159-MM00', '0159-00M', '0159-A00C00B', '0159-00-D'):
             self.chrome.open(self.url + '?beat=' + bad, 390, 900)
             self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0)
 
