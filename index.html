@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=127">
+<link rel="stylesheet" href="style.css?v=128">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfilePage","url":"https://ashishmangalore.github.io/","name":"Ashish Rao Mangalore","inLanguage":["en","de"],"mainEntity":{"@type":"Person","@id":"https://ashishmangalore.github.io/#me","name":"Ashish Rao Mangalore","alternateName":"Ashish Mangalore","url":"https://ashishmangalore.github.io/","image":"https://ashishmangalore.github.io/assets/portrait-1254.webp","jobTitle":"AI Research Scientist","knowsAbout":["Hardware-software co-design","Compilers","Optimization","Neuromorphic computing","Robotics"],"worksFor":{"@type":"Organization","name":"Intel"},"affiliation":{"@type":"CollegeOrUniversity","name":"Technical University of Munich"},"sameAs":["https://scholar.google.com/citations?user=fqh_92EAAAAJ","https://github.com/ashishrao7","https://www.linkedin.com/in/ashish-rao-mangalore-4a888a26/"]}}
 </script>
@@ -61,15 +61,16 @@
       <h2>Event-driven computing for physical AI</h2>
       <p>The target is a spatial dataflow architecture: many small cores with local memory that compute only when a message arrives. I work on the algorithms and the compiler, and help design the hardware.</p>
     </div>
-    <!-- only in the simple version: the whole story in short parts -->
-    <div class="gist">
-      <div><h3>What is hard</h3><p>A robot has to think while it moves, hundreds of times a second. An ordinary computer needs a lot of power for that, and a robot has only its battery.</p></div>
-      <div><h3>The idea</h3><p>Your brain needs only about as much power as the lamp in your fridge. One reason is that most of its cells rest until there is something to do. A computer can be built like that too.</p></div>
-      <div><h3>My part</h3><p>I work out how a robot’s problems can be split into small tasks for many such cells, and write the instructions. I also help design the tiny computers.</p></div>
-      <div><h3>What it is good for</h3><p>Robots that react faster and run longer before they have to be charged.</p></div>
-      <div><h3>Do these robots have a will of their own?</h3><p>The ones I work with do not. People set the goal and the limits, and the robot works out how to get there, much as a calculator works out a sum. Whether that will ever be different, nobody can say for sure. What we use robots for is up to us.</p></div>
-      <div><h3>Why these five puzzles</h3><p>A robot has to move, reach, find its way and choose, and someone has to translate all that for the tiny computer. These puzzles are made of many small decisions that depend on each other. That suits a computer made of many small cells.</p></div>
+    <!-- only in the simple version: the whole story on six cards -->
+    <div class="gist" id="cards" tabindex="0" role="group" aria-label="The idea in six cards">
+      <div><svg viewBox="0 0 160 124" aria-hidden="true"><path d="M30 40h92v44H30zM122 54h8v16h-8"/><path class="lit bar" d="M42 52v20"/></svg><div><h3>What is hard</h3><p>The world does not wait. Out of a great many possibilities, a robot has to find a good one quickly, again and again. An ordinary computer needs a lot of power for that, and a robot has only its battery.</p></div></div>
+      <div><svg viewBox="0 0 160 124" aria-hidden="true"><circle cx="80" cy="62" r="46"/><path d="M73 16 80 7 87 16"/><circle class="cell" cx="60" cy="38" r="3"/><circle class="cell" cx="68" cy="38" r="3"/><circle class="cell" cx="76" cy="38" r="3"/><circle class="cell" cx="84" cy="38" r="3"/><circle class="cell" cx="92" cy="38" r="3"/><circle class="cell" cx="100" cy="38" r="3"/><circle class="cell" cx="52" cy="46" r="3"/><circle class="cell" cx="60" cy="46" r="3"/><circle class="lit" cx="68" cy="46" r="3"/><circle class="cell" cx="76" cy="46" r="3"/><circle class="cell" cx="84" cy="46" r="3"/><circle class="cell" cx="92" cy="46" r="3"/><circle class="cell" cx="100" cy="46" r="3"/><circle class="cell" cx="108" cy="46" r="3"/><circle class="cell" cx="52" cy="54" r="3"/><circle class="cell" cx="60" cy="54" r="3"/><circle class="cell" cx="68" cy="54" r="3"/><circle class="cell" cx="76" cy="54" r="3"/><circle class="cell" cx="84" cy="54" r="3"/><circle class="cell" cx="92" cy="54" r="3"/><circle class="cell" cx="100" cy="54" r="3"/><circle class="cell" cx="108" cy="54" r="3"/><circle class="cell" cx="52" cy="62" r="3"/><circle class="cell" cx="60" cy="62" r="3"/><circle class="cell" cx="68" cy="62" r="3"/><circle class="cell" cx="76" cy="62" r="3"/><circle class="cell" cx="84" cy="62" r="3"/><circle class="lit" cx="92" cy="62" r="3"/><circle class="cell" cx="100" cy="62" r="3"/><circle class="cell" cx="108" cy="62" r="3"/><circle class="cell" cx="52" cy="70" r="3"/><circle class="cell" cx="60" cy="70" r="3"/><circle class="cell" cx="68" cy="70" r="3"/><circle class="cell" cx="76" cy="70" r="3"/><circle class="cell" cx="84" cy="70" r="3"/><circle class="cell" cx="92" cy="70" r="3"/><circle class="cell" cx="100" cy="70" r="3"/><circle class="cell" cx="108" cy="70" r="3"/><circle class="cell" cx="52" cy="78" r="3"/><circle class="cell" cx="60" cy="78" r="3"/><circle class="cell" cx="68" cy="78" r="3"/><circle class="lit" cx="76" cy="78" r="3"/><circle class="cell" cx="84" cy="78" r="3"/><circle class="cell" cx="92" cy="78" r="3"/><circle class="cell" cx="100" cy="78" r="3"/><circle class="cell" cx="108" cy="78" r="3"/><circle class="cell" cx="60" cy="86" r="3"/><circle class="cell" cx="68" cy="86" r="3"/><circle class="cell" cx="76" cy="86" r="3"/><circle class="cell" cx="84" cy="86" r="3"/><circle class="cell" cx="92" cy="86" r="3"/><circle class="cell" cx="100" cy="86" r="3"/></svg><div><h3>The idea</h3><p>Your brain needs only about as much power as the lamp in your fridge. One reason is that most of its cells rest until there is something to do. A computer can be built like that too.</p></div></div>
+      <div><svg viewBox="0 0 160 124" aria-hidden="true"><path d="M14 38h46v46h-46z"/><path class="lit" d="M70 61h16M80 55l7 6-7 6"/><path d="M100 35h12v12h-12z"/><path d="M100 55h12v12h-12z"/><path d="M100 75h12v12h-12z"/><path d="M120 35h12v12h-12z"/><path d="M120 55h12v12h-12z"/><path d="M120 75h12v12h-12z"/><path d="M140 35h12v12h-12z"/><path d="M140 55h12v12h-12z"/><path d="M140 75h12v12h-12z"/></svg><div><h3>My part</h3><p>I split big problems into small tasks that many such cells can share, and write the instructions. I also help design the tiny computers.</p></div></div>
+      <div><svg viewBox="0 0 160 124" aria-hidden="true"><path d="M30 40h92v44H30zM122 54h8v16h-8"/><path class="lit bar" d="M42 52v20M54 52v20M66 52v20M78 52v20M90 52v20M102 52v20"/></svg><div><h3>What it is good for</h3><p>Robots that react faster and run longer before they have to be charged. The same ideas could help wherever a lot has to be decided quickly, as in planning deliveries.</p></div></div>
+      <div><svg viewBox="0 0 160 124" aria-hidden="true"><path d="M24 92C50 92 48 48 78 52S104 88 128 74"/><circle class="lit dot" cx="24" cy="92" r="5"/><path class="lit" d="M130 74V28l-26 10 26 10"/></svg><div><h3>Do these robots have a will of their own?</h3><p>The ones I work with do not. People set the goal, and the robot works out the way, much as a calculator works out a sum. Nobody can say for sure that it will stay like this. What we use robots for is up to us.</p></div></div>
+      <div><svg viewBox="0 0 160 124" aria-hidden="true"><circle cx="80" cy="18" r="11"/><circle cx="122" cy="48" r="11"/><circle cx="106" cy="98" r="11"/><circle cx="54" cy="98" r="11"/><circle cx="38" cy="48" r="11"/><path d="M80 30v14M111 52 96 57M99 89 90 76M61 89 70 76M49 52 64 57"/><path class="lit" d="M70 50h20v20H70z"/></svg><div><h3>Why these five puzzles</h3><p>Almost any helpful robot has to move, reach, find its way and choose well. The fifth puzzle is translating all that for the tiny computer. Each is made of many small decisions, and that suits many small cells.</p></div></div>
     </div>
+    <div class="turn"><button id="back" type="button">Back</button><span id="count" aria-live="polite"></span><button id="next" type="button">Next</button></div>
     <p class="pick">Choose a problem to see how it works:</p>
     <div class="tabs" role="tablist" aria-label="Problems" id="problems">
       <button role="tab" type="button" id="t-control" aria-controls="p-control" aria-selected="true">Control</button>
@@ -286,11 +287,11 @@
       <div class="out"><button id="post" type="button" disabled>Send me your beat</button><div class="tools"><button id="audio" type="button" disabled>Save as audio</button><button id="midi" type="button" disabled hidden>Save as MIDI</button></div></div>
   </div></div>
 </footer>
-<script src="lang.js?v=127" defer></script>
-<script src="data.js?v=127" defer></script>
-<script src="main.js?v=127" defer></script>
-<script src="robots-data.js?v=127" defer></script>
-<script src="robots.js?v=127" defer></script>
-<script src="chip.js?v=127" defer></script>
+<script src="lang.js?v=128" defer></script>
+<script src="data.js?v=128" defer></script>
+<script src="main.js?v=128" defer></script>
+<script src="robots-data.js?v=128" defer></script>
+<script src="robots.js?v=128" defer></script>
+<script src="chip.js?v=128" defer></script>
 </body>
 </html>

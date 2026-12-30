@@ -1,5 +1,6 @@
 """Checks on the running page, in a real browser."""
 import base64
+import json
 import random
 import io
 import struct
@@ -516,23 +517,39 @@ class Site(unittest.TestCase):
                     self.chrome.js("document.querySelectorAll('details').forEach(d => d.open = true)")
                     time.sleep(.15)
                     self.assertEqual(self.chrome.js(words), [])
+                    for name in RECORD:
+                        self.click('#r-' + name)
+                        time.sleep(.03)
+                        self.assertEqual(self.chrome.js("[...document.querySelectorAll('.list li > div > *')].filter(e => getComputedStyle(e).display === 'block' && e.getClientRects().length).map(e => { const r = document.createRange(); r.selectNodeContents(e); return [e.textContent.trim().slice(0, 40), Math.round(e.getBoundingClientRect().height - r.getBoundingClientRect().height)]; }).filter(x => x[1] > 12)"), [], name)
                     for name in PROBLEMS:
                         self.click('#t-' + name)
                         time.sleep(.03)
                         self.assertEqual(self.chrome.js(room), [], name)
 
-    def test_the_simple_story_reads_from_top_to_bottom(self):
-        for query in ('?simple=1', '?simple=1&lang=de'):
-            for width in (1600, 1280, 800, 390):
-                self.chrome.open(self.url + query, width, 900, calm=True)
-                rows = self.chrome.js("[...document.querySelectorAll('.gist > div')].map(d => { const b = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom]; }; return [b(d.children[0]), b(d.children[1])]; })")
-                for (head, text), (after, _) in zip(rows, rows[1:]):
-                    self.assertEqual(head[0], after[0], 'headings stand below each other')
-                    self.assertGreater(after[1], max(head[2], text[2]), 'one part ends before the next begins')
-                gaps = [q[0][1] - max(p[0][2], p[1][2]) for p, q in zip(rows, rows[1:])]
-                self.assertLess(max(gaps) - min(gaps), 3, (query, width, gaps))
-                if width == 390:
-                    self.assertLess(max(text[1] - head[2] for head, text in rows), 8, 'a heading stands apart from its text')
+    def test_the_simple_story_is_a_row_of_cards(self):
+        look = """(() => { const row = document.getElementById('cards'), box = row.getBoundingClientRect(), on = [...row.children].filter(c => c.matches('.on')), r = on[0].getBoundingClientRect();
+            return [on.length, [...row.children].indexOf(on[0]), r.left >= box.left - 1 && r.right <= box.right + 1, getComputedStyle(document.getElementById('count'), '::after').content, document.getElementById('back').disabled, document.getElementById('next').disabled]; })()"""
+        want = lambda i: [1, i, True, '"%d / 6"' % (i + 1), i == 0, i == 5]
+        reached = lambda i: self.chrome.until('JSON.stringify(%s) === JSON.stringify(%s)' % (look, json.dumps(want(i))), 3)
+        for query, calm in (('?simple=1', False), ('?simple=1&lang=de', True)):
+            for width in (1280, 800, 390, 320):
+                with self.subTest(query=query, width=width):
+                    self.chrome.open(self.url + query, width, 900, calm=calm)
+                    self.assertTrue(reached(0), self.chrome.js(look))
+                    top = self.chrome.js("document.getElementById('next').getBoundingClientRect().top + scrollY")
+                    for i in range(1, 6):
+                        self.click('#next')
+                        self.assertTrue(reached(i), (i, self.chrome.js(look)))
+                    self.assertEqual(self.chrome.js("document.getElementById('next').getBoundingClientRect().top + scrollY"), top, 'the buttons move')
+                    self.click('#back')
+                    self.assertTrue(reached(4))
+                    self.chrome.js("document.getElementById('cards').scrollTo({left: 0, behavior: 'instant'})")   # as a finger would
+                    self.assertTrue(reached(0), 'a swipe is not noticed')
+                    self.click('#cards > :nth-child(2)')
+                    self.assertTrue(reached(1), 'a tap on the next card does nothing')
+                    self.assertTrue(self.chrome.js("[...document.querySelectorAll('#cards > div')].every(c => c.scrollWidth <= c.clientWidth && c.scrollHeight <= c.clientHeight + 1)"), 'text runs out of its card')
+        self.chrome.open(self.url)
+        self.assertEqual(self.chrome.js("['cards', 'next'].map(i => document.getElementById(i).getClientRects().length)"), [0, 0])
 
     def test_map_shows_munich_in_bavaria_in_germany(self):
         for width in (1280, 390, 320):
@@ -694,7 +711,7 @@ class Site(unittest.TestCase):
             self.assertEqual(self.chrome.js("getComputedStyle(document.querySelector('.seen')).visibility"), 'visible')
 
     def test_nothing_moves_when_the_language_changes(self):
-        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && !e.parentElement?.closest('.story, .gist, .top, .panels > div, .about, .tour, .dream .wrap > div, #toplay') && e.getClientRects().length).map(e => {
+        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && !e.parentElement?.closest('.story, .gist, .top, .panels > div, .about, .tour, .dream .wrap > div, .list li > div, #toplay') && e.getClientRects().length).map(e => {
             const r = e.getBoundingClientRect(); return [e.tagName + ' ' + e.textContent.trim().slice(0, 30), r.left, r.top + scrollY, r.width, r.height]; }).filter(b => b[1] > -900)'''
         for query in ('', '?simple=1'):
             for width in (1440, 1100, 390, 360):

@@ -317,6 +317,18 @@ for (const box of document.querySelectorAll('details')) box.firstElementChild.ad
   stretch(box, from, show ? null : top.getBoundingClientRect().bottom - box.getBoundingClientRect().top + parseFloat(getComputedStyle(box).borderBottomWidth), [...box.children].slice(1), show, () => { box.open = show; box.classList.remove('shutting'); });
 });
 
+/* the cards of the simple version: the buttons turn them, and so does a tap on the one that peeps in */
+{
+  const row = document.getElementById('cards'), cards = [...row.children], back = document.getElementById('back'), next = document.getElementById('next'), count = document.getElementById('count'); let at = 0;
+  const show = i => { at = i; cards.forEach((c, k) => c.classList.toggle('on', k === i)); count.dataset.at = `${i + 1} / ${cards.length}`; back.disabled = i === 0; next.disabled = i === cards.length - 1; };
+  const go = (i, how) => { i = Math.max(0, Math.min(cards.length - 1, i)); show(i); row.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: how ?? (smooth.matches ? 'smooth' : 'auto') }); };
+  /* after a swipe: whichever card has come to rest */
+  let rest = 0; row.addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(() => { const step = cards[1].offsetLeft - cards[0].offsetLeft; if (step) show(Math.min(cards.length - 1, Math.round(row.scrollLeft / step))); }, 90); }, { passive: true });
+  row.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(at + d); } };
+  back.onclick = () => go(at - 1); next.onclick = () => go(at + 1); cards.forEach((c, i) => { c.onclick = () => { if (i !== at) go(i); }; });
+  new ResizeObserver(() => { if (row.offsetWidth) go(at, 'instant'); }).observe(row); show(0);
+}
+
 /* tabs */
 for (const list of document.querySelectorAll('[role=tablist]')) {
   const tabs = [...list.children]; glide(list);
