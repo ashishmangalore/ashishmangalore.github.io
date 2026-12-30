@@ -501,13 +501,38 @@ class Site(unittest.TestCase):
         self.click('#mode :nth-child(2)')
         self.assertEqual(self.chrome.js(look), [False, 224], 'experts see every note of it')
 
-    def test_german_lines_are_not_pulled_apart(self):
-        self.chrome.open(self.url + '?lang=de', 1440, 950, calm=True)
-        wide = self.chrome.js('''(() => { const out = [], r = document.createRange(); document.querySelectorAll('details').forEach(d => d.open = true);
-            for (const e of document.querySelectorAll('.intro p, main p, .off p')) { if (getComputedStyle(e).textAlign !== 'justify' || !e.getClientRects().length) continue; const w = document.createTreeWalker(e, 4);
-                while (w.nextNode()) for (let n = w.currentNode, i = 0; i < n.data.length; i++) if (n.data[i] === ' ') { r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getClientRects(); if (q.length === 1 && q[0].width > parseFloat(getComputedStyle(e).fontSize)) { out.push([e.textContent.trim().slice(0, 40), q[0].width]); break; } } }
-            return out; })()''')
-        self.assertEqual(wide, [])
+    def test_text_is_evenly_spaced(self):
+        """No words pulled apart, no paragraph with empty room below it, in any version."""
+        words = '''(() => { const out = [], r = document.createRange();
+            for (const e of document.querySelectorAll('.intro p, main p, .off p, figcaption, .privacy')) { if (!e.getClientRects().length) continue; const w = document.createTreeWalker(e, 4);
+                while (w.nextNode()) for (let n = w.currentNode, i = 0; i < n.data.length; i++) if (n.data[i] === ' ') { r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getClientRects(); if (q.length === 1 && q[0].width > .4 * parseFloat(getComputedStyle(e).fontSize)) { out.push([e.textContent.trim().slice(0, 40), q[0].width]); break; } } }
+            return out; })()'''
+        room = '''[...document.querySelectorAll(':is(.gist, .top, .panels, .about, .tour, .dream) :is(p, h2, h3)')].filter(e => e.getClientRects().length).map(e => { const r = document.createRange(); r.selectNodeContents(e); const s = getComputedStyle(e);
+            return [e.textContent.trim().slice(0, 40), Math.round(e.getBoundingClientRect().height - parseFloat(s.paddingTop) - r.getBoundingClientRect().height)]; }).filter(x => x[1] > 16)'''
+        for query in ('', '?lang=de', '?simple=1', '?simple=1&lang=de'):
+            for width in (1440, 1280, 1000, 390):
+                with self.subTest(query=query, width=width):
+                    self.chrome.open(self.url + query, width, 900, calm=True)
+                    self.chrome.js("document.querySelectorAll('details').forEach(d => d.open = true)")
+                    time.sleep(.15)
+                    self.assertEqual(self.chrome.js(words), [])
+                    for name in PROBLEMS:
+                        self.click('#t-' + name)
+                        time.sleep(.03)
+                        self.assertEqual(self.chrome.js(room), [], name)
+
+    def test_the_simple_story_reads_from_top_to_bottom(self):
+        for query in ('?simple=1', '?simple=1&lang=de'):
+            for width in (1600, 1280, 800, 390):
+                self.chrome.open(self.url + query, width, 900, calm=True)
+                rows = self.chrome.js("[...document.querySelectorAll('.gist > div')].map(d => { const b = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom]; }; return [b(d.children[0]), b(d.children[1])]; })")
+                for (head, text), (after, _) in zip(rows, rows[1:]):
+                    self.assertEqual(head[0], after[0], 'headings stand below each other')
+                    self.assertGreater(after[1], max(head[2], text[2]), 'one part ends before the next begins')
+                gaps = [q[0][1] - max(p[0][2], p[1][2]) for p, q in zip(rows, rows[1:])]
+                self.assertLess(max(gaps) - min(gaps), 3, (query, width, gaps))
+                if width == 390:
+                    self.assertLess(max(text[1] - head[2] for head, text in rows), 8, 'a heading stands apart from its text')
 
     def test_map_shows_munich_in_bavaria_in_germany(self):
         for width in (1280, 390, 320):
@@ -604,9 +629,9 @@ class Site(unittest.TestCase):
         self.chrome.open(self.url, 1280, 800, calm=True)
         self.assertEqual(self.chrome.js(shape), 1.6)
 
-    def test_text_is_justified_and_centred_on_phones(self):
+    def test_text_starts_at_the_left_and_is_centred_on_phones(self):
         look = "[...document.querySelectorAll('.intro p, .top p, #mind .story p, .dream p, .off p:not(#tip)')].map(p => getComputedStyle(p)).map(s => s.textAlign)"
-        for width, align in ((1280, 'justify'), (390, 'center')):
+        for width, align in ((1280, 'start'), (390, 'center')):
             self.chrome.open(self.url, width, 800, calm=True)
             self.assertEqual(set(self.chrome.js(look)), {align}, f'at {width}')
 
@@ -614,7 +639,7 @@ class Site(unittest.TestCase):
         for width in (1100, 1280, 1600):
             self.chrome.open(self.url, width, 900, calm=True)
             self.chrome.js("document.querySelectorAll('details').forEach(d => d.open = true)")
-            edges = self.chrome.js('''['.top p', '#chip', '.scan h2', '#waves', '#mind .under', '#vibe', '#circuit', '#flight', '#vyoma > p', '.list li:nth-child(2)', '.dream h2', '#form'].map(q => {
+            edges = self.chrome.js('''['.top p', '#chip', '.scan h2', '#waves', '#mind .under', '#vibe', '#circuit', '#flight', '.tour > p', '.list li:nth-child(2)', '.dream h2', '#form'].map(q => {
                 const r = document.querySelector(q).getBoundingClientRect(); return [q, Math.round(r.left), Math.round(r.right)]; })''')
             self.assertTrue(self.chrome.js('''(() => { const box = q => document.querySelector(q).getBoundingClientRect(), p = box('.testbed p');
                 return Math.abs(p.left - box('.top h2').left) < 1 && Math.abs(p.right - box('#cloud').right) < 1 && box('#die').left > p.right; })()'''), f'testbed text is not the left column at {width}')
@@ -669,7 +694,7 @@ class Site(unittest.TestCase):
             self.assertEqual(self.chrome.js("getComputedStyle(document.querySelector('.seen')).visibility"), 'visible')
 
     def test_nothing_moves_when_the_language_changes(self):
-        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && !e.parentElement?.closest('.story, #toplay') && e.getClientRects().length).map(e => {
+        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && !e.parentElement?.closest('.story, .gist, .top, .panels > div, .about, .tour, .dream .wrap > div, #toplay') && e.getClientRects().length).map(e => {
             const r = e.getBoundingClientRect(); return [e.tagName + ' ' + e.textContent.trim().slice(0, 30), r.left, r.top + scrollY, r.width, r.height]; }).filter(b => b[1] > -900)'''
         for query in ('', '?simple=1'):
             for width in (1440, 1100, 390, 360):

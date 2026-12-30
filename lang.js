@@ -199,7 +199,7 @@ const SIMPLE = {
   'Simplified illustrations, not recordings of a chip.': ['These are drawings to show the idea, not pictures of a real computer at work.', 'Diese Zeichnungen zeigen die Idee, keinen echten Computer bei der Arbeit.'],
   'From 2018 to 2019 I worked on event cameras. They record no frames; each pixel independently reports changes in brightness. The processors I work with now use the same principle.': ['In 2018 and 2019 I worked with an unusual camera. It takes no pictures. It only notices when something changes, much as you notice a bird the moment it moves. That is where I first met the idea I still work with: rest until something happens.', '2018 und 2019 habe ich mit einer ungewöhnlichen Kamera gearbeitet. Sie macht keine Bilder. Sie bemerkt nur, wenn sich etwas ändert, so wie man einen Vogel bemerkt, sobald er sich bewegt. So lernte ich die Idee kennen, mit der ich bis heute arbeite: ruhen, bis etwas passiert.'],
   'Fringes of light are projected onto a hand. The timing of the events gives the phase, and the phase gives depth. Published in 2020 as': ['With it, a machine can measure a thing without touching it. Here, stripes of light glide over a hand. They bend where the hand is round, and from that the computer works out its shape. For experts, published in 2020:', 'Damit kann eine Maschine etwas messen, ohne es zu berühren. Hier gleiten Lichtstreifen über eine Hand. Wo die Hand rund ist, biegen sie sich, und daraus errechnet der Computer ihre Form. Für Fachleute, veröffentlicht 2020:'],
-  'Events': ['Flashes', 'Blitze'], 'Phase': ['Timing', 'Zeitpunkt'], 'Depth': ['Shape', 'Form'],
+  'Events': ['Flashes', 'Blitze'], 'Phase': ['Timing', 'Zeit'], 'Depth': ['Shape', 'Form'],
   'Recorded data; instruments drawn in, depth uncalibrated. Drag to rotate.': ['The hand is real, the two devices are drawn in. Drag to turn it.', 'Die Hand ist echt, die beiden Geräte sind dazugezeichnet. Zum Drehen ziehen.'],
   'event camera': ['special camera', 'besondere Kamera'],
   'Neuroengineering and brain-computer interfaces': ['Connecting brains and machines', 'Gehirn und Maschine verbinden'],
@@ -273,12 +273,14 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
   }
   const SNUG = 'nav a,button,.quiet>span,.steps li,.vyoma i,.build,.socials a,figcaption>span', WORDS = [['#simple>span', ['Explain it simply', 'Einfach erklären', 'Technical version', 'Fachversion']], ['#lang>span', ['Language', 'Sprache']],
     ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Play the milonga', 'Stop', 'Milonga abspielen', 'Stopp']]];
+  /* running text keeps the same gap between its paragraphs: these parts keep the room as a whole, not each paragraph in them */
+  const FLOWS = '.story,.gist,.top,.panels>div,.about,.tour,.dream .wrap>div', RUNNING = e => e.closest(FLOWS) && e.matches('p,h2,h3');
   let wasEasy = null, wide = 0;
   const reserve = () => {
     /* the page keeps its length meanwhile: were it shorter for a moment, the browser would pull up whoever is reading near its end */
     const body = document.body; body.style.minHeight = body.getBoundingClientRect().height + 'px';
     const now = [german, simple], all = [...blocks].filter(e => e.isConnected), size = () => all.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
-    const flows = [...document.querySelectorAll('.story')]; for (const e of [...all, ...flows]) e.style.minWidth = e.style.minHeight = '';
+    const flows = [...document.querySelectorAll(FLOWS)]; for (const e of [...all, ...flows]) e.style.minWidth = e.style.minHeight = '';
     for (const [q, words] of WORDS) { const e = document.querySelector(q); if (!e) continue; const word = e.textContent; e.style.minWidth = ''; e.style.display = 'inline-block'; let most = 0;
       for (const s of words) { e.textContent = s; most = Math.max(most, e.getBoundingClientRect().width); } e.textContent = word; e.style.display = ''; if (most) e.style.minWidth = Math.ceil(most) + 'px'; }
     const snug = all.map(e => e.matches(SNUG));
@@ -287,8 +289,8 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     /* widths first, since they decide where lines break */
     const tall = () => flows.map(e => e.getBoundingClientRect().height);
     const de2 = size(); write(false, now[1]); const en2 = size();
-    all.forEach((e, i) => { if (en2[i][1] && !e.matches('.story p')) e.style.minHeight = Math.max(en2[i][1], de2[i][1]) + 'px'; });
-    /* running text keeps one gap between its paragraphs: the section as a whole keeps the room, not each paragraph. Measured last, once its captions have theirs */
+    all.forEach((e, i) => { if (en2[i][1] && !RUNNING(e)) e.style.minHeight = Math.max(en2[i][1], de2[i][1]) + 'px'; });
+    /* measured last, once their captions have their room */
     const high = tall(); write(true, now[1]); const deep = tall();
     flows.forEach((e, i) => { if (high[i]) e.style.minHeight = Math.max(high[i], deep[i]) + 'px'; });
     write(...now); body.style.minHeight = '';

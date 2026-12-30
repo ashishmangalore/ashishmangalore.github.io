@@ -43,7 +43,7 @@ h1{font-size:clamp(40px,4.7vw,72px);line-height:1;letter-spacing:-.042em}
 @keyframes tap{0%,8%,18%,28%,100%{transform:none}4%,23%{transform:translateY(3px)}13%{transform:translateY(-1px)}}
 @keyframes ring{0%,3%,18%,22%,40%,100%{transform:none;opacity:1}12%,32%{transform:scale(1.5);opacity:0}13%,33%{transform:scale(.6);opacity:0}}
 .wave{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
-.plain,.gist,.why{display:none}.easy .gist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 4vw;margin-top:34px}.gist h3{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.008em}.easy .why{display:block}.why b{font-weight:600;color:#fff;margin-right:.3em}.gist p{margin-top:4px;color:#cfcbc9}.easy .list .plain{display:block;color:var(--ink)}
+.plain,.gist,.why{display:none}.easy .gist{display:grid;margin-top:30px;border-bottom:1px solid #343136}.gist>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 4vw;align-items:start;align-content:start;padding-block:16px;border-top:1px solid #343136}.gist h3{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.008em}.easy .why{display:block}.why b{font-weight:600;color:#fff}.why b::after,.role b::after{content:":"}.gist p{color:#cfcbc9}.easy .list .plain{display:block;color:var(--ink)}
 /* a quiet, underlined control: a small camera whose pixels blink until it is used, then one line on what is being seen */
 .looks{display:flex;flex-wrap:wrap;gap:0 30px}.quiet{text-decoration:none;display:inline-flex;align-items:center;gap:9px;padding:0;min-height:44px;border:0;border-radius:6px;background:none;color:var(--ink);font-size:16px}
 .quiet span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:#77716c}.quiet:hover,.quiet[aria-pressed=true]{color:var(--blue)}.quiet:hover span,.quiet[aria-pressed=true] span{text-decoration-color:currentColor}
@@ -66,8 +66,8 @@ h1{font-size:clamp(40px,4.7vw,72px);line-height:1;letter-spacing:-.042em}
 .research :focus-visible{outline-color:var(--sky)}
 h2{font-size:clamp(30px,3.3vw,46px)}
 h3{font-size:22px;letter-spacing:-.015em}
-.role{font-size:15px;line-height:1.45}.panels .role{color:var(--dim);margin-top:12px;max-width:none;text-wrap:pretty}.panels+.hint{margin-top:22px}.role b{font-weight:500;color:var(--pale);margin-right:6px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 4vw;align-items:end}
+.role{font-size:15px;line-height:1.45}.panels .role{color:var(--dim);max-width:none;text-wrap:pretty}.panels+.hint{margin-top:14px}.role b{font-weight:500;color:var(--pale)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 4vw;align-content:start;align-items:start}@media(min-width:761px){.top p{padding-top:7px}}
 .top p{color:#cfcbc9;max-width:36em}
 /* the topics are buttons and look like it on every screen; the chosen one is filled, and a finger or mouse on it never changes its text colour */
 .pick{margin-top:30px;font-size:16px;font-weight:500;color:#fff}
@@ -81,8 +81,8 @@ h3{font-size:22px;letter-spacing:-.015em}
 .lab canvas{display:block;width:100%;aspect-ratio:16/10}
 figcaption{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--dim)}
 #pause{border:0;padding:0 0 0 20px;text-align:right}#pause:hover{color:var(--pale)}
-.panels>div:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 4vw;margin-top:8px;min-height:7.6em}
-.panels p{color:#cfcbc9;margin-top:6px;max-width:34em}
+.panels>div:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 4vw;align-content:start;margin-top:8px;min-height:7.6em}
+.panels p{color:#cfcbc9;margin-top:8px;max-width:34em}
 .proof{display:flex;gap:22px;align-items:flex-start}
 .proof b{font-size:clamp(44px,4.6vw,66px);font-weight:400;line-height:.95;letter-spacing:-.05em;color:var(--sky);flex:none}
 .hint{font-size:15px;color:var(--dim)}
@@ -207,7 +207,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
 .place svg{flex:none;display:block;width:auto;height:clamp(150px,12.5vw,180px);overflow:visible;fill:none;stroke-linejoin:round;stroke-linecap:round}.place .in{stroke:#5b68f0;stroke-width:.7}.place .de{stroke:#aab3ff;stroke-width:1}.place .by{stroke:#fff;stroke-width:1.7}.place .mu{fill:#fff;stroke:#fff;stroke-width:.6}.place circle{stroke:#fff;stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){.place circle{animation:here 3s ease-out infinite}}@keyframes here{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.4)}}
 
-@media(max-width:760px){.easy .gist{grid-template-columns:minmax(0,1fr);gap:20px}
+@media(max-width:760px){.gist>div{grid-template-columns:minmax(0,1fr)}
   .hero{display:flex;flex-direction:column;min-height:0}
   nav{gap:0 20px;padding-block:10px}
   .intro{align-self:stretch;padding-block:16px 4px}
@@ -240,7 +240,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
 /* both drawings start on one line, and the caption starts there too */
 @media(min-width:1001px){
   .vyoma{--title:calc(50% - 2vw);--gap:4vw}
-  #vyoma>p{margin-left:calc(50% + 2vw);max-width:none}
+  .tour>p{margin-left:calc(50% + 2vw);max-width:none}
   .vyoma summary{gap:var(--gap)}.vyoma summary span{width:var(--title);max-width:none}
   /* words on the left, drawings on the right: the words are evenly spaced, the drawings grow until both columns end on one line */
   .story{grid-template-columns:var(--title) minmax(0,1fr);gap:0 var(--gap)}
@@ -252,12 +252,11 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
 @media(max-width:1000px){.words,.sights{display:contents}.story{align-content:space-between}.words>:nth-child(-n+3){order:1}#mind .sights>:nth-child(2){order:2}.words>:nth-child(n+4){order:3}.sights>:last-child{order:4}.words>:last-child{order:5}}
 /* its two halves stack when the column is narrow, and need the height */
 .vyoma .circuit{container-type:inline-size}@container(max-width:559px){#circuit{height:330px}}
-/* wide screens: one line down the middle that every section keeps to, and text flush with both edges of its column */
+/* wide screens: one line down the middle that every section keeps to; text starts at the left edge with even spaces between the words */
 @media(min-width:761px){
   .top,.scan,.foot,.dream .wrap,.testbed,.list:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4vw}
   .testbed{display:grid}#die{justify-self:center;order:1}   /* words left, chip right: pictures change sides on the way down */
   .testbed p,.dream p,.off p,.privacy,.scan p,.top p,.panels p{max-width:none!important}
-  .intro p,main p,.off p,.privacy,.story figcaption{text-align:justify;text-wrap:wrap;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
 }
 #panel:not([hidden]){display:flow-root}
 /* phones: every tab in view, logos on a grid, and the last two sections centred */
