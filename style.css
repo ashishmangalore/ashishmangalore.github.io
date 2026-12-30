@@ -262,6 +262,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
 #panel:not([hidden]){display:flow-root}
 /* phones: every tab in view, logos on a grid, and the last two sections centred */
 @media(max-width:760px){
+  .off #tip{min-height:3.1em}   /* room for two lines, so that a longer hint does not push the squares away from the finger */
   .tabs{gap:8px}.tabs button{min-height:44px;padding:0 16px;font-size:16px}
   .lab{margin-top:14px}.lab canvas.control{aspect-ratio:1}
   .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;justify-items:center;margin-block:4px 34px}

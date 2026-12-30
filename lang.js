@@ -275,6 +275,8 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     ['#pause', ['Pause', 'Play', 'Pause', 'Abspielen']], ['#beat>span', ['Play the milonga', 'Stop', 'Milonga abspielen', 'Stopp']]];
   let wasEasy = null, wide = 0;
   const reserve = () => {
+    /* the page keeps its length meanwhile: were it shorter for a moment, the browser would pull up whoever is reading near its end */
+    const body = document.body; body.style.minHeight = body.getBoundingClientRect().height + 'px';
     const now = [german, simple], all = [...blocks].filter(e => e.isConnected), size = () => all.map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
     const flows = [...document.querySelectorAll('.story')]; for (const e of [...all, ...flows]) e.style.minWidth = e.style.minHeight = '';
     for (const [q, words] of WORDS) { const e = document.querySelector(q); if (!e) continue; const word = e.textContent; e.style.minWidth = ''; e.style.display = 'inline-block'; let most = 0;
@@ -289,7 +291,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
     /* running text keeps one gap between its paragraphs: the section as a whole keeps the room, not each paragraph. Measured last, once its captions have theirs */
     const high = tall(); write(true, now[1]); const deep = tall();
     flows.forEach((e, i) => { if (high[i]) e.style.minHeight = Math.max(high[i], deep[i]) + 'px'; });
-    write(...now);
+    write(...now); body.style.minHeight = '';
   };
   const set = (de, easy) => {
     write(de, easy); root.classList.toggle('easy', easy);
@@ -303,7 +305,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
   document.fonts?.ready.then(reserve);
   addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; reserve(); } });
   /* a tab or section that opens is measured before it is first shown */
-  new MutationObserver(reserve).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
+  new MutationObserver(all => { if (all.some(m => m.oldValue !== m.target.getAttribute(m.attributeName))) reserve(); }).observe(document.body, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['hidden', 'open'] });
   const change = (de, easy) => {
     set(de, easy); try { localStorage.setItem('lang', root.lang); localStorage.setItem('simple', easy ? '1' : '0'); } catch {}
     const u = new URL(location); de ? u.searchParams.set('lang', 'de') : u.searchParams.delete('lang'); easy ? u.searchParams.set('simple', '1') : u.searchParams.delete('simple'); history.replaceState(null, '', u);

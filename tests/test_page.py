@@ -732,6 +732,28 @@ class Site(unittest.TestCase):
                         self.assertLess(abs(self.chrome.js("(() => { const r = document.getElementById('%s').getBoundingClientRect(); return r.y + r.height / 2; })()" % (prefix + name)) - y), 1, 'it jumps away from the finger')
                         self.assertGreater(self.chrome.js("parseFloat(getComputedStyle(document.querySelector('#%s').parentNode.querySelector('[aria-selected=false]')).borderTopWidth)" % (prefix + name)), 0, 'no outline')
 
+    def test_nothing_in_the_drums_jumps_away_from_the_finger(self):
+        """Whatever is tapped stays under the finger and the page does not scroll, wherever on the screen it is."""
+        where = "(() => { const r = document.querySelector(%r).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, scrollY]; })()"
+        taps = ['#grid button:nth-of-type(9)', '#sound :nth-child(4)', '#sound :nth-child(2)', '#plus', '#grid button:nth-of-type(12)', '#sound :nth-child(3)', '#sound :nth-child(1)', '#style :nth-child(2)', '#speed :nth-child(3)', '#undo', '#mode :nth-child(2)', '#bars :nth-child(3)', '#sound :nth-child(4)', '#mode :nth-child(1)']
+        for query, width in (('', 390), ('?lang=de', 360), ('?simple=1', 390), ('?simple=1&lang=de', 390), ('?simple=1&lang=de', 1280)):
+            self.chrome.open(self.url + query, width, 760, calm=True)
+            self.chrome.js("document.documentElement.style.scrollBehavior = 'auto'")
+            for i, tap in enumerate(taps):
+                with self.subTest(query=query, width=width, tap=tap, step=i):
+                    self.chrome.js("document.querySelector(%r).scrollIntoView({block: %r})" % (tap, ('center', 'start', 'end')[i % 3]))
+                    self.chrome.js("window.drawn = 0; requestAnimationFrame(() => requestAnimationFrame(() => { drawn = 1; }))")
+                    self.assertTrue(self.chrome.until('drawn === 1', 2))
+                    before = self.chrome.js(where % tap)
+                    self.click(tap)
+                    time.sleep(.12)
+                    after = self.chrome.js(where % tap)
+                    if tap == '#plus':   # the new layer appears above this button; the page itself must stay
+                        before, after = before[2:], after[2:]
+                    if tap == '#mode :nth-child(1)' and self.chrome.js('scrollY + innerHeight >= document.documentElement.scrollHeight - 1'):
+                        continue   # closing the panel at the very end makes the page shorter for good
+                    self.assertLess(max(abs(p - q) for p, q in zip(before, after)), 1.5, (before, after))
+
     def test_tabs_work_with_the_keyboard(self):
         self.chrome.open(self.url)
         for prefix, names in (('t-', PROBLEMS), ('r-', RECORD)):
