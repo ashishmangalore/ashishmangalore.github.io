@@ -49,7 +49,12 @@ h1{font-size:clamp(40px,4.7vw,72px);line-height:1;letter-spacing:-.042em}
 .quiet svg{flex:none;width:25px;height:23px}.quiet .body{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.quiet rect,.skin{fill:var(--blue)}
 .intro .seen{margin-top:2px;font-size:14.5px;line-height:1.45;color:#4b4744;opacity:0;visibility:hidden;transition:opacity .3s}.looks:has(#see.known)+.seen{opacity:1!important;visibility:visible!important}
 @media(prefers-reduced-motion:no-preference){#see:not(.known) rect{animation:event 2.4s var(--d) infinite}}/* the drum in the link beats one bar of the milonga, then rests, until it is used */
-@media(prefers-reduced-motion:no-preference){#toplay:not(.known) .skin{animation:bar 4s infinite}}@keyframes bar{0%,12.6%,16.8%,25.1%{opacity:1}12.5%,16.7%,25%,33%,100%{opacity:.18}}
+@media(prefers-reduced-motion:no-preference){#toplay:not(.known) .skin{animation:bar 4s infinite}}
+/* the words dance to the same beat as the drum beside them, and the underline is the floor */
+#toplay span{text-decoration:none;box-shadow:0 1px #77716c}#toplay:hover span{box-shadow:0 1px currentColor}#toplay :is(span,b){min-height:0!important;line-height:22px}#toplay b{display:inline-block;font-weight:inherit;transform-origin:50% 100%;--side:1}#toplay b:nth-child(2){--side:-1}
+@media(prefers-reduced-motion:no-preference){#toplay:not(.known) b{animation:milonga 4s ease-out infinite}}
+@keyframes milonga{0%,12.5%,16.7%,25%,33%,100%{transform:none}3%{transform:translateY(-5px) rotate(calc(-4.5deg*var(--side)))}14.2%{transform:translateY(-3px) rotate(calc(4deg*var(--side)))}19%{transform:translateY(-5px) rotate(calc(-4.5deg*var(--side)))}28%{transform:translateY(-4px) rotate(calc(4.5deg*var(--side)))}}
+@keyframes bar{0%,12.6%,16.8%,25.1%{opacity:1}12.5%,16.7%,25%,33%,100%{opacity:.18}}
 @keyframes event{0%,30%,100%{opacity:.18}8%{opacity:1}}
 .portrait{grid-area:2/2;align-self:end;position:relative;aspect-ratio:1254/1057;width:min(100%,82svh,680px);justify-self:end;margin-top:8px;touch-action:pan-y}
 .portrait img,.portrait canvas{position:absolute;inset:0;width:100%;height:100%}

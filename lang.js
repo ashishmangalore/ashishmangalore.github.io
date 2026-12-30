@@ -3,7 +3,7 @@ const GERMAN = {
   'Skip to content': 'Zum Inhalt springen',
   'Research': 'Forschung', 'Publications': 'Publikationen', 'Origins': 'Anfänge', 'Contact': 'Kontakt',
   'I work on algorithms and compilers for physical AI and help design the event-driven chips they run on, for real-time planning, optimization and control at low energy.': 'Ich arbeite an Algorithmen und Compilern für Physical AI und wirke am Design der ereignisgesteuerten Chips mit: für Planung, Optimierung und Regelung in Echtzeit bei wenig Energie.',
-  'Play the drums': 'Schlagzeug spielen',
+  'Dance': 'Zur', 'to a': 'Milonga', 'milonga': 'tanzen',   // one word each, since they dance one by one
   'Show only the pixels that change': 'Nur Pixel zeigen, die sich ändern',
   'This is how an event camera sees: pixels report changes in brightness, not whole images.': 'So sieht eine Eventkamera: Pixel melden Helligkeitsänderungen statt ganzer Bilder.',
   'Event-driven computing for physical AI': 'Ereignisgesteuertes Rechnen für Physical AI',
@@ -230,6 +230,7 @@ const T = s => simple && SIMPLE[s] ? SIMPLE[s][+german] : german && GERMAN[s] ||
   /* Nothing moves when the language changes: every text keeps the room that the longer of its two versions needs. */
   const inline = e => ['inline', 'contents'].includes(getComputedStyle(e).display), blocks = new Set();
   for (const [n] of texts) { let e = n.parentElement; while (inline(e)) e = e.parentElement; blocks.add(e); }
+  blocks.add(document.querySelector('#toplay>span'));
   /* a title with a paragraph right below it gets a line box of its own, so that its room can be kept too */
   for (const e of [...blocks]) {
     const kids = [...e.childNodes], flat = n => n.nodeType === 3 || n.nodeType === 1 && inline(n);

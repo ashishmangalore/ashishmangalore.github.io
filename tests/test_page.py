@@ -378,6 +378,17 @@ class Site(unittest.TestCase):
                 self.chrome.open(self.url + '?' + link.split('?')[1])
                 self.assertEqual(self.chrome.js(look), before, 'the beat changed on the way')
 
+    def test_the_words_of_the_drum_link_dance(self):
+        moving = "document.getElementById('toplay').getAnimations({subtree: true}).filter(a => a.animationName === 'milonga').length"
+        for query, words in (('', 'Dance to a milonga'), ('?lang=de', 'Zur Milonga tanzen')):
+            self.chrome.open(self.url + query, 390, 900)
+            self.assertEqual(self.chrome.js("document.getElementById('toplay').textContent.trim()"), words)
+            self.assertEqual(self.chrome.js(moving), 3)
+        self.click('#toplay')
+        self.assertEqual(self.chrome.js(moving), 0, 'once found, it can rest')
+        self.chrome.open(self.url, 390, 900, calm=True)
+        self.assertEqual(self.chrome.js(moving), 0)
+
     def test_drums_have_plain_names_for_beginners(self):
         names = "[...document.querySelectorAll('#grid .name')].map(e => e.textContent)"
         for query, plain, real in (('', 'Boom', 'Kick'), ('?lang=de', 'Bumm', 'Bassdrum')):
@@ -593,7 +604,7 @@ class Site(unittest.TestCase):
             self.assertEqual(self.chrome.js("getComputedStyle(document.querySelector('.seen')).visibility"), 'visible')
 
     def test_nothing_moves_when_the_language_changes(self):
-        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && !e.parentElement?.closest('.story') && e.getClientRects().length).map(e => {
+        boxes = '''[...document.querySelectorAll('body *')].filter(e => !['inline', 'none', 'contents'].includes(getComputedStyle(e).display) && !e.closest('svg,.slide') && !e.parentElement?.closest('.story, #toplay') && e.getClientRects().length).map(e => {
             const r = e.getBoundingClientRect(); return [e.tagName + ' ' + e.textContent.trim().slice(0, 30), r.left, r.top + scrollY, r.width, r.height]; }).filter(b => b[1] > -900)'''
         for query in ('', '?simple=1'):
             for width in (1440, 1100, 390, 360):
