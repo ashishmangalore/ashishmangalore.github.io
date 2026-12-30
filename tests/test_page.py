@@ -771,14 +771,14 @@ class Site(unittest.TestCase):
         technical, lede = self.chrome.js(TEXTS), "document.querySelector('.lede').textContent"
         self.click('#simple')
         self.assertTrue(self.chrome.js("!!document.querySelector('.wave')"), 'the animation does not start')
-        self.assertTrue(self.chrome.until(lede + ".startsWith('I help robots')"))
+        self.assertTrue(self.chrome.until(lede + ".startsWith('I work on a little brain')"))
         self.assertTrue(self.chrome.until("!document.querySelector('.wave')"), 'the animation does not end')
         self.assertEqual(self.chrome.js("getComputedStyle(document.querySelector('.plain')).display"), 'block')
         self.click('#lang')
-        self.assertTrue(self.chrome.js(lede).startswith('Ich helfe Robotern'))
+        self.assertTrue(self.chrome.js(lede).startswith('Ich arbeite an einem kleinen'))
         self.assertEqual(self.chrome.js("[...new URLSearchParams(location.search)].map(p => p.join('=')).sort()"), ['lang=de', 'simple=1'])
         self.chrome.open(self.url)
-        self.assertTrue(self.chrome.js(lede).startswith('Ich helfe Robotern'), 'the choice is not remembered')
+        self.assertTrue(self.chrome.js(lede).startswith('Ich arbeite an einem kleinen'), 'the choice is not remembered')
         self.click('#lang')
         self.click('#simple')
         self.assertTrue(self.chrome.until("location.search === '' && !document.querySelector('.wave')"))
@@ -788,6 +788,12 @@ class Site(unittest.TestCase):
         self.chrome.open(self.url, calm=True)
         self.click('#simple')
         self.assertEqual(self.chrome.js("[document.documentElement.classList.contains('easy'), !!document.querySelector('.wave')]"), [True, False])
+
+    def test_simple_version_tells_the_whole_story_first(self):
+        shown = "[...document.querySelectorAll('.gist > div')].filter(d => d.getClientRects().length).map(d => d.querySelector('h3').textContent.trim())"
+        for query, parts in (('', []), ('?lang=de', []), ('?simple=1', ['What is hard', 'The idea', 'My part', 'What it is good for']), ('?simple=1&lang=de', ['Was schwierig ist', 'Die Idee', 'Mein Beitrag', 'Wozu das gut ist'])):
+            self.chrome.open(self.url + query, 390, 900)
+            self.assertEqual(self.chrome.js(shown), parts, query)
 
     def test_simple_version_has_no_technical_words(self):
         """Titles of papers, patents, talks and the thesis are official names and stay."""
