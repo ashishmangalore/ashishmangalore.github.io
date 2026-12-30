@@ -129,7 +129,7 @@ class Site(unittest.TestCase):
     def test_rhythm_plays_and_stops(self):
         self.chrome.open(self.url)
         self.show('#beat')
-        self.chrome.js("(() => { const r = OscillatorNode.prototype.start; window.notes = 0; OscillatorNode.prototype.start = function (...a) { notes++; return r.apply(this, a); }; })()")
+        self.chrome.js("(() => { const r = AudioBufferSourceNode.prototype.start; window.notes = 0; AudioBufferSourceNode.prototype.start = function (...a) { notes++; return r.apply(this, a); }; })()")
         self.chrome.call('Runtime.evaluate', expression="document.getElementById('beat').click()", userGesture=True)
         self.assertEqual(self.chrome.js("document.querySelector('#beat span').textContent"), 'Stop')
         self.assertTrue(self.chrome.until("window.notes >= 8 && !!document.querySelector('#grid .now')"), 'no sound is played')
@@ -257,14 +257,22 @@ class Site(unittest.TestCase):
                 for (let i = 0; i < 7; i++) {
                     const f = document.createElement('iframe'); f.style.cssText = 'width:1280px;height:900px;position:absolute;left:-9999px'; f.src = location.pathname; document.body.append(f); await new Promise(r => f.onload = r); const w = f.contentWindow; let off;
                     w.AudioContext = function () { off = new w.OfflineAudioContext(1, 44100, 44100); off.resume = () => {}; return off; };
-                    w.document.querySelector('#sound :nth-child(%d)').click(); w.document.querySelectorAll('#grid .name')[i].click(); const b = await off.startRendering(); let top = 0; for (const x of b.getChannelData(0)) top = Math.max(top, Math.abs(x)); levels.push(+top.toFixed(3)); f.remove();
-                } return levels; })()""" % kind)
+                    w.document.querySelector('#sound :nth-child(%d)').click(); while (!(w.document.getElementById('drums').dataset.kits || '').includes(%d)) await new Promise(r => setTimeout(r, 20)); w.document.querySelectorAll('#grid .name')[i].click(); const b = await off.startRendering(); let top = 0; for (const x of b.getChannelData(0)) top = Math.max(top, Math.abs(x)); levels.push(+top.toFixed(3)); f.remove();
+                } return levels; })()""" % (kind, kind - 1))
             with self.subTest(sound=kind, levels=levels):
                 self.assertEqual(len(levels), 7)
                 self.assertGreater(min(levels), .02, 'a drum is silent')
                 self.assertLess(max(levels), 1, 'it clips')
         self.chrome.open(self.url + '?beat=3159-0033', 390, 900)
         self.assertEqual(self.chrome.js("document.querySelector('#sound [aria-pressed=true]').textContent"), 'Metal', 'a metal beat must travel in a link')
+
+    def test_a_missing_recording_is_said_not_hidden(self):
+        self.chrome.open(self.url, 1280, 900)
+        self.chrome.js("window.fetch = () => Promise.reject(new Error('offline'))")
+        self.assertTrue(self.chrome.js("!document.getElementById('drums').dataset.kits"), 'a visitor who never scrolls to the drums must not download them')
+        self.click('#beat')
+        self.assertTrue(self.chrome.until("document.getElementById('tip').textContent.startsWith('The drums did not load')", 3))
+        self.assertFalse(self.chrome.js("document.getElementById('beat').classList.contains('playing')"))
 
     def test_a_beat_can_be_saved(self):
         self.chrome.open(self.url + '?beat=3159-00v6-857a')

@@ -50,12 +50,25 @@ class Files(unittest.TestCase):
     def test_ids_are_unique(self):
         self.assertEqual(sorted(self.ids), sorted(set(self.ids)))
 
+    def test_every_drum_kit_is_a_recording_with_its_source(self):
+        credits, code = read('assets/drums-credits.txt'), read('chip.js')
+        self.assertNotIn('createOscillator', code, 'no drum may be imitated')
+        for kit in ('studio', 'club', 'jazz', 'metal'):
+            with open(os.path.join(ROOT, 'assets/drums-%s.flac' % kit), 'rb') as f:
+                head = f.read(26)
+            self.assertEqual(head[:4], b'fLaC')
+            rate, samples = int.from_bytes(head[18:21], 'big') >> 4, int.from_bytes(head[21:26], 'big') & (1 << 36) - 1
+            self.assertEqual((rate, samples), (44100, 249162), 'the strokes must lie where chip.js cuts them')
+            self.assertRegex(credits, r'(?s)%s: .*?Files: .*?Licence: ' % kit.capitalize())
+
     def test_links_within_the_page_lead_somewhere(self):
         for a in self.page.all('a'):
             with self.subTest(a.get('href')):
                 self.assertTrue(a.get('href'))
                 if a['href'].startswith('#'):
                     self.assertIn(a['href'][1:], self.ids)
+                elif a['href'].startswith('assets/'):
+                    self.assertIn(a['href'], self.tracked)
                 else:
                     self.assertTrue(a['href'].startswith('https://'))
 
@@ -147,8 +160,11 @@ class Files(unittest.TestCase):
                         self.assertNotIn(mark, data[:65536] + data[-65536:])
 
     def test_page_stays_light(self):
-        total = sum(os.path.getsize(os.path.join(ROOT, f)) for f in self.tracked if not f.startswith(('tests/', '.github/')))
+        total = sum(os.path.getsize(os.path.join(ROOT, f)) for f in self.tracked if not f.startswith(('tests/', '.github/', 'assets/drums-')))
         self.assertLess(total, 2_000_000)
+        for f in self.tracked:   # fetched one kit at a time, and only near the drums
+            if f.endswith('.flac'):
+                self.assertLess(os.path.getsize(os.path.join(ROOT, f)), 250_000, f)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,24 @@
+THE DRUMS ON THIS PAGE ARE RECORDINGS OF REAL INSTRUMENTS
+
+Changes made to all of them: one stroke per drum was chosen, its microphones mixed to mono, trimmed, faded out and set in volume.
+The bass drum and snare of the metal kit were also equalised.
+
+Studio: DRSKit, a hand-made kit by Jes Eiler of DRSDrums with Paiste cymbals.
+  Recorded by Lars Muldjord, Bent Bisballe Nyeng and the DrumGizmo team. drumgizmo.org
+  Files: github.com/sfzinstruments/DrumGizmo.DRSKit
+  Licence: Creative Commons Attribution 4.0, creativecommons.org/licenses/by/4.0
+
+Metal: MuldjordKit, the Tama Superstar kit from the recording of the Sepulchrum debut album, 2010.
+  Recorded and played by Lars Muldjord. drumgizmo.org
+  Files: github.com/sfzinstruments/DrumGizmo.MuldjordKit
+  Licence: Creative Commons Attribution 4.0, creativecommons.org/licenses/by/4.0
+
+Jazz: Virtuosity Drums, the house kit of Virtuosity Musical Instruments in Boston, played by Austin McMahon.
+  Recorded by Versilian Studios and Karoryfer Samples.
+  The kit has two toms. The middle one here is the low tom, muted by hand.
+  Files: github.com/sfzinstruments/virtuosity_drums
+  Licence: CC0 1.0, creativecommons.org/publicdomain/zero/1.0
+
+Club: a Roland TR-808 Rhythm Composer, serial number 103852, sampled from its own outputs by Michael Fischer of Technopolis, 1994.
+  Files: github.com/tidalcycles/sounds-tr808-fischer
+  Licence: published there under CC0 1.0, creativecommons.org/publicdomain/zero/1.0
