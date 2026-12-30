@@ -4,7 +4,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p,ol,figure{margin:0;padding:0}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
 h1,h2,h3{font-weight:500;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
 p{text-wrap:pretty}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
@@ -130,7 +130,7 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 .list{list-style:none}
 .list:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 5vw}
 .list li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:0 16px;padding-block:15px;border-bottom:1px solid var(--line)}
-#q-background li{grid-template-columns:7.2em minmax(0,1fr)}
+#q-background ol{list-style:none;margin:0;padding:0}#q-background li{grid-template-columns:7.2em minmax(0,1fr)}#q-background .half{display:block;padding:0;border:0}.half h3{margin:0;padding:18px 0 2px;font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.008em}
 .list li>span{color:var(--soft);font-variant-numeric:tabular-nums}
 .list div{font-size:18px;line-height:1.35;letter-spacing:-.008em}
 .list p{font-size:15.5px;line-height:1.5;letter-spacing:0;color:var(--soft);margin-top:3px}
@@ -218,7 +218,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
   .dream .wrap{grid-template-columns:minmax(0,1fr);gap:26px}.dream svg{width:130px;justify-self:start}
   .logos{gap:20px 30px;justify-content:flex-start}.logos img{height:calc(var(--h)*.74px)}
   #replay{position:static;margin-top:6px}.steps{position:static;justify-content:center}
-  #q-background li{grid-template-columns:minmax(0,1fr)}
+  #q-background li{grid-template-columns:minmax(0,1fr)}.half+.half{margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.research,footer,.game{background:none;color:#000}button,.stage,.lab,form,.portrait canvas{display:none}[role=tabpanel][hidden]{display:block!important}}

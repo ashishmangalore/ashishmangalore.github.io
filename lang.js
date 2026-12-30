@@ -3,6 +3,7 @@ const GERMAN = {
   'Skip to content': 'Zum Inhalt springen',
   'Research': 'Forschung', 'Publications': 'Publikationen', 'Origins': 'Anfänge', 'Contact': 'Kontakt',
   'I work on algorithms and compilers for physical AI and help design the event-driven chips they run on, for real-time planning, optimization and control at low energy.': 'Ich arbeite an Algorithmen und Compilern für Physical AI und wirke am Design der ereignisgesteuerten Chips mit: für Planung, Optimierung und Regelung in Echtzeit bei wenig Energie.',
+  'Experience': 'Erfahrung', 'Education': 'Ausbildung',
   'Dance': 'Zur', 'to a': 'Milonga', 'milonga': 'tanzen',   // one word each, since they dance one by one
   'Show only the pixels that change': 'Nur Pixel zeigen, die sich ändern',
   'This is how an event camera sees: pixels report changes in brightness, not whole images.': 'So sieht eine Eventkamera: Pixel melden Helligkeitsänderungen statt ganzer Bilder.',
@@ -207,6 +208,7 @@ const SIMPLE = {
   'Recorded on real drums and a Roland TR-808': ['Recordings of real instruments', 'Aufnahmen echter Instrumente'],
   'There are no wrong notes.': ['You can’t do anything wrong.', 'Sie können nichts falsch machen.'],
   'Now press play to hear it.': ['Now tap the white button to hear it.', 'Tippen Sie jetzt auf den weißen Knopf, um es zu hören.'],
+  'Experience': ['Where I worked', 'Wo ich gearbeitet habe'], 'Education': ['Where I studied', 'Wo ich studiert habe'],
   'Layers': ['Layers', 'Ebenen'], 'Layer': ['Layer', 'Ebene'],
   '+ Add layer': ['+ Add a layer', '+ Ebene hinzufügen'],
   'New layer. It plays on top of the others.': ['A new layer. It plays together with the others.', 'Eine neue Ebene. Sie spielt mit den anderen zusammen.'],

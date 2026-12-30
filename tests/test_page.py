@@ -431,6 +431,18 @@ class Site(unittest.TestCase):
                 self.chrome.open(self.url + '?' + link.split('?')[1])
                 self.assertEqual(self.chrome.js(look), before, 'the beat changed on the way')
 
+    def test_background_runs_from_newest_to_oldest_in_each_column(self):
+        for width in (1280, 390):
+            self.chrome.open(self.url, width, 900)
+            self.click('[aria-controls=q-background]')
+            self.assertLess(abs(self.chrome.js("document.querySelector('#q-background .half').getBoundingClientRect().left - document.querySelector('.tabs').getBoundingClientRect().left")), 1, 'the columns start further in than the tabs')
+            columns = self.chrome.js("[...document.querySelectorAll('#q-background .half')].map(h => [h.querySelector('h3').textContent, [...h.querySelectorAll('li > span')].map(s => [s.textContent, s.getBoundingClientRect().top])])")
+            self.assertEqual([(name, len(rows)) for name, rows in columns], [('Experience', 5), ('Education', 3)])
+            for name, rows in columns:
+                starts = [int(text[:4]) for text, _ in rows]
+                self.assertEqual(starts, sorted(starts, reverse=True), name)
+                self.assertEqual([top for _, top in rows], sorted(top for _, top in rows))
+
     def test_the_words_of_the_drum_link_dance(self):
         moving = "document.getElementById('toplay').getAnimations({subtree: true}).filter(a => a.animationName === 'milonga').length"
         for query, words in (('', 'Dance to a milonga'), ('?lang=de', 'Zur Milonga tanzen')):
