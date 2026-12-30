@@ -393,7 +393,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const LOOP = 32, BAR = 32, TICKS = 128, FULL = 6, SPEEDS = [.2, .155, .122], ORDER = ['hat', 'snare', 'high', 'kick', 'mid', 'floor', 'crash'];
   const NAMES = { crash: 'Crash', hat: 'Hi-hat', high: 'High tom', mid: 'Mid tom', snare: 'Snare', floor: 'Floor tom', kick: 'Kick' }, ROWS = Object.keys(NAMES), PLAIN = { crash: 'Splash', hat: 'Tick', high: 'High', mid: 'Middle', snare: 'Snap', floor: 'Low', kick: 'Boom' }, called = p => T((expert ? NAMES : PLAIN)[p]);   // beginners read how a drum sounds, experts its name
   const find = id => document.getElementById(id), band = find('drums'), list = find('layers'), tip = find('tip'), more = find('more'), undo = find('undo'), post = find('post'), fresh = find('fresh'), plus = find('plus'), tape = find('tape'), form = find('form'), grid = find('grid'), panel = find('panel'), audio = find('audio'), midi = find('midi');
-  const START = 'Tap a name to hear it, a square to add it.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
+  const START = 'There are no wrong notes.', HEAR = 'Now press play to hear it.', LIVE = 'Playing. Change anything while it runs.';
   let expert = false, layers = [], sel = null, past = [], unit = 4, bar = -1, base = 0, speed = 1, STEP = SPEEDS[1], used = false, hint = START, names = [], heads = [], cells = [];
   const make = (tag, home, kind) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; if (kind) e.className = kind; home.append(e); return e; };
   const at = c => Math.max(bar, 0) * BAR + c * unit, places = t => bar < 0 ? [0, 1, 2, 3].map(b => b * BAR + t % BAR) : [t], has = (l, p, t) => l.hits.some(h => h[0] === t && h[1] === p), percent = t => t / TICKS * 100 + '%';
@@ -401,8 +401,8 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const save = () => { past.push({ sel: layers.indexOf(sel), unit, bar, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
   /* when tracks come or go, what is below glides to its new place and new tracks fade in */
   const glides = new WeakMap(), settled = change => (...a) => {
-    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('style').parentElement, find('sound').parentElement, find('speed').parentElement, panel, post.parentElement]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
-    const before = new Map(parts().map((e, i) => [key(e, i, rows), e.getBoundingClientRect().top])); parts().forEach(e => glides.get(e)?.cancel()); change(...a);
+    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('sound').parentElement, find('speed').parentElement, panel, post.parentElement]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
+    const before = new Map(parts().map((e, i) => [key(e, i, rows), e.getClientRects().length ? e.getBoundingClientRect().top : undefined])); parts().forEach(e => glides.get(e)?.cancel()); change(...a);
     const n = list.children.length, all = parts(), now = all.map(e => e.getBoundingClientRect().top);
     all.forEach((e, i) => { const was = before.get(key(e, i, n)), how = { duration: 360, easing: EASE }; if (was === undefined) glides.set(e, e.animate({ opacity: [0, 1], transform: ['translateY(-10px)', 'none'] }, how)); else if (Math.abs(was - now[i]) > .5) glides.set(e, e.animate({ transform: [`translateY(${was - now[i]}px)`, 'none'] }, how)); });
   };
@@ -413,6 +413,8 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   };
   const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/>';
   const label = () => {
+    /* nothing to undo, keep or send yet: a beginner sees only the drums and the squares */
+    for (const e of [undo.parentElement, list.parentElement.parentElement, post.parentElement]) e.hidden = !past.length && !layers.length;
     tip.textContent = T(hint); undo.disabled = !past.length; more.disabled = layers.length >= FULL && layers.every(l => l.hits.length); fresh.disabled = !layers.length; plus.disabled = !layers.length || layers.length >= FULL || layers.some(l => !l.hits.length); post.disabled = audio.disabled = midi.disabled = !layers.some(l => l.on && l.hits.length); band.classList.toggle('jamming', !!timer);
     names.forEach((e, i) => { e.textContent = i ? called(ROWS[i - 1]) : T('Milonga'); });
     heads.forEach((e, c) => { const t = at(c); e.className = `head${t % 4 === 0 && MILONGA.includes(t / 4 % 8) ? ' base' : ''}`; });
@@ -463,7 +465,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   undo.onclick = settled(() => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (expert) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); });
   fresh.onclick = settled(() => { save(); wipe(); say('Cleared. Undo brings it back.'); });
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
-  const setStyle = choice('style', i => { style = i; }), setSound = choice('sound', i => { sound = i; cards = []; }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
+  const setStyle = choice('style', i => { style = i; }), setSound = choice('sound', i => { sound = i; cards = []; if (!expert) setStyle(i); }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => {
@@ -515,7 +517,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const read = code => {
     if (!/^[0-9a-f][0-2][0-9a-f]{2}(-[0-9a-vA-LZ]{2,1800}){1,6}$/.test(code)) return false;
     const beats = code.slice(5).split('-').map(unpack); if (beats.includes(null)) return false;
-    const first = parseInt(code[0], 16); setStyle(first >> 2); setSound(first & 3); setSpeed(+code[1]);
+    const first = parseInt(code[0], 16); setSound(first & 3); setStyle(first >> 2); setSpeed(+code[1]);
     for (const hits of beats) fit(layer(hits));
     /* older links could add steps to the milonga itself */
     const added = STEPS.map((p, i) => [i, p]).filter(([i]) => parseInt(code.slice(2, 4), 16) & ~GROUND & 1 << i); for (const [t, p] of added) for (const b of [0, 1, 2, 3]) if (!has(layers[0], p, b * BAR + t * 4)) layers[0].hits.push([b * BAR + t * 4, p]);

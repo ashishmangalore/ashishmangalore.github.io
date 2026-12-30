@@ -325,13 +325,16 @@ class Site(unittest.TestCase):
                     for tracks in range(6):
                         stand, desk, mix, out = (self.chrome.js(box % q) for q in ('.stand', '.desk', '.mix', '.out'))
                         self.assertGreaterEqual(mix[1], stand[3])
-                        self.assertGreaterEqual(out[1], desk[3])
+                        self.assertEqual(bool(out[3]), tracks > 0, 'there is nothing to send yet')
+                        if tracks:
+                            self.assertGreaterEqual(out[1], desk[3])
                         if width > 760:
                             self.assertLess(mix[2], desk[0], 'the switches belong beside the grid')
                             self.assertLess(mix[1] - stand[3], 40)
                         else:
                             self.assertGreaterEqual(mix[1], desk[3])
-                            self.assertGreaterEqual(out[1], mix[3])
+                            if tracks:
+                                self.assertGreaterEqual(out[1], mix[3])
                         self.assertEqual(self.chrome.js("[...document.querySelectorAll('.mix [role=group]')].filter(g => g.scrollWidth > g.clientWidth || g.getBoundingClientRect().right > g.closest('.mix').getBoundingClientRect().right + 1).length"), 0)
                         self.click('#more')
 
@@ -394,7 +397,10 @@ class Site(unittest.TestCase):
     def test_beginners_see_little_and_experts_find_the_rest(self):
         shown = "[...document.querySelectorAll('.band button:not(#grid button)')].filter(b => b.getClientRects().length).map(b => b.textContent)"
         self.chrome.open(self.url, 390, 900)
-        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Undo', 'Start over', '+ Add track', 'Studio', 'Club', 'Jazz', 'Metal', 'Studio', 'Club', 'Jazz', 'Metal', 'Slow', 'Medium', 'Fast', 'Send me your beat', 'Save as audio'])
+        self.assertEqual(self.chrome.js(shown), ['Play the milonga', 'Surprise me', 'Beginner', 'Expert', 'Studio', 'Club', 'Jazz', 'Metal', 'Slow', 'Medium', 'Fast'])
+        self.click('#sound :nth-child(4)')
+        self.assertEqual(self.chrome.js("document.querySelector('#style [aria-pressed=true]').textContent"), 'Metal', 'for beginners the milonga plays on the same kit')
+        self.click('#sound :nth-child(1)')
         self.show('#kit')
         self.chrome.js("window.before = " + PICTURE % 'kit')
         self.chrome.call('Runtime.evaluate', expression="(() => { const k = document.getElementById('kit'), r = k.getBoundingClientRect(); k.dispatchEvent(new MouseEvent('click', {clientX: r.x + r.width / 2, clientY: r.y + r.height * .7, bubbles: true})); })()", userGesture=True)
@@ -402,6 +408,7 @@ class Site(unittest.TestCase):
         self.assertEqual(self.chrome.js("document.querySelectorAll('#layers li').length"), 0, 'striking a drum must only be heard')
         self.click('#more')
         self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.querySelectorAll('#grid [aria-pressed=true]').length > 1, document.querySelectorAll('#grid .ghost').length > 0, document.querySelector('#layers').getClientRects().length]"), [2, True, True, 1], 'a surprise is two tracks, all to be seen')
+        self.assertEqual(self.chrome.js(shown)[4:], ['Undo', 'Start over'] + self.chrome.js("[...document.querySelectorAll('#layers button')].map(b => b.textContent)") + ['+ Add track', 'Studio', 'Club', 'Jazz', 'Metal', 'Slow', 'Medium', 'Fast', 'Send me your beat', 'Save as audio'])
         for _ in range(4):
             self.click('#more')
         self.assertEqual(self.chrome.js("[document.querySelectorAll('#layers li').length, document.getElementById('more').disabled]"), [6, True])

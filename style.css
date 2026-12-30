@@ -156,8 +156,8 @@ footer h2{font-size:clamp(32px,3.9vw,56px);letter-spacing:-.035em}
 /* the game has the ground of the research section, where the other drawings in points of light live; a square that is on lights up like a core */
 .game{background:var(--ink);margin-top:clamp(44px,5vw,76px);padding-block:clamp(40px,4.4vw,68px) 48px}
 .band{scroll-margin-top:28px}.say{grid-area:say}.stand{grid-area:stand;position:relative}.desk{grid-area:desk}.mix{grid-area:mix;width:100%;max-width:340px;margin-inline:auto}.band .out{grid-area:out;margin:0}
-#kit{display:block;width:100%;max-width:470px;height:clamp(220px,21vw,300px);margin-inline:auto;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.off #tip{min-height:3.2em;margin-top:12px;text-align:center;font-size:15.5px;text-wrap:balance}
+#kit{display:block;width:100%;max-width:400px;height:clamp(180px,17vw,240px);margin-inline:auto;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.off #tip{min-height:1.6em;margin-top:6px;text-align:center;font-size:15.5px;text-wrap:balance}
 .keys{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
 #layers{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 #layers li{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
@@ -174,7 +174,7 @@ footer h2{font-size:clamp(32px,3.9vw,56px);letter-spacing:-.035em}
 .set [role=group] [aria-pressed=true]{color:var(--ink)}
 .out{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:16px}.out .tools{margin:0}#post{color:#fff}#midi[hidden]{display:none}
 #tape{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:4px 6px 4px 14px;border-radius:8px;background:#1322b8;font-size:16px}#tape span{display:flex;align-items:center}#tape[hidden]{display:none}#tape button{margin-left:auto;min-height:44px;padding:0 12px;border:0;background:none;color:#fff;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:4px}
-.off p{font-size:15.5px;max-width:27em}.off .what{color:#cfcbc9;margin-top:4px}.off .how{margin-top:12px}
+.off p{font-size:15.5px;max-width:27em}.off .what{color:#cfcbc9;margin-top:4px}.off .how{margin-top:4px}.band [hidden]{display:none}@media(prefers-reduced-motion:no-preference){.desk>:is(.tools,.tall),.band .out{animation:appear .35s ease-out}}@keyframes appear{from{opacity:0}}
 .tongues{font-size:19px;margin-top:16px}.tongues :lang(hi){font-family:"Host Grotesk","Noto Sans Devanagari","Kohinoor Devanagari","Nirmala UI",sans-serif}.tongues :lang(kn){font-family:"Host Grotesk","Noto Sans Kannada","Kannada Sangam MN","Nirmala UI",sans-serif}
 #beat{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px 0 18px;border-color:#fff;font-size:16px;font-weight:500;transition:background .2s,color .2s}
 #beat,#beat:hover{background:#fff;color:var(--ink)}
@@ -278,4 +278,5 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
   .lamps{justify-content:center}form label{text-align:center}
 }
 @media(max-width:480px){:is(#sound,#style) button{padding:0 9px}}
-@media(max-width:380px){.set [role=group] button{padding:0 7px}#bars button{min-width:42px}:is(#sound,#style) button{padding:0 5px;font-size:14px}}
+#beat b{flex:none}
+@media(max-width:380px){.keys button{padding-inline:9px!important}.set [role=group] button{padding:0 7px}#bars button{min-width:42px}:is(#sound,#style) button{padding:0 5px;font-size:14px}}
