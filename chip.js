@@ -388,7 +388,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   const save = () => { past.push({ sel: layers.indexOf(sel), unit, bar, layers: layers.map(l => ({ on: l.on, hits: l.hits.map(h => [...h]) })) }); if (past.length > 300) past.shift(); };
   /* when tracks come or go, what is below glides to its new place and new tracks fade in */
   const glides = new WeakMap(), settled = change => (...a) => {
-    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('sound').parentElement, find('speed').parentElement, panel, post.parentElement]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
+    if (!smooth.matches) return change(...a); const parts = () => [...list.children, ...[plus, find('style').parentElement, find('sound').parentElement, find('speed').parentElement, panel, post.parentElement]], rows = list.children.length, key = (e, i, n) => i < n ? i : e;
     const before = new Map(parts().map((e, i) => [key(e, i, rows), e.getClientRects().length ? e.getBoundingClientRect().top : undefined])); parts().forEach(e => glides.get(e)?.cancel()); change(...a);
     const n = list.children.length, all = parts(), now = all.map(e => e.getBoundingClientRect().top);
     all.forEach((e, i) => { const was = before.get(key(e, i, n)), how = { duration: 360, easing: EASE }; if (was === undefined) glides.set(e, e.animate({ opacity: [0, 1], transform: ['translateY(-10px)', 'none'] }, how)); else if (Math.abs(was - now[i]) > .5) glides.set(e, e.animate({ transform: [`translateY(${was - now[i]}px)`, 'none'] }, how)); });
@@ -453,7 +453,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   undo.onclick = settled(() => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits).on = o.on; sel = layers[was.sel] || null; if (expert) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); });
   fresh.onclick = settled(() => { save(); wipe(); say('Cleared. Undo brings it back.'); });
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
-  const setStyle = choice('style', i => { style = i; fetchKit(i); }), setSound = choice('sound', i => { sound = i; cards = []; fetchKit(i); if (!expert) setStyle(i); }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
+  const setStyle = choice('style', i => { style = i; fetchKit(i); }), setSound = choice('sound', i => { sound = i; cards = []; fetchKit(i); }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => {
