@@ -791,7 +791,7 @@ class Site(unittest.TestCase):
 
     def test_simple_version_tells_the_whole_story_first(self):
         shown = "[...document.querySelectorAll('.gist > div')].filter(d => d.getClientRects().length).map(d => d.querySelector('h3').textContent.trim())"
-        for query, parts in (('', []), ('?lang=de', []), ('?simple=1', ['What is hard', 'The idea', 'My part', 'What it is good for', 'Does a robot have a will of its own?']), ('?simple=1&lang=de', ['Was schwierig ist', 'Die Idee', 'Mein Beitrag', 'Wozu das gut ist', 'Hat ein Roboter einen eigenen Willen?'])):
+        for query, parts in (('', []), ('?lang=de', []), ('?simple=1', ['What is hard', 'The idea', 'My part', 'What it is good for', 'Do these robots have a will of their own?']), ('?simple=1&lang=de', ['Was schwierig ist', 'Die Idee', 'Mein Beitrag', 'Wozu das gut ist', 'Haben diese Roboter einen eigenen Willen?'])):
             self.chrome.open(self.url + query, 390, 900)
             self.assertEqual(self.chrome.js(shown), parts, query)
 

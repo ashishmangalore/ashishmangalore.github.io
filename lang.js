@@ -12,8 +12,8 @@ const GERMAN = {
   'I work out how a robot’s problems can be split into small tasks for many such cells, and write the instructions. I also help design the tiny computers.': 'Ich überlege, wie man die Probleme eines Roboters in kleine Aufgaben für viele solche Zellen aufteilt, und schreibe die Anweisungen. Außerdem helfe ich beim Entwurf der winzigen Computer.',
   'What it is good for': 'Wozu das gut ist',
   'Robots that react faster and run longer before they have to be charged. Further down are five things I work on for that.': 'Roboter, die schneller reagieren und länger durchhalten, bevor sie wieder an den Strom müssen. Weiter unten sehen Sie fünf Dinge, an denen ich dafür arbeite.',
-  'Does a robot have a will of its own?': 'Hat ein Roboter einen eigenen Willen?',
-  'No. It wants nothing and feels nothing. People set the goal and the limits, and the robot only works out how to get there, the way a calculator works out a sum. What it is used for is up to us.': 'Nein. Er will nichts und fühlt nichts. Menschen geben ihm das Ziel und die Grenzen vor, und er rechnet nur den Weg dorthin aus, so wie ein Taschenrechner eine Summe. Wofür er eingesetzt wird, entscheiden wir.',
+  'Do these robots have a will of their own?': 'Haben diese Roboter einen eigenen Willen?',
+  'The ones I work with do not. People set the goal and the limits, and the robot works out how to get there, much as a calculator works out a sum. Whether that will ever be different, nobody can say for sure. What we use robots for is up to us.': 'Die, mit denen ich arbeite, nicht. Menschen geben das Ziel und die Grenzen vor, und der Roboter rechnet den Weg dorthin aus, ähnlich wie ein Taschenrechner eine Summe. Ob das immer so bleibt, kann niemand sicher sagen. Wofür wir Roboter einsetzen, entscheiden wir.',
   'Experience': 'Erfahrung', 'Education': 'Ausbildung',
   'Dance': 'Zur', 'to a': 'Milonga', 'milonga': 'tanzen',   // one word each, since they dance one by one
   'Show only the pixels that change': 'Nur Pixel zeigen, die sich ändern',
