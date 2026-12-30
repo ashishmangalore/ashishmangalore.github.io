@@ -341,7 +341,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
      They are fetched when the drums come near, only the kit that is chosen. Until a new one has arrived the last one plays on. */
   const TAKES = ['assets/drums-studio.flac?v=1', 'assets/drums-club.flac?v=1', 'assets/drums-jazz.flac?v=1', 'assets/drums-metal.flac?v=1'], CUTS = {}, asked = [], kits = [];
   { let from = 0; for (const [p, length] of Object.entries({ kick: .7, snare: .6, high: .7, mid: .7, floor: .9, hat: .25, crash: 1.8 })) { CUTS[p] = [from, length]; from += length; } }
-  let style = 0, sound = 0;
+  const KITS = ['Studio', 'Club', 'Jazz', 'Metal']; let style = 0, sound = 0;
   const fetchKit = i => asked[i] ||= fetch(TAKES[i]).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(data => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data)).then(all => { kits[i] = all; document.getElementById('drums').dataset.kits = Object.keys(kits).join(' '); }).catch(() => { asked[i] = null; });
   const needed = () => [...new Set([style, sound, ...layers.map(l => l.kit)])], missing = () => needed().some(i => !kits[i]), both = () => Promise.all(needed().map(fetchKit));
   const play = (i, p, t) => { const all = kits[i] || kits.find(Boolean); if (!all) return; const s = ac.createBufferSource(); s.buffer = all; s.connect(out); s.start(t, ...CUTS[p]); };
@@ -412,16 +412,16 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
       e.className = (part ? 'part' : ghost ? 'ghost' : '') + four; e.setAttribute('aria-pressed', on); e.setAttribute('aria-label', `${called(p)} ${c + 1}`);
     }
     layers.forEach((l, i) => {
-      const [m, track, x] = l.row.children; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Track')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove track')} ${i + 1}`);
+      const [m, track, x, kit] = l.row.children; kit.textContent = `${i + 1} · ${T(KITS[l.kit])}`; m.innerHTML = SPEAKER + (l.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>' : '<path d="m16 9 5 6m0-6-5 6"/></svg>'); m.setAttribute('aria-label', `${T('Turn on or off:')} ${T('Track')} ${i + 1}`); m.setAttribute('aria-pressed', l.on); l.row.className = `${l === sel ? 'live' : ''}${l.on ? '' : ' mute-on'}`; x.setAttribute('aria-label', `${T('Remove track')} ${i + 1}`);
       const line = track.firstChild; track.replaceChildren(line); if (l === sel && bar >= 0) { const w = make('b', track); w.style.left = percent(bar * BAR); w.style.width = '25%'; }
       for (const [t, p] of l.hits) { const d = make('i', track, t % 4 ? 'fine' : ''); d.style.left = percent(t + 2); d.style.top = 12 + ROWS.indexOf(p) * 12.7 + '%'; }
     });
   };
   const say = text => { hint = text; label(); };
   const layer = (hits = [], kit = sound) => {
-    const l = { hits: hits.map(h => [...h]), on: true, kit }, row = l.row = make('li', list), m = make('button', row), track = make('div', row, 'track'), x = make('button', row, 'drop'); make('u', track); x.textContent = '×';
-    m.onclick = () => { save(); l.on = !l.on; label(); }; x.onclick = settled(() => { save(); l.row.remove(); layers = layers.filter(o => o !== l); if (sel === l) sel = layers.at(-1) || null; label(); });
-    track.onclick = () => { sel = l; fit(l); label(); };
+    const l = { hits: hits.map(h => [...h]), on: true, kit }, row = l.row = make('li', list), m = make('button', row), track = make('div', row, 'track'), x = make('button', row, 'drop'); make('span', row, 'kit'); make('u', track); x.textContent = '×';
+    m.onclick = () => { save(); l.on = !l.on; label(); }; x.onclick = settled(e => { e.stopPropagation(); save(); l.row.remove(); layers = layers.filter(o => o !== l); if (sel === l) sel = layers.at(-1) || null; label(); });
+    row.onclick = () => { sel = l; fit(l); label(); };   // wherever a layer is touched, it is the one at hand
     layers.push(l); sel = l; return l;
   };
   const wipe = () => { layers = []; sel = null; list.replaceChildren(); };
@@ -455,7 +455,7 @@ for (const a of document.querySelectorAll('[data-open]')) a.addEventListener('cl
   undo.onclick = settled(() => { const was = past.pop(); if (!was) return; wipe(); for (const o of was.layers) layer(o.hits, o.kit).on = o.on; sel = layers[was.sel] || null; if (expert) { setNotes(Math.log2(4 / was.unit)); setBar(was.bar + 1); } say('Undone.'); });
   fresh.onclick = settled(() => { save(); wipe(); say('Cleared. Undo brings it back.'); });
   const choice = (id, set) => { const all = [...find(id).querySelectorAll('button')], pick = i => { all.forEach((o, j) => o.setAttribute('aria-pressed', i === j)); set(i); }; all.forEach((o, i) => { o.onclick = () => pick(i); }); return pick; };
-  const setStyle = choice('style', i => { style = i; fetchKit(i); }), setSound = choice('sound', i => { if ((i === 3) !== (sound === 3)) cards = []; sound = i; fetchKit(i); if (sel && sel.kit !== i) { save(); sel.kit = i; label(); } }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
+  const setStyle = choice('style', i => { style = i; fetchKit(i); }), setSound = choice('sound', i => { if ((i === 3) !== (sound === 3)) cards = []; sound = i; fetchKit(i); if (sel && sel.kit !== i) { save(); sel.kit = i; label(); if (!timer && sel.hits.length) { wake(); heard(sel.hits[0][1]); } } }), setSpeed = choice('speed', i => { speed = i; base += n * (STEP - SPEEDS[i]); STEP = SPEEDS[i]; });
   const setNotes = choice('notes', i => { const was = unit; unit = 4 >> i; build(); label(); if (was !== unit && smooth.matches) grid.animate({ opacity: [.3, 1] }, { duration: 300, easing: 'ease-out' }); }), setBar = choice('bars', i => { bar = i - 1; label(); });
   /* The page always opens for beginners: one bar for all, in eight steps. Experts also get finer notes and single bars. The beat stays as it is. */
   const setMode = choice('mode', i => {

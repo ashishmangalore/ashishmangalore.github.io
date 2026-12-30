@@ -169,6 +169,7 @@ footer h2{font-size:clamp(32px,3.9vw,56px);letter-spacing:-.035em}
 #layers svg{width:20px;height:20px}#layers button{width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:1.5px solid #fff;font-weight:500}#layers .on{background:#fff;color:var(--ink)}#layers .drop{border-color:transparent;font-size:24px;font-weight:400;line-height:1}#layers .drop:hover{border-color:#fff}
 .track{cursor:pointer;touch-action:manipulation;position:relative;height:44px;border-radius:8px;background:repeating-linear-gradient(90deg,#45414a 0 1px,transparent 1px 25%),#29272e;overflow:hidden}.track i{position:absolute;width:6px;height:6px;margin:-3px 0 0 -1px;border-radius:50%;background:#fff}.track u{position:absolute;inset:0 auto 0 0;width:2px;background:#ff9d2e;opacity:0}.jamming .track u{opacity:1}
 #layers .mute-on .track{opacity:.35}
+#layers .kit{grid-column:2;margin-top:-5px;font-size:13px;line-height:1.3;color:#cfcbc9}#layers .live .kit{color:#fff;font-weight:500}#layers li{cursor:pointer}
 #layers .live .track{outline:1.5px solid var(--sky)}
 .keys button,#post{border-color:#fff}.keys button:disabled,#post:disabled{opacity:.45;cursor:default}
 #more,#post{min-height:48px;padding:0 20px;font-size:16px;font-weight:500}

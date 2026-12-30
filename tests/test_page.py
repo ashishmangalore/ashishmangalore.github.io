@@ -278,7 +278,20 @@ class Site(unittest.TestCase):
         self.click('#grid > :nth-child(20)')
         pick(4)
         self.assertEqual(self.chrome.js(look), ['Track 2', 'Metal', 'Studio'])
-        tap(1)
+        kits = "[...document.querySelectorAll('#layers .kit')].map(e => e.textContent)"
+        self.assertEqual(self.chrome.js(kits), ['1 · Jazz', '2 · Metal'], 'each layer says its sound')
+        self.click('#layers li:nth-child(1) button:first-child')
+        self.assertEqual(self.chrome.js(look), ['Track 1', 'Jazz', 'Studio'], 'touching any part of a layer selects it')
+        self.click('#layers li:nth-child(1) button:first-child')
+        for first, second in ((4, 1), (2, 3), (3, 4)):   # there and back, again and again
+            tap(1)
+            pick(first)
+            tap(2)
+            pick(second)
+            names = ['Studio', 'Club', 'Jazz', 'Metal']
+            self.assertEqual(self.chrome.js(kits), ['1 · ' + names[first - 1], '2 · ' + names[second - 1]])
+            tap(1)
+            self.assertEqual(self.chrome.js(look), ['Track 1', names[first - 1], 'Studio'])
         self.assertEqual(self.chrome.js(look), ['Track 1', 'Jazz', 'Studio'], 'a new sound for one layer changes another')
         pick(2)
         self.click('#undo')
@@ -293,7 +306,7 @@ class Site(unittest.TestCase):
         self.click('#lang')
         self.assertEqual(self.chrome.js(look), ['Spur 2', 'Metal', 'Studio'])
         # what is heard: which kit is played at which place in its file
-        self.assertTrue(self.chrome.until("(document.getElementById('drums').dataset.kits || '') === '0 2 3'", 5))
+        self.assertTrue(self.chrome.until("['0', '2', '3'].every(k => (document.getElementById('drums').dataset.kits || '').includes(k))", 5))
         self.chrome.js("(() => { window.heard = new Set(); const start = AudioBufferSourceNode.prototype.start, ids = new Map(); AudioBufferSourceNode.prototype.start = function (t, at, d) { if (!ids.has(this.buffer)) ids.set(this.buffer, ids.size); heard.add(ids.get(this.buffer) + ':' + at.toFixed(1)); return start.call(this, t, at, d); }; })()")
         self.chrome.call('Runtime.evaluate', expression="document.getElementById('beat').click()", userGesture=True)
         self.assertTrue(self.chrome.until("new Set([...heard].map(x => x[0])).size === 3", 5), 'three kits must sound together')
