@@ -95,11 +95,12 @@ figcaption{display:flex;justify-content:space-between;align-items:center;min-hei
 .proof b{font-size:clamp(44px,4.6vw,66px);font-weight:400;line-height:.95;letter-spacing:-.05em;color:var(--sky);flex:none}
 .hint{font-size:15px;color:var(--dim)}
 .scan{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4vw;align-items:center;margin-top:clamp(36px,4.5vw,64px)}
-.stage{position:relative}
-#cloud{display:block;width:100%;aspect-ratio:4/3;cursor:grab;touch-action:pan-y}
+/* button and steps share the row at the foot of the drawing; where both do not fit, the steps take the next line */
+.stage{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 22px}
+#cloud{display:block;width:100%;aspect-ratio:4/3;margin-bottom:-48px;cursor:grab;touch-action:pan-y}
 #cloud:active{cursor:grabbing}
-#replay{position:absolute;left:0;bottom:0;border-color:#5b585a}
-.steps{position:absolute;right:0;bottom:0;display:flex;gap:22px;min-height:44px;align-items:center;margin:0;padding:0;list-style:none;font-size:15px;color:#8a868a}
+#replay{position:relative;border-color:#5b585a}
+.steps{position:relative;display:flex;gap:22px;min-height:44px;align-items:center;margin:0;padding:0;list-style:none;font-size:15px;color:#8a868a}
 .steps li{transition:color .3s}.steps li+li::before{content:"→";margin-right:22px;color:#5b585a}.steps .now{color:var(--pale)}
 #replay:hover{background:var(--pale);color:var(--ink)}
 .about p{margin-top:14px;color:#cfcbc9;max-width:34em}
@@ -229,7 +230,7 @@ main .loose{text-align:inherit!important}.place{margin-top:auto;padding-top:28px
   nav{gap:4px 12px;padding-top:12px}nav a{font-size:14.5px;justify-content:center}
   .dream .wrap{grid-template-columns:minmax(0,1fr);gap:26px}.dream svg{width:130px;justify-self:start}
   .logos{gap:20px 30px;justify-content:flex-start}.logos img{height:calc(var(--h)*.74px)}
-  #replay{position:static;margin-top:6px}.steps{position:static;justify-content:center}
+  .stage{display:block}#cloud{margin-bottom:0}#replay{margin-top:6px}.steps{justify-content:center}
   #q-background li{grid-template-columns:minmax(0,1fr)}.half+.half{margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

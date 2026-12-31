@@ -665,6 +665,16 @@ class Site(unittest.TestCase):
                 if name not in ('#waves', '#flight', '.dream h2', '.scan h2'):
                     self.assertAlmostEqual(right, edges[0][2], delta=1, msg=f'{name} ends elsewhere at {width}')
 
+    def test_replay_button_and_steps_never_overlap(self):
+        for query in ('', '?lang=de', '?simple=1', '?simple=1&lang=de'):
+            self.chrome.open(self.url + query, 1280, 900, calm=True)
+            for width in (320, 390, 600, 760, 761, 800, 860, 900, 960, 1000, 1024, 1100, 1280, 1920):
+                self.chrome.call('Emulation.setDeviceMetricsOverride', width=width, height=900, deviceScaleFactor=1, mobile=False)
+                time.sleep(.06)
+                with self.subTest(query=query, width=width):
+                    self.assertTrue(self.chrome.js("""(() => { const box = q => document.querySelector(q).getBoundingClientRect(), a = box('#replay'), b = box('.steps'), s = box('.stage');
+                        return (b.left >= a.right + 8 || b.top >= a.bottom) && b.right <= s.right + 1 && a.left >= s.left - 1 && b.bottom <= s.bottom + 1; })()"""))
+
     def test_hand_goes_from_events_to_phase_to_depth(self):
         # fringes first, the point cloud only after processing: several orange lines at once, then none
         for width in (1280, 390):
